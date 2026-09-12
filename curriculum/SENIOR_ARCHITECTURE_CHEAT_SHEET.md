@@ -1,6 +1,6 @@
-# 🧠 Senior Architecture & System Design Cheat Sheet
+# 🧠 System Architecture, Mobile Sync & AI Cheat Sheet
 
-This reference contains the **top architectural trade-offs, mental models, and decision matrices** tested in Senior Engineer and Solutions Architect interviews.
+This reference contains the **core architectural trade-offs, mental models, decision matrices, and ADR patterns** used across the capstone product and technical interviews.
 
 ---
 
@@ -12,7 +12,10 @@ This reference contains the **top architectural trade-offs, mental models, and d
 - [4. Message Queues vs Pub/Sub Systems](#4-message-queues-vs-pubsub-systems)
 - [5. API Architecture: REST vs GraphQL vs gRPC](#5-api-architecture-rest-vs-graphql-vs-grpc)
 - [6. CAP Theorem & Consistency Models](#6-cap-theorem--consistency-models)
-- [7. Authentication: JWT vs Stateful Sessions](#7-authentication-jwt-vs-stateful-sessions)
+- [7. Authentication & Token Security](#7-authentication--token-security)
+- [8. Mobile Offline Sync & Conflict Resolution](#8-mobile-offline-sync--conflict-resolution)
+- [9. AI / LLM Production Patterns & MCP](#9-ai--llm-production-patterns--mcp)
+- [10. Architecture Decision Record (ADR) Template](#10-architecture-decision-record-adr-template)
 
 ---
 
@@ -20,13 +23,13 @@ This reference contains the **top architectural trade-offs, mental models, and d
 
 | Database Type | Examples | Best For | Trade-offs / Limitations |
 | :--- | :--- | :--- | :--- |
-| **Relational (RDBMS)** | PostgreSQL, MySQL, MariaDB | Structured data, strict ACID transactions, complex relational queries, financial records. | Harder to scale horizontally (write scale requires sharding). |
-| **In-Memory Cache** | Redis, KeyDB, Memcached | High-throughput sub-millisecond reads, session storage, rate limiting, leaderboards. | Expensive RAM memory, volatile without disk persistence configuration. |
-| **Search Engine** | OpenSearch, Elasticsearch, Meilisearch | Full-text search, multi-faceted filtering, fuzzy matching, log aggregation. | Eventual consistency, write-heavy overhead, higher resource usage. |
-| **Vector Database** | pgvector (Postgres), Qdrant, Chroma | Semantic search, AI embeddings, RAG similarity search. | Requires vector indexing (HNSW / IVFFlat), high CPU/RAM during indexing. |
-| **Document / NoSQL** | MongoDB, DynamoDB | Rapid prototyping, polymorphic/schema-less data, high write throughput. | Lack of native complex multi-table joins, potential data duplication. |
+| **Relational (RDBMS)** | PostgreSQL, MySQL | Structured data, strict ACID transactions, complex joins, financial and audit records. | Vertical scale limit; horizontal write scale requires sharding. |
+| **In-Memory Cache** | Redis, KeyDB | High-throughput sub-millisecond reads, session storage, rate limiting, queues. | Volatile without disk persistence; expensive RAM storage. |
+| **Search Engine** | PostgreSQL Trigram / OpenSearch | Full-text search, multi-faceted filtering, fuzzy matching, log aggregation. | Eventual consistency, write-heavy indexing overhead. |
+| **Vector Database** | pgvector (PostgreSQL), Qdrant | Semantic similarity search, document embeddings, RAG pipelines. | Requires vector indexing (HNSW / IVFFlat); memory intensive. |
+| **Document / NoSQL** | MongoDB, DynamoDB | Rapid prototyping, polymorphic schemas, high write throughput. | Lack of strict relational integrity; potential data duplication. |
 
-> 💡 **Architect's Rule of Thumb:** Start with **PostgreSQL** by default. Use **Redis** for caching hot queries and rate limiting. Introduce **OpenSearch** only when faceted text search becomes a core business requirement.
+> 💡 **Architectural Rule:** Default to **PostgreSQL** with `pg_trgm` and `pgvector` until dedicated search clusters are justified by measurable load.
 
 ---
 
@@ -40,42 +43,37 @@ This reference contains the **top architectural trade-offs, mental models, and d
 └─────────────────────────┘     └─────────────────────────┘     └─────────────────────────┘
 ```
 
-### When to choose what
-
-* **Choose Modular Monolith (Recommended for 90% of enterprise apps):**
-  - Single codebase and single deployment, but code is separated into isolated domain modules (e.g. `BillingModule`, `UserModule`, `InventoryModule`) with strict interfaces.
-  - *Benefits:* Zero network latency between modules, simple ACID transactions, trivial local development, easy refactoring.
-- **Choose Microservices (Only when organizational scale forces it):**
-  - Multiple independent engineering teams (50+ developers) needing to deploy independently without coordination.
-  - *Costs:* Network latency, distributed transactions (Saga pattern), eventual consistency, complex Kubernetes/DevOps overhead.
+* **Modular Monolith (Recommended for 95% of applications):**
+  - Single deployable artifact, but code is separated into isolated bounded contexts (`FormContext`, `SubmissionContext`, `AiContext`) with strict DTO boundaries.
+  - *Benefits:* Zero network latency between domains, simple ACID transactions, trivial local setup, fast refactoring.
+* **Microservices (Only for massive multi-team organizational scale):**
+  - 50+ independent engineers requiring decoupled release cycles.
+  - *Costs:* Network latency, distributed transactions (Sagas), eventual consistency, complex Kubernetes orchestration.
 
 ---
 
 ## 3. Caching Strategies & Invalidation
 
-> *"There are only two hard things in Computer Science: cache invalidation and naming things." — Phil Karlton*
-
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │ 1. Cache-Aside (Lazy Loading):                                                         │
-│    App looks in Cache. If Miss -> Queries DB -> Writes to Cache -> Returns data.       │
+│    App checks Cache -> Miss -> Reads DB -> Stores in Cache -> Returns data.           │
 │    Best For: Read-heavy workloads with unpredictable access patterns.                  │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │ 2. Write-Through:                                                                      │
-│    App writes to Cache -> Cache immediately writes to DB -> Data is always consistent. │
-│    Best For: Critical data that must not be stale. Slower writes.                      │
+│    App writes to Cache -> Cache synchronously writes to DB -> Data is always synced.   │
+│    Best For: Strict consistency requirements. Slower writes.                           │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │ 3. Write-Behind (Write-Back):                                                          │
-│    App writes to Cache -> Acknowledged instantly -> Async worker batches writes to DB. │
-│    Best For: Ultra high-throughput writes (e.g., click tracking, view counters).       │
+│    App writes to Cache -> Instant ACK -> Background worker batches writes to DB.       │
+│    Best For: High-frequency counters and telemetry. Risk of data loss on crash.       │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### Cache Invalidation Patterns
-
-1. **TTL (Time to Live):** Automatic expiration (e.g., 5 minutes). Simple, but tolerates small periods of stale data.
-2. **Event-Driven Purging:** When a record updates, dispatch an event that runs `Redis::del("user:{$id}")`.
-3. **Cache Tagging:** Group related cache keys (e.g., `tag:news`) and flush the entire tag on updates.
+1. **TTL (Time to Live):** Automatic expiration (e.g., 5 min). Simple, tolerates small staleness windows.
+2. **Event-Driven Purging:** When an entity changes, dispatch an event that evicts `cache.delete("form_{$id}")`.
+3. **Cache Tagging:** Group related cache entries (e.g., `tag:forms`) and invalidate the entire tag on updates.
 
 ---
 
@@ -84,14 +82,15 @@ This reference contains the **top architectural trade-offs, mental models, and d
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │ Message Queue (Point-to-Point):                                                        │
-│ [Producer] ──> [Queue: task_queue] ──> [Worker 1] (or Worker 2, but only ONE gets it)  │
-│ Best For: Background jobs, sending emails, PDF generation, order processing.          │
-│ Tools: Symfony Messenger, RabbitMQ, SQS, Redis Queue.                                  │
+│ [Producer] ──> [Queue: task_queue] ──> [Worker 1] (Only ONE worker processes each job) │
+│ Best For: Background jobs, AI evaluation, image processing, webhook delivery.          │
+│ Tools: Symfony Messenger, RabbitMQ, SQS, Redis Stream.                                 │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │ Pub/Sub (Publish-Subscribe / Fan-out):                                                 │
-│ [Publisher] ──> [Topic: user_registered] ──┬─> [Subscriber: Email Service]             │
-│                                            └─> [Subscriber: Analytics Service]         │
-│ Best For: Event-driven notifications, real-time broadcasts.                            │
+│ [Publisher] ──> [Topic: form_submitted] ──┬─> [Subscriber: Email Service]              │
+│                                           ├─> [Subscriber: AI Summary Service]         │
+│                                           └─> [Subscriber: Analytics Service]          │
+│ Best For: Event broadcasting to multiple decoupled consumers.                          │
 │ Tools: Kafka, Redis Pub/Sub, AWS SNS.                                                  │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -100,18 +99,19 @@ This reference contains the **top architectural trade-offs, mental models, and d
 
 ## 5. API Architecture: REST vs GraphQL vs gRPC
 
-| Criteria | REST (OpenAPI) | GraphQL | gRPC |
+| Criteria | REST (API Platform / OpenAPI) | GraphQL | gRPC |
 | :--- | :--- | :--- | :--- |
-| **Protocol** | HTTP/1.1 or HTTP/2 (JSON) | HTTP (JSON) | HTTP/2 (Protocol Buffers) |
-| **Data Fetching** | Fixed endpoints (risk of over/under-fetching) | Client requests exact fields needed | Predefined RPC contracts |
-| **Caching** | Native HTTP caching (`ETag`, CDN) | Difficult to cache at HTTP layer | Custom caching |
-| **Best Used For** | Public APIs, Standard Web Apps, CMS | Complex frontend dashboards with nested data | Microservice-to-microservice low latency |
+| **Protocol** | HTTP/1.1 or HTTP/2 (JSON) | HTTP (JSON) | HTTP/2 (Protobuf binary) |
+| **Contract** | OpenAPI 3.0 / JSON Schema | GraphQL Schema | `.proto` definitions |
+| **Caching** | Native HTTP (`Cache-Control`, ETag, CDN) | Challenging at HTTP layer | Custom RPC cache |
+| **Client Code** | Auto-generated TypeScript types | Auto-generated queries | Auto-generated stubs |
+| **Best For** | Public APIs, Mobile Clients, CRUD Web | Complex dashboards with deep relations | High-speed internal microservices |
 
 ---
 
 ## 6. CAP Theorem & Consistency Models
 
-In a distributed data store, you can only guarantee **two out of three**:
+In any distributed data store, you can only guarantee **two out of three**:
 
 ```
                  Consistency (C)
@@ -121,18 +121,98 @@ In a distributed data store, you can only guarantee **two out of three**:
   Availability (A) ──────────── Partition Tolerance (P)
 ```
 
-1. **CP (Consistency + Partition Tolerance):** If a network split occurs, reject writes until data is synchronized (e.g., Traditional RDBMS clusters, MongoDB with majority write concern).
-2. **AP (Availability + Partition Tolerance):** If a network split occurs, keep accepting reads and writes; reconcile data later with *Eventual Consistency* (e.g., Cassandra, DynamoDB, DNS).
+1. **CP (Consistency + Partition Tolerance):** On network partition, reject writes until nodes synchronize (e.g., PostgreSQL primary-replica with sync replication, etcd).
+2. **AP (Availability + Partition Tolerance):** On network partition, accept reads and writes; reconcile differences later via *Eventual Consistency* (e.g., DynamoDB, Cassandra, offline mobile clients).
 
 ---
 
-## 7. Authentication: JWT vs Stateful Sessions
+## 7. Authentication & Token Security
 
-| Metric | Stateful Server Sessions | Stateless JWT (JSON Web Tokens) |
-| :--- | :--- | :--- |
-| **Storage** | Session ID in cookie, data in Redis/DB | Entire token stored on client |
-| **Revocation** | Instant (delete key from Redis) | Difficult (requires token blacklist in Redis) |
-| **Scalability** | Requires centralized Redis session store | Completely stateless across servers |
-| **Best For** | Monolithic / First-party Web Apps | Decoupled SPAs, Mobile Apps, Multi-service APIs |
+```
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│ 🌐 Web Client (Nuxt 3):                                                                │
+│ • Short-lived Access Token (15 min) in memory or short-lived Cookie.                   │
+│ • Rotated Refresh Token in an `httpOnly`, `secure`, `SameSite=Strict` Cookie.          │
+│ • Eliminates XSS token theft and defends against CSRF.                                 │
+├────────────────────────────────────────────────────────────────────────────────────────┤
+│ 📱 Mobile Client (React Native / Expo):                                                │
+│ • Access & Refresh tokens stored securely in hardware-backed keychain:                 │
+│   - iOS: Keychain Services via `expo-secure-store`.                                    │
+│   - Android: EncryptedSharedPreferences via KeyStore.                                  │
+│ • Never store sensitive tokens in plain `AsyncStorage`.                                │
+└────────────────────────────────────────────────────────────────────────────────────────┘
+```
 
-> 💡 **Senior Best Practice:** Use **Short-Lived Access Tokens (15 min)** paired with a **Rotated Refresh Token stored in an `httpOnly`, `secure`, `SameSite=Strict` Cookie**.
+---
+
+## 8. Mobile Offline Sync & Conflict Resolution
+
+When mobile apps create or edit submissions without internet connectivity:
+
+```
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│                        OFFLINE SYNC ARCHITECTURE                                       │
+├────────────────────────────────────────────────────────────────────────────────────────┤
+│ 1. Local Persistence:                                                                  │
+│    Form drafts & queued actions saved locally (SQLite / WatermelonDB / local state).   │
+├────────────────────────────────────────────────────────────────────────────────────────┤
+│ 2. Idempotency Key:                                                                    │
+│    Every offline submission generates a UUID `idempotency_key` before sending.         │
+│    If the network drops during POST, resending with the same key avoids duplicate rows.│
+├────────────────────────────────────────────────────────────────────────────────────────┤
+│ 3. Conflict Resolution Strategies:                                                     │
+│    • Last-Write-Wins (LWW): Highest server timestamp wins (simple, risk of overwrite). │
+│    • Client Invariant Merging: Field-level merging where untouched fields persist.     │
+│    • Manual Conflict Flag: Server flags `409 Conflict`, client prompts user to choose. │
+└────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 9. AI / LLM Production Patterns & MCP
+
+```
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│ 1. Enforced JSON Schema Output:                                                        │
+│    Never parse raw markdown with regex. Use structured output APIs / JSON schemas.     │
+├────────────────────────────────────────────────────────────────────────────────────────┤
+│ 2. Streaming Responses via SSE (Server-Sent Events):                                   │
+│    Stream tokens directly to Nuxt / React Native UI to maintain <1s perceived latency. │
+├────────────────────────────────────────────────────────────────────────────────────────┤
+│ 3. Evaluation over Demos:                                                              │
+│    Evaluate LLM features with a fixed test set: track accuracy, latency, and cost ($). │
+├────────────────────────────────────────────────────────────────────────────────────────┤
+│ 4. Model Context Protocol (MCP):                                                       │
+│    • Standardized client-server protocol connecting AI models to domain tools & data.  │
+│    • Prompts: Pre-defined user workflows.                                              │
+│    • Resources: Structured context (form definitions, user history).                   │
+│    • Tools: Executable functions with human-in-the-loop approval gates.                │
+└────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 10. Architecture Decision Record (ADR) Template
+
+Store ADRs in `docs/adr/ADR-XXX-[title].md`:
+
+```markdown
+# ADR-001: [Decision Title]
+
+## Status
+[Proposed | Accepted | Superseded | Deprecated] — Date: YYYY-MM-DD
+
+## Context
+What problem are we solving? What are the technical or business constraints?
+
+## Decision
+What architecture or pattern are we choosing?
+
+## Rationale & Alternatives Considered
+- **Option A (Chosen):** Why it fits our requirements.
+- **Option B (Rejected):** Why it was not selected (e.g., complexity, latency).
+
+## Consequences
+- **Positive:** What advantages do we gain?
+- **Negative / Trade-offs:** What added complexity, maintenance, or trade-offs must we manage?
+```

@@ -1,177 +1,164 @@
-# 📺 Curated Free Video Watchlist & Masterclasses
+# 📺 Curated Free Video Masterclasses & Official Tutorials
 
 > [!NOTE]
-> All video links below use **Direct YouTube Search & Verified Playlist Links** to ensure they **always work in all countries and never show "Video unavailable"**.
+> All video links below use **Direct YouTube Search & Verified Playlist Links** to ensure they **always work in all countries and never show "Video unavailable"**. Official documentation links are provided as the primary source of truth.
 
 ---
 
 ## 🎯 Quick Navigation
 
-- [Module 1: Advanced PHP 8.3+, Clean OOP & Design Patterns](#-module-1-advanced-php-83-clean-oop--design-patterns)
-- [Module 2: Enterprise Symfony 7, APIs & Queues](#-module-2-enterprise-symfony-7-apis--event-queues)
-- [Module 3: Modern Headless Frontend (TypeScript, Vue 3, Nuxt 3)](#-module-3-modern-headless-frontend-typescript-vue-3-nuxt-3)
-- [Module 4: DevOps, Docker, Cloud & CI/CD Pipelines](#-module-4-devops-docker-cloud--cicd-pipelines)
-- [Module 5: Enterprise Search & AI / LLM / RAG Systems](#-module-5-enterprise-search--ai--llm--rag-systems)
-- [Module 6: System Design & Visual Architecture Blueprints](#-module-6-system-design--visual-architecture-blueprints)
+- [Phase 1: PHP Engineering Foundation](#-phase-1-php-engineering-foundation)
+- [Phase 2: Symfony, APIs and Data](#-phase-2-symfony-apis-and-data)
+- [Phase 3: TYPO3 Professional Depth](#-phase-3-typo3-professional-depth)
+- [Phase 4: TypeScript, Vue and Nuxt](#-phase-4-typescript-vue-and-nuxt)
+- [Phase 5: React Native and Expo](#-phase-5-react-native-and-expo)
+- [Phase 6: DevOps, Cloud and Reliability](#-phase-6-devops-cloud-and-reliability)
+- [Phase 7: Search, AI and MCP](#-phase-7-search-ai-and-mcp)
+- [Phase 8: System Design and Career Launch](#-phase-8-system-design-and-career-launch)
 
 ---
 
-## 🏛️ Module 1: Advanced PHP 8.3+, Clean OOP & Design Patterns
+## 🏛️ Phase 1: PHP Engineering Foundation
 
-### 1. Modern PHP 8+ Architecture *(Program With Gio Series)*
+### 1. Modern PHP 8.3+ Internals & Attributes
 * 📂 **Full Master Playlist:** [Program With Gio: Learn PHP The Right Way](https://www.youtube.com/playlist?list=PLr3d3QYzkw2xabQRUpcZ_IBk9W50M9pe-)
-
-* **Day 1: Constructor Property Promotion & Typed Properties**
-  * ▶️ [Watch: Program With Gio – Constructor Property Promotion](https://www.youtube.com/results?search_query=Program+With+Gio+PHP+8+Constructor+Property+Promotion) (~12 min)
-  * *Concept:* Eliminating boilerplate in DTOs and Value Objects.
-* **Day 2: Match Expressions vs Switch & Nullsafe Operator**
-  * ▶️ [Watch: Program With Gio – Match Expression vs Switch](https://www.youtube.com/results?search_query=Program+With+Gio+PHP+8+Match+Expression) (~10 min)
-  * ▶️ [Watch: Program With Gio – Nullsafe Operator](https://www.youtube.com/results?search_query=Program+With+Gio+PHP+8+Nullsafe+Operator) (~8 min)
-* **Day 3: Backed Enums with Methods & Serialization**
-  * ▶️ [Watch: Program With Gio – PHP 8.1 Enums Tutorial](https://www.youtube.com/results?search_query=Program+With+Gio+PHP+8.1+Enums) (~18 min)
-* **Day 4: Custom Attributes & Reflection API**
+* **Custom Attributes & Reflection:**
   * ▶️ [Watch: Program With Gio – PHP 8 Attributes](https://www.youtube.com/results?search_query=Program+With+Gio+PHP+8+Attributes) (~20 min)
-* **Day 5: Building a Dependency Injection Container from Scratch**
-  * ▶️ [Watch: Program With Gio – Dependency Injection Container in PHP](https://www.youtube.com/results?search_query=Program+With+Gio+Dependency+Injection+Container+PHP) (~25 min)
+  * ▶️ [Watch: Program With Gio – PHP Reflection API Explained](https://www.youtube.com/results?search_query=Program+With+Gio+PHP+Reflection+API) (~18 min)
+* **Error Handling & Domain Exceptions:**
+  * ▶️ [Watch: Program With Gio – PHP Error Handling & Exceptions](https://www.youtube.com/results?search_query=Program+With+Gio+PHP+Error+Handling+Exceptions) (~22 min)
 
----
+### 2. Testing & Static Analysis
+* 📂 **PHPUnit Official Docs:** https://docs.phpunit.de/
+* 📂 **PHPStan Getting Started:** https://phpstan.org/user-guide/getting-started
+* ▶️ [Watch: Program With Gio – Unit Testing in PHP with PHPUnit](https://www.youtube.com/results?search_query=Program+With+Gio+Unit+Testing+PHPUnit) (~30 min)
+* ▶️ [Watch: Christoph Rumpel – Getting Started with PHPStan](https://www.youtube.com/results?search_query=Christoph+Rumpel+PHPStan) (~15 min)
 
-### 2. Must-Watch Design Patterns *(Christopher Okhravi Series)*
-* 📂 **Full Master Playlist:** [Christopher Okhravi: Head First Design Patterns Visualized](https://www.youtube.com/playlist?list=PLrhzvIcii6GNjpARdnO4ueTUAVR9eMBpc)
-
-* **Strategy Pattern (Runtime Algorithm Swapping)**
-  * ▶️ [Watch: Christopher Okhravi – Strategy Pattern](https://www.youtube.com/results?search_query=Christopher+Okhravi+Strategy+Pattern) (~28 min)
-* **Observer Pattern (Decoupling Side-Effects & Event Dispatchers)**
-  * ▶️ [Watch: Christopher Okhravi – Observer Pattern](https://www.youtube.com/results?search_query=Christopher+Okhravi+Observer+Pattern) (~30 min)
-* **Decorator Pattern (Dynamic Caching & Logging Wrappers)**
-  * ▶️ [Watch: Christopher Okhravi – Decorator Pattern](https://www.youtube.com/results?search_query=Christopher+Okhravi+Decorator+Pattern) (~25 min)
-* **Factory Method & Abstract Factory**
-  * ▶️ [Watch: Christopher Okhravi – Factory Method Pattern](https://www.youtube.com/results?search_query=Christopher+Okhravi+Factory+Method+Pattern) (~22 min)
-* **Adapter Pattern (Wrapping Third-Party SDKs)**
-  * ▶️ [Watch: Christopher Okhravi – Adapter Pattern](https://www.youtube.com/results?search_query=Christopher+Okhravi+Adapter+Pattern) (~18 min)
-* **Command Pattern (Command Bus / Asynchronous Handlers)**
-  * ▶️ [Watch: Christopher Okhravi – Command Pattern](https://www.youtube.com/results?search_query=Christopher+Okhravi+Command+Pattern) (~24 min)
-* **Quick Crash Course:**
-  * ▶️ [Watch: Fireship – 10 Design Patterns in 10 Minutes](https://www.youtube.com/results?search_query=Fireship+10+Design+Patterns+in+10+Minutes) (~10 min)
-
----
-
-### 3. Clean Architecture & Domain-Driven Design (DDD)
-* ▶️ [Watch: CodelyTV – Hexagonal Architecture Explained](https://www.youtube.com/results?search_query=CodelyTV+Hexagonal+Architecture+Explained) (~18 min)
+### 3. Design Patterns & Clean Architecture
+* 📂 **Full Playlist:** [Christopher Okhravi: Head First Design Patterns Visualized](https://www.youtube.com/playlist?list=PLrhzvIcii6GNjpARdnO4ueTUAVR9eMBpc)
+* ▶️ [Watch: Christopher Okhravi – Strategy Pattern](https://www.youtube.com/results?search_query=Christopher+Okhravi+Strategy+Pattern) (~28 min)
+* ▶️ [Watch: Christopher Okhravi – Adapter & Decorator Patterns](https://www.youtube.com/results?search_query=Christopher+Okhravi+Adapter+Decorator+Pattern) (~30 min)
+* ▶️ [Watch: CodelyTV – Hexagonal Architecture (Ports and Adapters)](https://www.youtube.com/results?search_query=CodelyTV+Hexagonal+Architecture+Explained) (~18 min)
 * ▶️ [Watch: Fireship – Domain Driven Design in 100 Seconds](https://www.youtube.com/results?search_query=Fireship+Domain+Driven+Design+in+100+Seconds) (~2 min)
 
 ---
 
-## ⚡ Module 2: Enterprise Symfony 7, APIs & Queues
+## ⚡ Phase 2: Symfony, APIs and Data
 
-### 1. Official Symfony 7 Foundations *(SymfonyCasts Free Track)*
+### 1. Symfony 7 Core & HTTP Kernel
 * 📂 **Official Free Course:** [SymfonyCasts: Cosmic Coding with Symfony 7](https://symfonycasts.com/screencast/symfony)
-* 📂 **Full Alternative Course:** [Code With Dary: Symfony 6 / 7 for Beginners](https://www.youtube.com/results?search_query=Code+With+Dary+Symfony+6+for+Beginners+Full+Course)
+* 📂 **Symfony Documentation:** https://symfony.com/doc
+* ▶️ [Watch: Symfony HTTP Kernel Lifecycle & Events](https://www.youtube.com/results?search_query=Symfony+HTTP+Kernel+Request+Lifecycle+Events) (~20 min)
+* ▶️ [Watch: Symfony Security Voters & Object Authorization](https://www.youtube.com/results?search_query=Symfony+Security+Voters+Authorization) (~20 min)
+
+### 2. Doctrine ORM & PostgreSQL Optimization
+* 📂 **PostgreSQL Performance Tips:** https://www.postgresql.org/docs/current/performance-tips.html
+* ▶️ [Watch: Hussein Nasser – Database Indexing Explained (B-Trees & Composite)](https://www.youtube.com/results?search_query=Hussein+Nasser+Database+Indexing+Explained) (~25 min)
+* ▶️ [Watch: Hussein Nasser – Database Transactions, Isolation Levels & ACID](https://www.youtube.com/results?search_query=Hussein+Nasser+Database+Transactions+ACID) (~20 min)
+
+### 3. API Platform & Asynchronous Messenger
+* 📂 **API Platform Official Docs:** https://api-platform.com/docs/
+* 📂 **Symfony Messenger Docs:** https://symfony.com/doc/current/messenger.html
+* ▶️ [Watch: API Platform 3 REST API Quickstart](https://www.youtube.com/results?search_query=API+Platform+Symfony+REST+API+Tutorial) (~25 min)
+* ▶️ [Watch: Symfony Messenger & Async Background Queues](https://www.youtube.com/results?search_query=Symfony+Messenger+Queue+Worker+Tutorial) (~25 min)
 
 ---
 
-### 2. Backend Engineering & High Performance *(Hussein Nasser Masterclasses)*
-* **Database Indexing (B-Trees, Clustered vs Non-Clustered)**
-  * ▶️ [Watch: Hussein Nasser – Database Indexing Explained](https://www.youtube.com/results?search_query=Hussein+Nasser+Database+Indexing+Explained) (~25 min)
-* **HTTP Caching Demystified (ETag, Cache-Control, max-age)**
-  * ▶️ [Watch: Hussein Nasser – HTTP Caching Explained](https://www.youtube.com/results?search_query=Hussein+Nasser+HTTP+Caching+Explained) (~22 min)
-* **Message Queues vs Pub/Sub (RabbitMQ vs Kafka vs Redis)**
-  * ▶️ [Watch: Hussein Nasser – Message Queues vs Pub Sub](https://www.youtube.com/results?search_query=Hussein+Nasser+Message+Queues+vs+Pub+Sub) (~28 min)
-* **Database Transactions, ACID & Isolation Levels**
-  * ▶️ [Watch: Hussein Nasser – Database Transactions ACID](https://www.youtube.com/results?search_query=Hussein+Nasser+Database+Transactions+ACID) (~20 min)
+## 🧩 Phase 3: TYPO3 Professional Depth
+
+### 1. Modern TYPO3 Architecture (v13 / v14)
+* 📂 **TYPO3 Explained Core API:** https://docs.typo3.org/m/typo3/reference-coreapi/main/en-us/
+* 📂 **TYPO3 Testing Framework:** https://github.com/TYPO3/testing-framework
+* ▶️ [Watch: TYPO3 Content Blocks & Modern Extension Architecture](https://www.youtube.com/results?search_query=TYPO3+Content+Blocks+Extension+Development) (~25 min)
+* ▶️ [Watch: TYPO3 PSR-14 Event Dispatcher & Dependency Injection](https://www.youtube.com/results?search_query=TYPO3+PSR-14+Events+Dependency+Injection) (~20 min)
 
 ---
 
-### 3. API Architecture & Security
-* **OAuth 2.0 & OpenID Connect in Plain English**
-  * ▶️ [Watch: Okta – OAuth 2.0 and OpenID Connect in Plain English](https://www.youtube.com/results?search_query=Okta+OAuth+2.0+and+OpenID+Connect+in+Plain+English) (~25 min)
-* **REST API Design Best Practices & Status Codes**
-  * ▶️ [Watch: freeCodeCamp – REST API Design Best Practices](https://www.youtube.com/results?search_query=freeCodeCamp+REST+API+Design+Best+Practices) (~30 min)
+## 🎨 Phase 4: TypeScript, Vue and Nuxt
 
----
+### 1. Advanced TypeScript
+* 📂 **TypeScript Handbook:** https://www.typescriptlang.org/docs/handbook/intro.html
+* ▶️ [Watch: Web Dev Simplified – TypeScript Generics & Constraints](https://www.youtube.com/results?search_query=Web+Dev+Simplified+TypeScript+Generics) (~15 min)
+* ▶️ [Watch: Matt Pocock – TypeScript Discriminated Unions](https://www.youtube.com/results?search_query=Matt+Pocock+TypeScript+Discriminated+Unions) (~10 min)
 
-## 🎨 Module 3: Modern Headless Frontend (TypeScript, Vue 3, Nuxt 3)
-
-### 1. Advanced TypeScript Must-Watch Lessons
-* **TypeScript Generics & Type Constraints**
-  * ▶️ [Watch: freeCodeCamp / Web Dev Simplified – TypeScript Generics](https://www.youtube.com/results?search_query=Web+Dev+Simplified+TypeScript+Generics) (~15 min)
-* **TypeScript Utility Types (`Partial`, `Pick`, `Omit`, `ReturnType`)**
-  * ▶️ [Watch: Web Dev Simplified – TypeScript Utility Types](https://www.youtube.com/results?search_query=Web+Dev+Simplified+TypeScript+Utility+Types) (~12 min)
-* **Discriminated Unions & Type Narrowing**
-  * ▶️ [Watch: Matt Pocock – TypeScript Discriminated Unions](https://www.youtube.com/results?search_query=Matt+Pocock+TypeScript+Discriminated+Unions) (~10 min)
-
----
-
-### 2. Nuxt 3 Comprehensive Framework Series *(The Net Ninja)*
+### 2. Vue 3 & Nuxt 3 Architecture
+* 📂 **Nuxt Documentation:** https://nuxt.com/docs
 * 📂 **Full Master Playlist:** [Net Ninja: Nuxt 3 Crash Course](https://www.youtube.com/playlist?list=PL4cUxeGkcC9haQlqdCQyYmL_27TesCGPC)
-* **Alternative Full Course:** [freeCodeCamp: Nuxt 3 Full Course for Beginners](https://www.youtube.com/results?search_query=freeCodeCamp+Nuxt+3+Course+for+Beginners)
+* ▶️ [Watch: Net Ninja – Universal Data Fetching with `useFetch`](https://www.youtube.com/results?search_query=Net+Ninja+Nuxt+3+useFetch) (~18 min)
+* ▶️ [Watch: LearnVue – Pinia State Management in Nuxt 3](https://www.youtube.com/results?search_query=LearnVue+Pinia+Nuxt+3) (~18 min)
 
-* **Key Lessons to Focus On:**
-  1. ▶️ [Watch: Net Ninja – Nuxt 3 Setup & Pages / File-based Routing](https://www.youtube.com/results?search_query=Net+Ninja+Nuxt+3+Pages+Routing) (~15 min)
-  2. ▶️ [Watch: Net Ninja – Nuxt 3 Layouts & Components](https://www.youtube.com/results?search_query=Net+Ninja+Nuxt+3+Components+Layouts) (~12 min)
-  3. ▶️ [Watch: Net Ninja – Universal Data Fetching with `useFetch`](https://www.youtube.com/results?search_query=Net+Ninja+Nuxt+3+useFetch) (~18 min)
-  4. ▶️ [Watch: Net Ninja – Server Routes & Nitro API (`/server/api/`)](https://www.youtube.com/results?search_query=Net+Ninja+Nuxt+3+Server+Routes) (~14 min)
-  5. ▶️ [Watch: Net Ninja – Custom SEO Meta Tags (`useHead`)](https://www.youtube.com/results?search_query=Net+Ninja+Nuxt+3+Custom+Headers+SEO) (~12 min)
-  6. ▶️ [Watch: LearnVue – Pinia State Management in Nuxt 3](https://www.youtube.com/results?search_query=LearnVue+Pinia+Nuxt+3) (~18 min)
-
----
-
-## ☁️ Module 4: DevOps, Docker, Cloud & CI/CD Pipelines
-
-### 1. Docker & Containerization
-* 📂 **Full Master Course:** [freeCodeCamp: Learn Docker – Full DevOps Course](https://www.youtube.com/results?search_query=freeCodeCamp+Learn+Docker+Full+DevOps+Course+DolfinEd)
-* **Alternative Short Masterclass:** [TechWorld with Nana: Docker Tutorial for Beginners](https://www.youtube.com/results?search_query=TechWorld+with+Nana+Docker+Tutorial+for+Beginners) (~2 hours)
-* **Production Multi-Stage Dockerfiles:**
-  * ▶️ [Watch: Docker Multi-Stage Builds Explained](https://www.youtube.com/results?search_query=Docker+Multi+Stage+Builds+Explained) (~15 min)
+### 3. Frontend Testing (Vitest & Playwright)
+* 📂 **Vitest Guide:** https://vitest.dev/guide/
+* 📂 **Playwright Documentation:** https://playwright.dev/docs/intro
+* ▶️ [Watch: Testing Vue 3 Components with Vitest and Test Utils](https://www.youtube.com/results?search_query=Testing+Vue+3+Vitest+Vue+Test+Utils) (~25 min)
+* ▶️ [Watch: Playwright End-to-End Testing Full Course](https://www.youtube.com/results?search_query=Playwright+End+to+End+Testing+Crash+Course) (~30 min)
 
 ---
 
-### 2. CI/CD & GitHub Actions Automation
-* 📂 **Full Master Course:** [Andrew Brown / freeCodeCamp: GitHub Actions Full Course](https://www.youtube.com/results?search_query=Andrew+Brown+freeCodeCamp+GitHub+Actions+Full+Course)
-* **Short Crash Course:** [TechWorld with Nana: GitHub Actions Tutorial for Beginners](https://www.youtube.com/results?search_query=TechWorld+with+Nana+GitHub+Actions+Tutorial) (~30 min)
+## 📱 Phase 5: React Native and Expo
+
+### 1. React Foundations for Vue Developers
+* 📂 **React Official Guide:** https://react.dev/learn
+* ▶️ [Watch: React in 100 Seconds / Quick Transition](https://www.youtube.com/results?search_query=Fireship+React+in+100+Seconds) (~2 min)
+* ▶️ [Watch: Web Dev Simplified – React Hooks Full Explanation](https://www.youtube.com/results?search_query=Web+Dev+Simplified+React+Hooks+useState+useEffect) (~25 min)
+
+### 2. React Native & Expo Production Tracks
+* 📂 **Expo Official Tutorial:** https://docs.expo.dev/tutorial/introduction/
+* 📂 **Expo SecureStore:** https://docs.expo.dev/versions/latest/sdk/securestore/
+* ▶️ [Watch: Free React Native / Expo 2026 Complete Course](https://www.youtube.com/watch?v=RdJhqaOIWn0) (Verified Masterclass)
+* ▶️ [Watch: Full-Stack Expo Router Masterclass](https://www.youtube.com/watch?v=rIYzLhkG9TA) (Verified Masterclass)
+* ▶️ [Watch: React Native Offline First & Data Sync Patterns](https://www.youtube.com/results?search_query=React+Native+Offline+First+Sync+TanStack+Query) (~25 min)
+* ▶️ [Watch: Maestro E2E Testing for Mobile Apps](https://www.youtube.com/results?search_query=Maestro+Mobile+E2E+Testing+React+Native) (~20 min)
 
 ---
 
-### 3. Server Deployment & Reverse Proxies
-* ▶️ [Watch: freeCodeCamp – Nginx Reverse Proxy & Load Balancing](https://www.youtube.com/results?search_query=freeCodeCamp+Nginx+Full+Course+Reverse+Proxy) (~25 min)
+## ☁️ Phase 6: DevOps, Cloud and Reliability
+
+### 1. Production Docker & Linux Networking
+* 📂 **Docker Build Guide:** https://docs.docker.com/get-started/
+* ▶️ [Watch: Docker Multi-Stage Production Builds Explained](https://www.youtube.com/results?search_query=Docker+Multi+Stage+Builds+Explained) (~15 min)
+* ▶️ [Watch: freeCodeCamp – Linux Networking & Troubleshooting](https://www.youtube.com/results?search_query=freeCodeCamp+Linux+Networking+Tutorial) (~30 min)
+
+### 2. CI/CD & Terraform Infrastructure
+* 📂 **GitHub Actions Docs:** https://docs.github.com/en/actions
+* 📂 **Terraform AWS Tutorials:** https://developer.hashicorp.com/terraform/tutorials
+* ▶️ [Watch: GitHub Actions CI/CD Pipeline for Full-Stack Apps](https://www.youtube.com/results?search_query=GitHub+Actions+CI+CD+Pipeline+Tutorial) (~30 min)
+* ▶️ [Watch: freeCodeCamp – Terraform for Beginners](https://www.youtube.com/results?search_query=freeCodeCamp+Terraform+AWS+for+Beginners) (~45 min)
+
+### 3. Observability & Sentry
+* 📂 **OpenTelemetry Docs:** https://opentelemetry.io/docs/
+* ▶️ [Watch: Sentry Error Tracking & Performance Monitoring](https://www.youtube.com/results?search_query=Sentry+Full+Stack+Error+Tracking+Tutorial) (~20 min)
 
 ---
 
-## 🤖 Module 5: Enterprise Search & AI / LLM / RAG Systems
+## 🤖 Phase 7: Search, AI and MCP
 
-### 1. Enterprise Search Engines (OpenSearch / Elasticsearch)
-* ▶️ [Watch: freeCodeCamp – Elasticsearch Architecture & Inverted Index](https://www.youtube.com/results?search_query=freeCodeCamp+Elasticsearch+Tutorial+for+Beginners) (~35 min)
+### 1. Full-Text Search & PostgreSQL Trigram
+* ▶️ [Watch: PostgreSQL Full Text Search and Trigram Indexing](https://www.youtube.com/results?search_query=PostgreSQL+Full+Text+Search+Trigram+pg_trgm) (~20 min)
+* ▶️ [Watch: freeCodeCamp – Elasticsearch & BM25 Relevance Scoring](https://www.youtube.com/results?search_query=freeCodeCamp+Elasticsearch+Tutorial+for+Beginners) (~35 min)
 
----
-
-### 2. How Large Language Models & Transformers Work
+### 2. LLMs, Structured Outputs & Evaluation
+* 📂 **Hugging Face LLM Course:** https://huggingface.co/learn/llm-course/chapter1/1
+* 📂 **OWASP Top 10 for LLM Applications:** https://genai.owasp.org/llm-top-10/
 * ▶️ [Watch: 3Blue1Brown – Transformers & Attention Visually Explained](https://www.youtube.com/results?search_query=3Blue1Brown+Transformers+Attention) (~25 min)
+* ▶️ [Watch: OpenAI / Anthropic Structured JSON Outputs & Schema Validation](https://www.youtube.com/results?search_query=LLM+Structured+JSON+Outputs+Schema+Validation) (~20 min)
+
+### 3. RAG, pgvector & Model Context Protocol (MCP)
+* 📂 **Model Context Protocol (MCP) Specification:** https://modelcontextprotocol.io/specification/latest
+* ▶️ [Watch: Fireship – Vector Databases & Embeddings Explained](https://www.youtube.com/results?search_query=Fireship+Vector+Databases+Explained) (~18 min)
+* ▶️ [Watch: IBM Technology – Retrieval-Augmented Generation (RAG) Architecture](https://www.youtube.com/results?search_query=IBM+Technology+RAG+Explained) (~10 min)
+* ▶️ [Watch: Model Context Protocol (MCP) Architecture Explained](https://www.youtube.com/results?search_query=Model+Context+Protocol+MCP+Tutorial) (~20 min)
 
 ---
 
-### 3. Retrieval-Augmented Generation (RAG) & Vector Databases
-* **RAG Pipeline Architecture in 10 Minutes**
-  * ▶️ [Watch: IBM Technology – Retrieval-Augmented Generation (RAG) Explained](https://www.youtube.com/results?search_query=IBM+Technology+RAG+Explained) (~10 min)
-* **Vector Databases Explained (pgvector, Qdrant, Cosine Similarity)**
-  * ▶️ [Watch: Fireship – Vector Databases Explained](https://www.youtube.com/results?search_query=Fireship+Vector+Databases+Explained) (~18 min)
-* **Hands-on RAG Tutorial**
-  * ▶️ [Watch: freeCodeCamp – Learn RAG From Scratch with Vector Databases](https://www.youtube.com/results?search_query=freeCodeCamp+Learn+RAG+From+Scratch) (~45 min)
+## 💎 Phase 8: System Design and Career Launch
 
----
+### 1. ByteByteGo Visual System Design Blueprints
+* 📂 **System Design Primer:** https://github.com/donnemartin/system-design-primer
+* ▶️ [Watch: ByteByteGo – Design a URL Shortener](https://www.youtube.com/results?search_query=ByteByteGo+Design+a+URL+Shortener) (~10 min)
+* ▶️ [Watch: ByteByteGo – Distributed Rate Limiter Architecture](https://www.youtube.com/results?search_query=ByteByteGo+Design+a+Rate+Limiter) (~10 min)
+* ▶️ [Watch: ByteByteGo – Microservices Communication Patterns](https://www.youtube.com/results?search_query=ByteByteGo+Microservices+Communication) (~12 min)
 
-## 💎 Module 6: System Design & Visual Architecture Blueprints
-
-### 1. ByteByteGo Visual System Design Blueprints *(~8–12 min each)*
-* **URL Shortener (TinyURL) Architecture**
-  * ▶️ [Watch: ByteByteGo – Design a URL Shortener](https://www.youtube.com/results?search_query=ByteByteGo+Design+a+URL+Shortener) (~10 min)
-* **Distributed Rate Limiter Design**
-  * ▶️ [Watch: ByteByteGo – Design a Rate Limiter](https://www.youtube.com/results?search_query=ByteByteGo+Design+a+Rate+Limiter) (~10 min)
-* **Microservices Communication (REST vs gRPC vs Queues)**
-  * ▶️ [Watch: ByteByteGo – Microservices Communication Patterns](https://www.youtube.com/results?search_query=ByteByteGo+Microservices+Communication) (~12 min)
-* **API Gateway vs Load Balancer vs Reverse Proxy**
-  * ▶️ [Watch: ByteByteGo – API Gateway vs Load Balancer](https://www.youtube.com/results?search_query=ByteByteGo+API+Gateway+vs+Load+Balancer) (~10 min)
-
----
-
-### 2. Senior System Design Interview Framework
-* ▶️ [Watch: freeCodeCamp – The 4-Step System Design Interview Framework](https://www.youtube.com/results?search_query=freeCodeCamp+System+Design+Interview+Preparation) (~30 min)
+### 2. Senior Technical & Behavioral Interviews
+* ▶️ [Watch: freeCodeCamp – 4-Step System Design Interview Framework](https://www.youtube.com/results?search_query=freeCodeCamp+System+Design+Interview+Preparation) (~30 min)
+* ▶️ [Watch: Tech Interview STAR Method for Behavioral Questions](https://www.youtube.com/results?search_query=Software+Engineer+STAR+Method+Behavioral+Interview) (~15 min)

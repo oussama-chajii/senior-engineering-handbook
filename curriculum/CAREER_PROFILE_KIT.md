@@ -1,6 +1,6 @@
-# 💼 Career & LinkedIn Transformation Kit
+# 💼 Career & Profile Positioning Kit
 
-This kit gives you the exact **copy-paste headline formulas, "About Me" narratives, and Google XYZ impact bullet points** to reposition your profile from a standard CMS developer to a **Senior Full-Stack Engineer & Solutions Architect (€75,000 – €110,000+)**.
+This kit gives you the **authentic LinkedIn headlines, "About Me" narratives, and Google XYZ impact bullet points** to position yourself as a high-impact **Backend-First Full-Stack / Product Engineer (€75,000 – €110,000+)** in the European and German-speaking (DACH) tech markets.
 
 ---
 
@@ -16,19 +16,17 @@ This kit gives you the exact **copy-paste headline formulas, "About Me" narrativ
 
 ## 1. High-Converting LinkedIn Headlines
 
-Choose one of these formulas depending on your primary target:
-
-### Option A: Senior Full-Stack & Enterprise Specialist (Recommended)
+### Option A: Standard Full-Stack & Backend Focus (Recommended)
 >
-> **Senior Full-Stack Engineer | PHP & Symfony | Vue.js / Nuxt 3 | Enterprise CMS & Decoupled Architect | Cloud & CI/CD**
+> **Backend-First Full-Stack Engineer | PHP, Symfony, API Platform, TypeScript, Nuxt & React Native | Docker, CI/CD and AI Integration**
 
-### Option B: Software Architect / Lead Focus
+### Option B: Product Engineer Focus
 >
-> **Software Engineer & Solutions Architect | Symfony & TypeScript | High-Performance APIs, Headless CMS & Cloud Systems**
+> **Product Engineer (Backend-First) | Symfony & PostgreSQL | Nuxt 3 & React Native Mobile | Cloud & Pragmatic AI**
 
 ### Option C: Bilingual / DACH Market Focus (German / English)
 >
-> **Senior Software Engineer | Full-Stack (PHP, Symfony, Nuxt 3, TypeScript) | Enterprise CMS & Cloud Architecture**
+> **Full-Stack Software Engineer (PHP, Symfony, Nuxt 3, React Native) | Enterprise CMS (TYPO3) & Cloud Systems**
 
 ---
 
@@ -37,17 +35,18 @@ Choose one of these formulas depending on your primary target:
 Copy and adapt this text for your LinkedIn **About** summary:
 
 ```markdown
-I am a Senior Software Engineer and Solutions Architect with extensive experience designing and building high-performance, enterprise web applications, decoupled architectures, and scalable API systems.
+I am a Backend-First Full-Stack & Product Engineer with a strong foundation in PHP, Symfony, API Platform, and PostgreSQL, complemented by modern frontend (Vue/Nuxt 3) and mobile development (React Native & Expo).
 
-Specializing in modern PHP (8.3+), Symfony, and TypeScript/Nuxt 3, I bridge robust backend engineering with responsive, accessible frontend experiences. Over the course of my career, I have architected custom enterprise CMS platforms (TYPO3 v12–v14), headless integrations, automated CI/CD pipelines, and high-throughput background processing queues.
+I focus on building reliable, well-tested, and secure applications from database architecture to user interface. Over my career, I have engineered custom enterprise platforms (TYPO3 v12–v14), high-throughput Symfony APIs, background processing queues with Symfony Messenger, and automated CI/CD deployment pipelines.
 
-🚀 Core Competencies & Architecture Focus:
-• Backend Engineering: PHP 8.3+, Symfony 7, RESTful APIs, OpenAPI/Swagger, Domain-Driven Design (DDD), Clean Architecture.
-• Modern Frontend: Vue 3 (Composition API), Nuxt 3 (SSR/SSG), TypeScript Strict Mode, Pinia, Tailwind CSS.
-• DevOps & Cloud: Multi-stage Docker, GitHub Actions / GitLab CI, Redis Caching, Nginx, Sentry Observability.
-• Quality & Reliability: PHPStan (Level 8/Max), Pest PHP, Vitest, automated testing, and secure OAuth2/JWT implementations.
+🚀 Core Competencies:
+• Backend & Data: PHP 8.3+, Symfony 7, API Platform, PostgreSQL (query optimization, indexing, transactions), Redis, Hexagonal Architecture & DDD.
+• Web & Mobile Frontend: TypeScript, Vue 3, Nuxt 3 (SSR/Universal), React Native & Expo (offline sync, SecureStore), Tailwind CSS.
+• DevOps & Cloud: Multi-stage Docker, GitHub Actions CI/CD, Terraform, Nginx, Sentry & APM observability.
+• Quality & Testing: PHPUnit, PHPStan (strict levels), Vitest, Playwright, Maestro mobile E2E.
+• Pragmatic AI: Structured LLM output schemas, pgvector RAG, Model Context Protocol (MCP) integrations, and cost/latency evaluations.
 
-Passionate about clean code, scalable system design, and building software that delivers measurable business value.
+I believe in shipping clean, tested software that solves real business problems without unnecessary complexity.
 ```
 
 ---
@@ -56,39 +55,39 @@ Passionate about clean code, scalable system design, and building software that 
 
 Use the **Google XYZ Formula**: *Accomplished [X], as measured by [Y], by doing [Z]*.
 
-### Backend & Architecture Bullets
+### Backend & API Engineering Bullets
 
-* **`[X]`** Architected custom enterprise extensions and REST API endpoints **`[Y]`** handling 50,000+ monthly requests with sub-100ms response times **`[Z]`** by implementing Redis multi-level caching, B-Tree database indexing, and asynchronous queue workers.
-- **`[X]`** Reduced code maintenance overhead and technical debt by 40% **`[Y]`** across legacy enterprise codebases **`[Z]`** by refactoring monolithic controllers into Domain-Driven Design (DDD) single-action services and strict DTO boundaries.
-- **`[X]`** Designed and delivered secure authentication and authorization flows **`[Y]`** maintaining 100% security compliance **`[Z]`** utilizing OAuth2 standards, RS256-signed JWT tokens, and fine-grained voter permissions.
+- **`[X]`** Built and optimized versioned RESTful APIs with Symfony and API Platform **`[Y]`** handling high-volume requests with sub-100ms response times **`[Z]`** through PostgreSQL B-Tree indexing, query plan profiling (`EXPLAIN ANALYZE`), and Redis multi-level caching.
+- **`[X]`** Offloaded heavy processing workloads **`[Y]`** reducing main request latency by 65% **`[Z]`** by architecting asynchronous message queues with Symfony Messenger, dead-letter recovery, and exponential retry strategies.
+- **`[X]`** Implemented secure authentication and authorization systems **`[Y]`** ensuring zero unauthorized access regressions **`[Z]`** using rotated HttpOnly refresh cookies, RS256 JWT tokens, and fine-grained Symfony Voter permissions.
 
-### Frontend & Headless Integration Bullets
+### Frontend & Mobile Engineering Bullets
 
-* **`[X]`** Built high-performance decoupled frontends in Nuxt 3 and TypeScript **`[Y]`** achieving 95+ Google Core Web Vitals and cutting initial page load times by 35% **`[Z]`** through Server-Side Rendering (SSR), code splitting, and universal data caching.
-- **`[X]`** Standardized frontend UI component libraries **`[Y]`** accelerating feature delivery cycles across development teams by 25% **`[Z]`** using Tailwind CSS, Pinia state stores, and accessible Headless UI primitives.
+- **`[X]`** Engineered an offline-capable mobile application with React Native and Expo **`[Y]`** enabling 100% uninterrupted offline data capture **`[Z]`** utilizing local persistence, background synchronization queues, and idempotent API endpoints.
+- **`[X]`** Developed accessible, type-safe web dashboards in Nuxt 3 and TypeScript **`[Y]`** achieving 95+ Core Web Vitals score **`[Z]`** through Server-Side Rendering (SSR), custom composables, and automated Vitest/Playwright test suites.
 
-### DevOps & Code Quality Bullets
+### DevOps, Quality & Practical AI Bullets
 
-* **`[X]`** Engineered automated continuous integration (CI/CD) pipelines with GitHub Actions **`[Y]`** eliminating 70% of deployment regressions **`[Z]`** by enforcing automated linting, PHPStan (Level 8) static analysis, and automated test suites on every pull request.
-- **`[X]`** Containerized development and production environments with Docker and Docker Compose **`[Y]`** reducing onboarding time from days to 15 minutes **`[Z]`** while ensuring 100% parity between local environments and production servers.
+- **`[X]`** Automated continuous integration and deployment pipelines using GitHub Actions **`[Y]`** decreasing deployment release cycles from hours to minutes **`[Z]`** with automated PHPStan static analysis, unit/integration testing, and Docker container builds.
+- **`[X]`** Integrated structured LLM assistance into business workflows **`[Y]`** delivering 98% schema compliance with measurable cost control **`[Z]`** by enforcing JSON schemas, streaming Server-Sent Events (SSE), and evaluating test sets against baselines.
 
 ---
 
 ## 4. Top Skills to List for Recruiter Search Algorithms
 
-Make sure all of these skills are explicitly added to your LinkedIn **Skills** section (pin the top 3):
+Pin the top 3 on your LinkedIn profile:
 
-1. **PHP (PHP 8.3)** *(Top 1)*
+1. **PHP (PHP 8.3+)** *(Top 1)*
 2. **Symfony** *(Top 2)*
-3. **Nuxt.js / Vue.js** *(Top 3)*
-4. TypeScript
-5. System Architecture
-6. REST APIs / OpenAPI
-7. Docker & Containerization
-8. CI/CD (GitHub Actions)
-9. TYPO3 Enterprise CMS
-10. Redis & Caching
-11. Domain-Driven Design (DDD)
+3. **API Platform / REST APIs** *(Top 3)*
+4. PostgreSQL
+5. Nuxt.js / Vue.js
+6. React Native / Expo
+7. TypeScript
+8. Docker & Containerization
+9. CI/CD (GitHub Actions)
+10. TYPO3 CMS
+11. Redis
 12. Automated Testing (PHPUnit / Vitest)
 
 ---
@@ -99,10 +98,10 @@ Make sure all of these skills are explicitly added to your LinkedIn **Skills** s
 >
 > *"Hi [Recruiter Name],*  
 > *Thank you for reaching out! The role at [Company Name] sounds interesting.*  
-> *To make sure we are aligned on expectations before scheduling a call, could you share:*  
+> *To ensure we are aligned on expectations before scheduling a call, could you share:*  
 >
-> 1. *The target tech stack and architecture focus (e.g., Symfony / Nuxt 3 / Cloud)?*  
-> 2. *The approved budget / salary band for this position?*  
+> 1. *The core tech stack and architecture focus (e.g., Symfony / PostgreSQL / Nuxt / Mobile)?*  
+> 2. *The approved budget / salary range for this position?*  
 > 3. *The remote work policy?*  
 >  
 > *Looking forward to hearing from you!*  

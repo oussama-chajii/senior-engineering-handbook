@@ -1,394 +1,654 @@
-# 🚀 Comprehensive Senior Full-Stack & Solutions Architect Curriculum
+# Backend-First Full-Stack, Mobile & AI Engineering Roadmap
 
-**Commitment:** 2 Hours Daily (~14 Hours/Week)  
-**Target Market Value:** €75,000 – €110,000+ (DACH / Remote European Senior Full-Stack & Architect)  
-**Focus:** Architectural concepts, modern engineering patterns, deep theoretical understanding, and practical implementation without unnecessary boilerplate.
-
----
-
-## 🗺️ Master Curriculum Overview
-
-> [!TIP]
-> 🛠️ **Your Master Toolkit:**
-> - 📄 **[README.md](file:///Users/oussama/Desktop/learning/README.md)**: Master Home Dashboard & daily routine.
-> - 📺 **[FREE_VIDEO_COURSES.md](file:///Users/oussama/Desktop/learning/docs/FREE_VIDEO_COURSES.md)**: Hand-picked, high-impact video watchlist for every module.
-> - 🧠 **[SENIOR_ARCHITECTURE_CHEAT_SHEET.md](file:///Users/oussama/Desktop/learning/docs/SENIOR_ARCHITECTURE_CHEAT_SHEET.md)**: Top 20 architectural trade-offs & interview decision matrices.
-> - 💼 **[CAREER_PROFILE_KIT.md](file:///Users/oussama/Desktop/learning/docs/CAREER_PROFILE_KIT.md)**: LinkedIn headline, About section, and Google XYZ impact bullet points.
-> - 💶 **[SALARY_NEGOTIATION_PLAYBOOK.md](file:///Users/oussama/Desktop/learning/docs/SALARY_NEGOTIATION_PLAYBOOK.md)**: European & DACH market salary bands and word-for-word negotiation scripts.
-
-```
-┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  Module 1: Advanced Modern PHP 8.3+ & Clean Architecture          │ Weeks 1 – 4        │
-│  Module 2: Enterprise Symfony 7, APIs & Event-Driven Systems      │ Weeks 5 – 8        │
-│  Module 3: Modern Headless Frontend (Vue 3, Nuxt 3, TypeScript)    │ Weeks 9 – 13       │
-│  Module 4: DevOps, Docker, Cloud & CI/CD Systems                  │ Weeks 14 – 17      │
-│  Module 5: Enterprise Search & AI / LLM Integrations              │ Weeks 18 – 20      │
-│  Module 6: System Design, Scalability & Market Positioning        │ Weeks 21 – 24      │
-└────────────────────────────────────────────────────────────────────────────────────────┘
-```
+**Owner:** Oussama Chajii  
+**Start:** 14 September 2026  
+**Target finish:** 18 June 2027  
+**Core schedule:** 2 hours/day, Monday–Friday  
+**Core workload:** 10 hours/week × 40 weeks = **400 hours**  
+**Optional:** Saturday, 2 hours for catch-up, interview practice, or project polish  
+**Sunday:** Rest
 
 ---
 
-## 🏛️ Module 1: Advanced PHP 8.3+ & Clean Architecture
+## Target Profile
 
-**Timeline:** Weeks 1 – 4  
-**Core Goal:** Master modern PHP syntax, OOP design patterns, SOLID principles, and Domain-Driven Design (DDD).
+> **Backend-first Full-Stack / Product Engineer** specialising in PHP, Symfony, API Platform and PostgreSQL, with strong Nuxt/Vue, React Native/Expo, DevOps, testing, security and practical AI integration skills.
 
-### Week 1: Modern PHP 8.2 / 8.3+ Internals & Language Features
-
-- **Day 1: Modern Type System & Classes**
-  - `readonly` classes and properties, intersection types (`TypeA&TypeB`), disjunctive normal form (DNF) types.
-  - Constructor property promotion and typed class constants.
-- **Day 2: Enums & Pattern Matching**
-  - Backed Enums with custom methods, interfaces, and serialization.
-  - `match` expressions vs `switch` (strict type checking, return values, expression evaluation).
-- **Day 3: Attributes & Reflection API**
-  - Creating custom PHP Attributes (`#[Attribute]`).
-  - How frameworks use Reflection to read metadata for routing, validation, and dependency injection.
-- **Day 4: Memory, Performance & Concurrency Basics**
-  - PHP Garbage Collection & OPcache preloading mechanics.
-  - Introduction to Fibers and non-blocking I/O concepts.
-- **Day 5: Error Handling & Modern Best Practices**
-  - Throwable hierarchy (`Exception` vs `Error`), custom Domain Exceptions.
-  - Eliminating null bugs with `nullsafe` operator (`?->`) and Value Objects.
-
-### Week 2: SOLID Principles & Clean Code in Practice
-
-- **Day 6: Single Responsibility Principle (SRP)**
-  - Decoupling controllers and fat models into discrete Single-Action Services.
-- **Day 7: Open/Closed Principle (OCP)**
-  - Designing extensible code with interfaces and polymorphism without modifying existing files.
-- **Day 8: Liskov Substitution Principle (LSP)**
-  - Contract adherence, return type covariance, argument type contravariance.
-- **Day 9: Interface Segregation Principle (ISP)**
-  - Role interfaces vs fat monolithic interfaces.
-- **Day 10: Dependency Inversion Principle (DIP)**
-  - High-level modules depending on abstractions; Inversion of Control (IoC).
-
-### Week 3: GoF Design Patterns for Enterprise Web Applications
-
-- **Day 11: Creational Patterns**
-  - Factory Method, Abstract Factory, and Builder Pattern for complex object instantiation.
-- **Day 12: Structural Patterns (Adapters & Decorators)**
-  - **Adapter Pattern:** Integrating third-party APIs / SDKs behind a unified interface.
-  - **Decorator Pattern:** Adding caching, logging, or metrics dynamically around services.
-- **Day 13: Behavioral Patterns (Strategy & Observer)**
-  - **Strategy Pattern:** Swapping algorithms at runtime (e.g., payment gateways, export formats).
-  - **Observer / Event Listener:** Decoupling side effects (sending emails, logging).
-- **Day 14: Command Bus Pattern**
-  - Separating Command (intent) from Command Handler (execution).
-- **Day 15: Repository & Data Mapper Patterns**
-  - Decoupling the database/ORM layer from pure domain logic.
-
-### Week 4: Domain-Driven Design (DDD) & Hexagonal Architecture
-
-- **Day 16: Ubiquitous Language & Bounded Contexts**
-  - Defining domain boundaries, isolating business models from framework glue.
-- **Day 17: Tactical DDD: Entities vs Value Objects**
-  - Invariant enforcement, immutability, identity comparison.
-- **Day 18: Aggregates & Domain Events**
-  - Aggregate Roots, transactional boundaries, raising domain events.
-- **Day 19: Hexagonal Architecture (Ports & Adapters)**
-  - Inner Core (Domain), Primary Adapters (HTTP/CLI), Secondary Adapters (Database, Mailer).
-- **Day 20: DTOs & Data Transformers**
-  - Request DTOs, Response DTOs, and preventing domain leak into API responses.
+This positioning is stronger and more credible than trying to present yourself immediately as a senior architect. Symfony/backend remains the primary professional strength. Mobile and AI make the profile broader and more distinctive.
 
 ---
 
-## ⚡ Module 2: Enterprise Symfony 7, APIs & Event-Driven Systems
+## What Changed from the Previous Program
 
-**Timeline:** Weeks 5 – 8  
-**Core Goal:** Deepen your backend expertise to build high-scale APIs, asynchronous message queues, and enterprise services.
-
-### Week 5: Symfony 7 Core Internals & Architecture
-
-- **Day 21: Service Container & Dependency Injection**
-  - Autowiring, autoconfiguration, compiler passes, service tags, lazy loading services.
-- **Day 22: HTTP Kernel & Request Lifecycle**
-  - `KernelEvents` (Request, Controller, View, Response, Exception, Terminate).
-- **Day 23: Event Dispatcher & Event Subscribers**
-  - Building custom event systems and decoupled listeners.
-- **Day 24: Security & Authentication Architecture**
-  - Custom Authenticators, User Providers, Voters for fine-grained authorization.
-- **Day 25: Symfony Config & Environment Management**
-  - Tree builders, semantic configuration, runtime secrets management.
-
-### Week 6: RESTful API Architecture & OpenAPI Standards
-
-- **Day 26: RESTful Design Principles & HTTP Semantics**
-  - Idempotency, proper HTTP status codes (201, 204, 400, 401, 403, 409, 422, 500).
-  - Content negotiation (`Accept`, `Content-Type`).
-- **Day 27: API Platform & OpenAPI / Swagger Specs**
-  - Schema definitions, automatic documentation, custom data providers and processors.
-- **Day 28: Pagination, Filtering & Sorting Strategies**
-  - Cursor-based pagination vs Offset pagination for high-volume datasets.
-- **Day 29: Authentication: JWT & OAuth2**
-  - Asymmetric keys (RS256), token issuance, refresh token rotation, payload claims.
-- **Day 30: Rate Limiting & API Security**
-  - Token bucket algorithm, sliding window rate limiting, CORS configuration, preventing DDoS.
-
-### Week 7: Asynchronous Systems & Background Message Queues
-
-- **Day 31: Message Queue Fundamentals**
-  - Why decouple sync requests from async background jobs (latency vs throughput).
-- **Day 32: Symfony Messenger Component**
-  - Messages, Handlers, Transports (AMQP, Redis, Doctrine).
-- **Day 33: Asynchronous Workers & Routing**
-  - Configuring multiple queues (high-priority vs default vs low-priority), worker scaling.
-- **Day 34: Retry Strategies & Dead Letter Queues (DLQ)**
-  - Handling transient failures, exponential backoff, debugging failed messages.
-- **Day 35: Webhook Dispatching & Real-time Integration**
-  - Building reliable outgoing webhook delivery with signature verification (HMAC-SHA256).
-
-### Week 8: High-Performance Caching & Database Optimization
-
-- **Day 36: HTTP Caching Mechanics**
-  - `Cache-Control`, `ETag`, `Last-Modified`, `stale-while-revalidate`.
-  - Reverse proxies: Varnish / CDN caching strategies.
-- **Day 37: Redis for Caching & State**
-  - In-memory key-value data structures (Strings, Hashes, Lists, Sets, Sorted Sets), TTL expiration.
-- **Day 38: Database Indexing Deep Dive**
-  - B-Tree index mechanics, composite indexes, covering indexes, analyzing `EXPLAIN` query plans.
-- **Day 39: ORM Performance & N+1 Query Problem**
-  - Eager loading vs Lazy loading, partial object queries, hydration modes.
-- **Day 40: Transactions & Concurrency Control**
-  - ACID properties, Optimistic vs Pessimistic locking in high-concurrency systems.
+- Increased the roadmap from 240 theoretical hours to **400 project-driven hours**.
+- Corrected the workload inconsistency: five study days at two hours equals **10 hours/week**, not 14.
+- Added React fundamentals and a complete React Native/Expo production track.
+- Added practical TYPO3 v13/v14 engineering because it is real professional experience.
+- Moved testing, security, observability and architecture into every phase instead of leaving them until the end.
+- Replaced five unrelated demo systems with one evolving portfolio product.
+- Removed premature “Senior Engineer & Architect” rebranding. Seniority must be supported by production responsibility and measurable impact.
+- Reduced low-priority theory such as memorising every GoF pattern, micro-frontends and database sharding before mastering everyday engineering.
 
 ---
 
-## 🎨 Module 3: Modern Headless Frontend (Vue 3, Nuxt 3, TypeScript)
+## The Portfolio Product
 
-**Timeline:** Weeks 9 – 13  
-**Core Goal:** Master decoupled frontend architectures, TypeScript, SSR with Nuxt 3, and state management.
+Use your existing **AI Application Assistant** as the continuous capstone. By the end, it should contain:
 
-### Week 9: TypeScript Mastery for Modern Web Apps
+- Symfony/API Platform backend
+- PostgreSQL and Redis
+- Nuxt admin/dashboard frontend
+- React Native/Expo mobile application
+- Secure authentication and authorization
+- Multilingual dynamic forms
+- Offline mobile drafts and synchronization
+- File/camera uploads
+- Background processing with Symfony Messenger
+- Structured AI assistance with validation and evaluation
+- Docker development and production environments
+- CI/CD, automated tests, monitoring and architecture documentation
 
-- **Day 41: Advanced Types & Generics**
-  - Generic functions, interfaces, and classes (`T`, `K extends keyof T`).
-- **Day 42: Utility Types & Type Manipulation**
-  - `Partial`, `Required`, `Readonly`, `Record`, `Pick`, `Omit`, `ReturnType`, `Parameters`.
-- **Day 43: Discriminated Unions & Type Guards**
-  - Pattern matching in TypeScript, `is` predicate functions, handling complex API states.
-- **Day 44: TypeScript Strict Configuration**
-  - `strict: true`, `noImplicitAny`, `strictNullChecks`, module resolution strategies.
-- **Day 45: Type-Safe API Clients & Contract Sharing**
-  - Generating TypeScript types directly from OpenAPI schemas.
-
-### Week 10: Vue 3 Composition API & Reactivity Engine
-
-- **Day 46: Reactivity Internals: Proxies, `ref` & `reactive`**
-  - How Vue 3's Proxy-based reactivity system tracks dependencies and triggers effects.
-- **Day 47: Computed Properties & Watchers**
-  - `computed` caching, `watch` vs `watchEffect`, side-effect cleanup.
-- **Day 48: Custom Composables Pattern**
-  - Encapsulating stateful logic into clean, reusable composable functions.
-- **Day 49: Advanced Component Communication & Slots**
-  - Scoped slots, dynamic components, `provide` / `inject` for dependency trees.
-- **Day 50: Component Lifecycle & Performance Optimization**
-  - `v-memo`, `shallowRef`, keep-alive, dynamic imports / code splitting.
-
-### Week 11: Nuxt 3 Architecture & Full-Stack Capabilities
-
-- **Day 51: Rendering Modes: SSR, SSG, SWR & SPA**
-  - Comparing Server-Side Rendering, Static Generation, and Incremental Regeneration.
-- **Day 52: Universal Data Fetching**
-  - `useFetch` vs `useAsyncData`, key deduplication, payload extraction.
-- **Day 53: Nitro Server Engine & API Routes**
-  - Building server middleware, API endpoints (`/server/api/`), server-side caching.
-- **Day 54: Routing, Layouts & Middleware**
-  - Dynamic routes, route guards (auth checks), global and per-page layouts.
-- **Day 55: SEO, Meta Tags & Core Web Vitals**
-  - `useHead`, `useSeoMeta`, optimizing LCP (Largest Contentful Paint), CLS, and FID.
-
-### Week 12: State Management & Modern UI Systems
-
-- **Day 56: Pinia State Management Architecture**
-  - Option Stores vs Setup Stores, actions, getters, store composition.
-- **Day 57: Client-Side Persistence & Authentication Flow**
-  - Cookie-based SSR authentication, local storage sync, token refresh interceptors.
-- **Day 58: Modern CSS & Tailwind CSS Design Systems**
-  - Design tokens, typography hierarchy, responsive breakpoints, dark mode systems.
-- **Day 59: Headless UI & Accessible Component Architecture**
-  - ARIA roles, keyboard navigation, accessible dialogs, dropdowns, and comboboxes.
-- **Day 60: Micro-Frontend & Modular Frontend Concepts**
-  - Nuxt Layers, shared UI packages, monorepo architectures.
-
-### Week 13: Frontend Quality & Testing Concepts
-
-- **Day 61: Unit & Component Testing Architecture**
-  - Testing composables and reactive state with **Vitest**.
-- **Day 62: Component Testing with @vue/test-utils**
-  - Mounting, prop validation, event emission, user event simulation.
-- **Day 63: End-to-End (E2E) Browser Testing with Playwright**
-  - Page object models, headless browser automation, testing full user journeys.
-- **Day 64: Visual Regression & Accessibility Testing**
-  - Snapshot testing, automated a11y checks with Axe.
-- **Day 65: Frontend Performance Profiling**
-  - Chrome DevTools performance tab, bundle analyzers, tree-shaking verification.
+Do not build a new tutorial project for every phase. Add production-quality capabilities to this one system.
 
 ---
 
-## ☁️ Module 4: DevOps, Docker, Cloud & CI/CD Systems
+## Daily Method — 2 Hours
 
-**Timeline:** Weeks 14 – 17  
-**Core Goal:** Master containerization, automated deployment pipelines, cloud architecture, and observability.
+| Time | Activity |
+|---:|:---|
+| **15 min** | Recall yesterday's topic without notes |
+| **35 min** | Video, documentation or focused reading |
+| **60 min** | Implement or debug the concept in code |
+| **10 min** | Commit, record mistakes and write the next action |
 
-### Week 14: Containerization with Modern Docker
+### Weekly Rhythm
 
-- **Day 66: Docker Architecture & Engine Internals**
-  - Namespaces, cgroups, layered filesystem (UnionFS), images vs containers.
-- **Day 67: Writing Production Multi-Stage Dockerfiles**
-  - Builder stage vs runtime stage, minimizing image size (Alpine/Debian Slim), caching layers.
-- **Day 68: PHP-FPM & Nginx Containerization**
-  - Configuring PHP-FPM workers, OPcache preloading in containers, fastcgi pass.
-- **Day 69: Docker Compose for Multi-Service Stacks**
-  - Networks, volumes, service dependencies (`depends_on` health checks), environment files.
-- **Day 70: Container Security & Best Practices**
-  - Non-root users, read-only root filesystems, vulnerability scanning with Trivy.
-
-### Week 15: Continuous Integration & Continuous Deployment (CI/CD)
-
-- **Day 71: CI/CD Pipeline Architecture**
-  - Stages, runners, triggers, environment secrets, artifacts, and caching.
-- **Day 72: Automated Linting & Static Analysis in CI**
-  - Integrating PHPStan, PHP-CS-Fixer, ESLint, and TypeScript validation in parallel jobs.
-- **Day 73: Automated Test Execution in CI**
-  - Running test suites, parallelization, reporting test coverage.
-- **Day 74: Docker Image Building & Registry Pushing**
-  - GitHub Container Registry (GHCR) / Docker Hub, tag versioning (SemVer / Git SHA).
-- **Day 75: Deployment Strategies**
-  - Zero-downtime deployments, Blue-Green deployments, Rolling updates, Canary releases.
-
-### Week 16: Cloud Infrastructure & Server Architecture
-
-- **Day 76: Cloud Compute & Networking Fundamentals**
-  - Virtual machines (AWS EC2 / Hetzner Cloud), VPCs, Subnets, Security Groups, Firewalls.
-- **Day 77: Reverse Proxies & Load Balancers**
-  - Nginx / Traefik / Caddy, SSL/TLS certificate management (Let's Encrypt), HTTP/2 & HTTP/3.
-- **Day 78: Object Storage & Content Delivery Networks (CDNs)**
-  - AWS S3 / MinIO, CloudFront / Cloudflare caching rules, asset offloading.
-- **Day 79: Managed Databases & High Availability**
-  - Primary-replica replication, automated backups, connection pooling.
-- **Day 80: Infrastructure as Code (IaC) Overview**
-  - Declarative infrastructure, Terraform basics, configuration management.
-
-### Week 17: Observability, Logging & Monitoring
-
-- **Day 81: Structured Logging & Log Aggregation**
-  - JSON logging, log levels (RFC 5424), centralized logging concepts.
-- **Day 82: Real-time Error Tracking with Sentry**
-  - Capturing exceptions, stack traces, breadcrumbs, user context, release tracking.
-- **Day 83: Application Performance Monitoring (APM)**
-  - Request tracing, transaction durations, database query bottlenecks.
-- **Day 84: Metrics & Dashboards**
-  - Prometheus metrics (Counters, Gauges, Histograms) & Grafana dashboards.
-- **Day 85: Uptime & Health Check Architecture**
-  - Liveness probes, readiness probes, automated alerting (Slack/Email).
+- **Monday:** Learn the core concept and create a small isolated example.
+- **Tuesday:** Follow a guided implementation.
+- **Wednesday:** Rebuild it independently in the capstone.
+- **Thursday:** Test, debug, secure and refactor it.
+- **Friday:** Finish the deliverable, update the README and record a 3–5 minute explanation.
+- **Optional Saturday:** Catch up or solve one interview exercise. Do not start a new subject.
 
 ---
 
-## 🤖 Module 5: Enterprise Search & AI / LLM Integrations
+## Progress Rules
 
-**Timeline:** Weeks 18 – 20  
-**Core Goal:** Understand enterprise search indexing, LLM orchestration, vector databases, and modern AI pipelines.
+A topic is complete only when you can:
 
-### Week 18: Enterprise Search Systems (OpenSearch / Elasticsearch)
+1. Explain it simply without reading notes.
+2. Implement a small example without copying.
+3. Test the important behaviour and failure path.
+4. Explain why your implementation is appropriate and name one alternative.
+5. Commit a working deliverable or write a short architecture decision record (ADR).
 
-- **Day 86: Search Engine Architecture vs Relational DBs**
-  - Inverted indexes, documents, shards, replicas, cluster health.
-- **Day 87: Analyzers, Tokenizers & Stemming**
-  - Language-specific analyzers, stop-words, lowercase filters, custom mappings.
-- **Day 88: Search Queries & Relevancy Scoring**
-  - Match queries, multi-match, bool queries (must, should, filter), TF-IDF and BM25 scoring.
-- **Day 89: Faceted Filtering & Aggregations**
-  - Building ecommerce-style filters (categories, price ranges, ratings).
-- **Day 90: Real-Time Syncing Strategies**
-  - Event-driven indexing vs cron sync, handling deletes and updates.
+### When using AI assistance:
 
-### Week 19: AI & Large Language Model (LLM) Fundamentals
-
-- **Day 91: How LLMs Work (High-Level Architecture)**
-  - Tokens, context windows, temperature, top_p, transformer mechanics.
-- **Day 92: Prompt Engineering & System Instructions**
-  - Few-shot prompting, chain-of-thought, persona definition, guardrails.
-- **Day 93: Structured JSON Output & Schema Validation**
-  - Function calling, tool calling, enforcing JSON schemas (Zod / Pydantic).
-- **Day 94: Handling Streaming Responses**
-  - Server-Sent Events (SSE), real-time UI streaming in Vue/Nuxt.
-- **Day 95: Cost Optimization & Rate Limit Handling**
-  - Token counting, prompt caching, batching, retry mechanisms.
-
-### Week 20: Vector Search & Retrieval-Augmented Generation (RAG)
-
-- **Day 96: Vector Embeddings Explained**
-  - What are high-dimensional vectors? Cosine similarity vs Euclidean distance.
-- **Day 97: Vector Databases (pgvector, Qdrant, Chroma)**
-  - Storing and querying embeddings, approximate nearest neighbors (HNSW index).
-- **Day 98: Building a RAG Pipeline (Step-by-Step)**
-  - Document ingestion $\rightarrow$ Chunking $\rightarrow$ Embedding $\rightarrow$ Vector Store $\rightarrow$ Context Retrieval $\rightarrow$ LLM generation.
-- **Day 99: Chunking Strategies & Hybrid Search**
-  - Semantic chunking vs fixed-size chunking, combining BM25 keyword search with Vector search.
-- **Day 100: AI Agent Architectures**
-  - ReAct pattern (Reason + Act), memory management, autonomous workflows.
+- Attempt the problem yourself for at least 20 minutes first.
+- Ask for explanations or review, not an entire unexamined solution.
+- Read every changed line and remove code you cannot explain.
+- Add tests that would fail if the AI-generated code were wrong.
 
 ---
 
-## 💎 Module 6: System Design, Scalability & Market Positioning
+## Time Distribution
 
-**Timeline:** Weeks 21 – 24  
-**Core Goal:** Consolidate high-level architectural knowledge, master System Design interviews, and transform your profile to attract top offers.
+| Phase | Weeks | Hours | Main outcome |
+|---|---:|---:|:---|
+| **1. PHP engineering foundation** | 1–6 | 60 | Tested, maintainable domain code |
+| **2. Symfony, APIs and data** | 7–14 | 80 | Production-style backend service |
+| **3. TYPO3 professional depth** | 15–17 | 30 | Stronger evidence from current work |
+| **4. TypeScript, Vue and Nuxt** | 18–22 | 50 | Reliable web administration client |
+| **5. React Native and Expo** | 23–29 | 70 | Installable cross-platform mobile app |
+| **6. DevOps, cloud and reliability** | 30–34 | 50 | Reproducible deployment and monitoring |
+| **7. Search, AI and MCP** | 35–37 | 30 | Measured, secure AI functionality |
+| **8. System design and career launch** | 38–40 | 30 | Interview-ready portfolio and profile |
+| **Total** | **40** | **400** | **Backend-first product engineer profile** |
 
-### Week 21: System Design Fundamentals
+---
 
-- **Day 101: Scalability: Vertical vs Horizontal Scaling**
-  - Stateless applications, load balancers, session handling.
-- **Day 102: Database Scaling Strategies**
-  - Read replicas, Database sharding, Partitioning, Master-Master replication.
-- **Day 103: Microservices vs Monoliths vs Modular Monoliths**
-  - Trade-offs: Network latency, operational complexity, bounded contexts.
-- **Day 104: Event-Driven Architecture & Message Brokers**
-  - Pub/Sub patterns, Kafka vs RabbitMQ, event sourcing & CQRS.
-- **Day 105: High Availability, Fault Tolerance & CAP Theorem**
-  - Consistency vs Availability vs Partition tolerance in distributed systems.
+# Phase 1 — PHP Engineering Foundation
 
-### Week 22: Classic System Design Blueprints
+## Week 1 — Modern PHP and Runtime Basics
 
-- **Day 106: Designing a URL Shortener (TinyURL)**
-  - Hash functions, base62 encoding, database schema, caching, handling high reads.
-- **Day 107: Designing an Enterprise Headless CMS & Content Delivery API**
-  - Content versioning, edge caching, webhook triggers, multi-tenant schemas.
-- **Day 108: Designing a Notification & Webhook Dispatcher**
-  - High-throughput queuing, rate limiting per recipient, retry backoff, delivery status tracking.
-- **Day 109: Designing an E-commerce Cart & Checkout System**
-  - Inventory locking, race condition handling, idempotency keys in payment processing.
-- **Day 110: Designing a Real-Time Collaborative System**
-  - WebSockets, polling vs long-polling vs SSE, conflict resolution.
+**Status carried forward:** constructor property promotion, `match`, nullsafe operator, backed enums and methods are already completed.
 
-### Week 23: Profile Rebranding & Career Packaging
+- Custom PHP attributes and Reflection
+- `Throwable`, domain exceptions and global error handling
+- `readonly`, immutability, enums and value objects
+- Composer autoloading and package boundaries
+- OPcache, memory and Fibers at conceptual level only
 
-- **Day 111: Repositioning Your Core Title & Identity**
-  - Transition from "CMS / Web Developer" $\rightarrow$ "Senior Full-Stack Engineer & Solutions Architect".
-- **Day 112: LinkedIn Profile Overhaul**
-  - Rewriting the Headline, About section, and Featured media with quantifiable impact.
-- **Day 113: Experience Bullets Transformation (XYZ Formula)**
-  - Rewriting past experience using: *Accomplished [X], as measured by [Y], by doing [Z]*.
-- **Day 114: Architecture Portfolio Presentation**
-  - Presenting system design diagrams, architectural decisions (ADRs), and tech stack rationale.
-- **Day 115: GitHub & Technical Authority**
-  - Structuring clean READMEs, open-source etiquette, pinning high-value architecture repositories.
+**Deliverable:** typed form-field value objects and domain exceptions for the AI Form Assistant.
 
-### Week 24: Senior Technical Interview Mastery & Salary Negotiation
+## Week 2 — Automated Testing and Static Analysis
 
-- **Day 116: System Design Interview Framework (The 4-Step Approach)**
-  1. Scope requirements & constraints (Functional & Non-Functional).
-  2. High-level diagram & API endpoints.
-  3. Deep-dive into bottlenecks, databases, caching & queues.
-  4. Failure scenarios & edge cases.
-- **Day 117: Behavioral & Leadership Questions (STAR Method)**
-  - Handling technical disagreements, mentoring juniors, balancing tech debt with business delivery.
-- **Day 118: Live Technical Coding & Code Review Interviews**
-  - Explaining thoughts out loud, writing clean and readable code, handling edge cases.
-- **Day 119: Salary Negotiation & Market Value Strategy**
-  - Benchmarking market salaries (€75k–€110k+ in DACH / Remote EU), evaluating equity and benefits, multiple offer leverage.
-- **Day 120: Graduation & Ongoing Growth Habit**
-  - Establishing continuous learning habits: following RFCs, architectural newsletters, and continuous mastery.
+- PHPUnit unit and integration tests
+- Test doubles, fakes and mocks
+- PHPStan at a strict practical level
+- PHP-CS-Fixer or PHP_CodeSniffer
+- Mutation-testing concept and useful coverage
+
+**Deliverable:** test suite and quality scripts that run with one command.
+
+## Week 3 — SOLID Through Refactoring
+
+- SRP, OCP, LSP, ISP and DIP
+- Dependency injection and composition
+- Recognising oversized services and controllers
+- Refactoring while preserving behaviour with tests
+
+**Deliverable:** refactor one real service and document before/after responsibilities.
+
+## Week 4 — Useful Design Patterns
+
+- Strategy, Factory, Adapter and Decorator
+- Command/Handler and event subscriber
+- Repository as a boundary—not as automatic ceremony
+- Choosing a simple implementation before adding patterns
+
+**Deliverable:** provider strategy for multiple AI implementations with contract tests.
+
+## Week 5 — Pragmatic Domain-Driven Design
+
+- Ubiquitous language and bounded contexts
+- Entities, value objects and aggregates
+- Invariants and domain services
+- Domain events versus application events
+
+**Deliverable:** model the Form, Submission and Assistance contexts on one page and implement one aggregate.
+
+## Week 6 — Modular and Hexagonal Architecture
+
+- Domain, application and infrastructure boundaries
+- Ports and adapters
+- DTOs at API boundaries
+- Architecture tests and dependency direction
+- When a conventional layered architecture is enough
+
+**Deliverable:** reorganise one capstone module and write ADR-001 explaining the decision.
+
+**Phase gate:** Run all tests and static analysis, then explain the dependency flow without notes.
+
+---
+
+# Phase 2 — Symfony, APIs and Data
+
+## Week 7 — Symfony Request Lifecycle and Dependency Injection
+
+- HTTP Kernel request lifecycle
+- Service container, autowiring and configuration
+- Events, subscribers and middleware-like request handling
+- Environment configuration and secrets
+
+**Deliverable:** request correlation ID, structured logging and one custom event subscriber.
+
+## Week 8 — Doctrine and PostgreSQL
+
+- Entity mapping and migrations
+- Transactions and isolation
+- Indexes and `EXPLAIN ANALYZE`
+- N+1 detection and query optimisation
+- Optimistic and pessimistic locking
+
+**Deliverable:** profile and improve two real queries; record the query plans and result.
+
+## Week 9 — REST and API Platform
+
+- HTTP semantics and status codes
+- Resource design and idempotency
+- Validation, serialization groups and DTOs
+- Filtering and pagination
+- OpenAPI-generated contracts
+
+**Deliverable:** versioned submission API with documented success and error schemas.
+
+## Week 10 — Authentication and Authorization
+
+- Sessions, JWT and OAuth/OIDC trade-offs
+- Access/refresh-token lifecycle
+- Symfony authenticators and voters
+- Object-level authorization
+- Rate limiting, CORS and CSRF distinctions
+
+**Deliverable:** secure authentication plus ownership checks and negative authorization tests.
+
+## Week 11 — Asynchronous Processing
+
+- Symfony Messenger transports and workers
+- Idempotent handlers
+- Retry with exponential backoff
+- Dead-letter queues
+- Webhooks and HMAC verification
+
+**Deliverable:** background AI-processing job with retries, deduplication and failure recovery.
+
+## Week 12 — Caching and Performance
+
+- Application and HTTP caching
+- Redis data structures and invalidation
+- Cache stampede prevention
+- Profiling before optimisation
+- Pagination for large datasets
+
+**Deliverable:** measurable improvement to one endpoint, including before/after timing.
+
+## Week 13 — Backend Test Strategy
+
+- Unit, integration, functional and contract tests
+- Test database lifecycle and fixtures
+- API error-path testing
+- Messenger and external-provider testing
+- OpenAPI compatibility checks
+
+**Deliverable:** automated tests for authentication, form submission, queue failure and permissions.
+
+## Week 14 — Production Backend Readiness
+
+- Configuration validation
+- Structured logs and error reporting
+- Health/readiness checks
+- Secure headers and dependency auditing
+- Backup, migration and rollback planning
+
+**Deliverable:** backend release checklist plus a staging deployment.
+
+**Phase gate:** Another developer should be able to start the backend, run its tests and understand its API using only the repository documentation.
+
+---
+
+# Phase 3 — TYPO3 Professional Depth
+
+## Week 15 — TYPO3 v13/v14 Architecture
+
+- Extension structure and dependency injection
+- PSR-14 events and services
+- TypoScript, site configuration and routing
+- Content Blocks and backend configuration
+- Upgrade-safe extension design
+
+**Deliverable:** document and improve one real custom extension boundary.
+
+## Week 16 — TYPO3 Data, Localization and Permissions
+
+- DataHandler and QueryBuilder
+- FAL references and metadata
+- Workspaces and language overlays
+- Backend users, groups and access control
+- Multisite and translation workflows
+
+**Deliverable:** automated or documented test matrix for language, workspace and permission behaviour.
+
+## Week 17 — TYPO3 Security and Operations
+
+- Extension/core update workflow
+- CSP, consent and third-party embeds
+- Form and upload security
+- Caching, scheduler and queues
+- Deployment and rollback checks
+
+**Deliverable:** publish an anonymised TYPO3 engineering case study based on a problem you genuinely solved.
+
+**Phase gate:** You can explain one complex TYPO3 production problem using symptoms, diagnosis, fix, test evidence and business impact.
+
+---
+
+# Phase 4 — TypeScript, Vue and Nuxt
+
+## Week 18 — Advanced TypeScript for API Clients
+
+- Strict mode and narrowing
+- Generics and constraints
+- Discriminated unions
+- Utility and mapped types
+- Generated OpenAPI types
+
+**Deliverable:** generated, type-safe Symfony API client with no untyped API response objects.
+
+## Week 19 — Vue 3 Component Architecture
+
+- Reactivity and lifecycle behaviour
+- Composables and component boundaries
+- Slots and controlled component patterns
+- Local, shared and server-state separation
+- Avoiding unnecessary reactive state
+
+**Deliverable:** reusable dynamic form-rendering system for multiple field types.
+
+## Week 20 — Nuxt Application Architecture
+
+- SSR, SSG and client rendering decisions
+- `useFetch` and `useAsyncData`
+- Route middleware and layouts
+- Runtime configuration
+- Error boundaries and SEO
+
+**Deliverable:** authenticated dashboard with correct SSR behaviour and error handling.
+
+## Week 21 — Frontend Security, Accessibility and Performance
+
+- XSS and unsafe rendering
+- Cookie/token handling
+- WCAG fundamentals, keyboard and screen-reader support
+- Core Web Vitals
+- Bundle analysis and image optimisation
+
+**Deliverable:** Lighthouse/accessibility report and fixes for the most important findings.
+
+## Week 22 — Nuxt Testing and Delivery
+
+- Vitest unit tests
+- Vue component tests
+- Playwright E2E tests
+- API mocking
+- Visual regression concepts
+
+**Deliverable:** test login, form completion, validation, API failure and logout end to end.
+
+**Phase gate:** The web client must be type-safe, accessible, tested and deployable—not merely visually complete.
+
+---
+
+# Phase 5 — React Native and Expo
+
+## Week 23 — React for a Vue Developer
+
+- JSX, props and composition
+- `useState`, `useEffect` and derived state
+- Custom hooks
+- Rendering and memoisation
+- React mental model versus Vue reactivity
+
+**Deliverable:** rebuild one Nuxt form screen in React without copying a tutorial.
+
+## Week 24 — React Native Foundations
+
+- Expo workflow
+- `View`, `Text`, `Image`, `Pressable` and `TextInput`
+- StyleSheet and mobile Flexbox
+- Safe areas, keyboard and platform differences
+- Lists and scrolling
+
+**Deliverable:** a polished, responsive mobile form screen on Android and iOS simulators/devices.
+
+## Week 25 — Navigation and Mobile UX
+
+- Expo Router file routing
+- Stack, tab and modal navigation
+- Dynamic routes and deep links
+- Loading, empty and error states
+- Touch targets and accessibility
+
+**Deliverable:** complete application navigation with protected and public route groups.
+
+## Week 26 — Symfony API Integration
+
+- TanStack Query for server state
+- React Hook Form and schema validation
+- Authentication lifecycle
+- Secure token storage
+- Pagination, mutations and retry behaviour
+
+**Deliverable:** authenticated mobile client connected to your Symfony API.
+
+## Week 27 — Offline and Device Capabilities
+
+- Connectivity awareness
+- Cached data and offline drafts
+- Conflict-resolution strategy
+- Camera/image picker and permissions
+- App foreground/background lifecycle
+
+**Deliverable:** create a form offline, attach a photo and synchronize safely after reconnecting.
+
+## Week 28 — Mobile Testing and Performance
+
+- Jest and React Native Testing Library
+- Maestro E2E flows
+- Rendering and list performance
+- Memory and image considerations
+- Testing permission denial and network failure
+
+**Deliverable:** automated tests for login, offline draft, synchronization and API failure.
+
+## Week 29 — Build and Release
+
+- Development versus production builds
+- EAS Build and `eas.json`
+- Environment/secrets separation
+- Signing and store concepts
+- EAS Update and rollback limitations
+
+**Deliverable:** installable Android build, iOS TestFlight/internal build if available, and a release checklist.
+
+**Phase gate:** A reviewer can install the mobile app, sign in, use it offline, reconnect and complete the core workflow without your help.
+
+---
+
+# Phase 6 — DevOps, Cloud and Reliability
+
+## Week 30 — Production Containers
+
+- Image layers and build context
+- Multi-stage Dockerfiles
+- PHP-FPM/Nginx configuration
+- Non-root execution and health checks
+- Dependency and image scanning
+
+**Deliverable:** smaller, non-root production images with documented build sizes.
+
+## Week 31 — Linux, Networking and TLS
+
+- Processes, permissions and signals
+- DNS, TCP, HTTP and TLS troubleshooting
+- Reverse proxies
+- SSH safety and log inspection
+- Firewall diagnosis
+
+**Deliverable:** write a runbook for diagnosing a failed outbound HTTPS/API connection.
+
+## Week 32 — CI/CD
+
+- Pipeline stages and dependency caching
+- Linting, type checks and tests
+- Container build and registry
+- Database migration safety
+- Staging, approvals and rollback
+
+**Deliverable:** GitHub Actions pipeline for backend, web and mobile validation.
+
+## Week 33 — Cloud and Infrastructure
+
+- Compute, private/public networking and firewalls
+- Managed PostgreSQL and Redis
+- Object storage and CDN
+- Backups and disaster recovery
+- Terraform fundamentals
+
+**Deliverable:** architecture diagram and Terraform for a small non-production environment.
+
+## Week 34 — Observability and Incident Response
+
+- Logs, metrics and traces
+- Sentry/OpenTelemetry fundamentals
+- Useful service-level indicators
+- Alerts that lead to an action
+- Incident timeline and postmortem
+
+**Deliverable:** dashboard/alerts for latency, error rate, queue depth and failed jobs; simulate one failure.
+
+**Phase gate:** Deploy a release, observe it, detect a deliberately introduced failure and roll it back or fix it using documented steps.
+
+---
+
+# Phase 7 — Search, AI and MCP
+
+## Week 35 — Search Systems
+
+- PostgreSQL full-text/trigram search
+- Inverted indexes and BM25 concepts
+- Facets and filters
+- OpenSearch/Elasticsearch only when PostgreSQL is insufficient
+- Search relevance evaluation
+
+**Deliverable:** hybrid form/template search with a small relevance test set.
+
+## Week 36 — Reliable LLM Integration
+
+- Structured outputs and schema validation
+- Streaming responses
+- Prompt/version management
+- Timeouts, retries, fallbacks and budgets
+- Prompt injection and sensitive-data controls
+- Evaluation instead of subjective demos
+
+**Deliverable:** evaluated form-assistance feature with cost, latency and quality measurements.
+
+## Week 37 — RAG, Agents and MCP
+
+- Embeddings, chunking and retrieval
+- Hybrid retrieval and citations
+- Agent/tool boundaries and approval points
+- MCP tools, resources and transport concepts
+- Audit logs and least privilege
+
+**Deliverable:** small cited knowledge assistant or MCP integration with an evaluation set and threat model.
+
+**Phase gate:** Show measured usefulness against a baseline and demonstrate how the feature fails safely.
+
+---
+
+# Phase 8 — System Design and Career Launch
+
+## Week 38 — System Design Fundamentals
+
+- Requirements and capacity estimates
+- Modular monolith versus microservices
+- Stateless services and horizontal scaling
+- Consistency, transactions and messaging
+- Availability, failure modes and recovery
+
+**Deliverable:** 45-minute design for the complete AI Form Assistant, including trade-offs.
+
+## Week 39 — Portfolio and Professional Proof
+
+- Strong project README
+- Architecture and data-flow diagrams
+- ADRs and API examples
+- Screenshots and a short demonstration video
+- Results expressed with honest measurements
+- Remove secrets, generated clutter and broken setup steps
+
+**Deliverable:** public-ready portfolio repository and one concise case-study page.
+
+## Week 40 — Applications and Interviews
+
+- Backend and full-stack technical questions
+- React/React Native comparison questions
+- System design interview structure
+- Behavioural STAR stories from real work
+- German and English project explanations
+- CV, LinkedIn and salary range
+
+**Deliverable:** final CV/LinkedIn profile, five tailored applications and two recorded mock interviews.
+
+**Final gate:** Apply when you can demonstrate the deployed system, defend its architecture, show its tests and describe at least three difficult problems you solved yourself.
+
+---
+
+# Free Core Resources
+
+Use documentation as the source of truth. Videos introduce concepts; the project creates the skill.
+
+## PHP, Symfony and APIs
+
+- PHP Manual: https://www.php.net/manual/en/
+- PHPUnit: https://docs.phpunit.de/
+- PHPStan: https://phpstan.org/user-guide/getting-started
+- Symfony documentation and free course links: https://symfony.com/doc
+- Symfony Best Practices: https://symfony.com/doc/current/best_practices.html
+- API Platform: https://api-platform.com/docs/
+- PostgreSQL performance tips: https://www.postgresql.org/docs/current/performance-tips.html
+- OWASP Cheat Sheet Series: https://cheatsheetseries.owasp.org/
+
+## TYPO3
+
+- TYPO3 documentation: https://docs.typo3.org/
+- TYPO3 explained: https://docs.typo3.org/m/typo3/reference-coreapi/main/en-us/
+- TYPO3 testing framework: https://github.com/TYPO3/testing-framework
+
+## TypeScript, Vue and Nuxt
+
+- TypeScript Handbook: https://www.typescriptlang.org/docs/handbook/intro.html
+- Vue guide: https://vuejs.org/guide/introduction.html
+- Nuxt documentation: https://nuxt.com/docs
+- Vitest: https://vitest.dev/guide/
+- Playwright: https://playwright.dev/docs/intro
+- Web accessibility tutorials: https://www.w3.org/WAI/tutorials/
+
+## React Native and Expo
+
+- React Learn: https://react.dev/learn
+- React Native documentation: https://reactnative.dev/docs/getting-started
+- Expo tutorial: https://docs.expo.dev/tutorial/introduction/
+- Free React Native/Expo 2026 video: https://www.youtube.com/watch?v=RdJhqaOIWn0
+- Full-stack Expo Router course: https://www.youtube.com/watch?v=rIYzLhkG9TA
+- SecureStore: https://docs.expo.dev/versions/latest/sdk/securestore/
+- React Native testing overview: https://reactnative.dev/docs/testing-overview
+- Maestro E2E with EAS: https://docs.expo.dev/tutorial/cicd/e2e-tests/
+- EAS Build: https://docs.expo.dev/build/
+
+## DevOps and Architecture
+
+- Docker Get Started: https://docs.docker.com/get-started/
+- GitHub Actions: https://docs.github.com/en/actions
+- Terraform tutorials: https://developer.hashicorp.com/terraform/tutorials
+- OpenTelemetry: https://opentelemetry.io/docs/
+- Prometheus getting started: https://prometheus.io/docs/prometheus/latest/getting_started/
+- System Design Primer: https://github.com/donnemartin/system-design-primer
+
+## AI and MCP
+
+- Hugging Face LLM course: https://huggingface.co/learn/llm-course/chapter1/1
+- OWASP Top 10 for LLM Applications: https://genai.owasp.org/llm-top-10/
+- MCP specification: https://modelcontextprotocol.io/specification/latest
+
+---
+
+# Monthly Evidence Tracker
+
+| Checkpoint | Evidence required |
+|---|---|
+| **End of Week 4** | PHP tests, static analysis and provider-pattern refactor |
+| **End of Week 8** | Symfony request flow plus analysed PostgreSQL queries |
+| **End of Week 12** | Secure API, async jobs and measured cache improvement |
+| **End of Week 16** | TYPO3 architecture/localization/permission evidence |
+| **End of Week 20** | Type-safe Nuxt dashboard connected to the API |
+| **End of Week 24** | React Native UI running on Android and iOS |
+| **End of Week 28** | Offline-capable, tested mobile workflow |
+| **End of Week 32** | Automated CI for backend, web and mobile |
+| **End of Week 36** | Monitored deployment and evaluated AI feature |
+| **End of Week 40** | Portfolio, CV, LinkedIn and targeted job applications |
+
+---
+
+# Honest CV Positioning After Completion
+
+Use a headline similar to:
+
+> **Backend-First Full-Stack Engineer | PHP, Symfony, API Platform, TypeScript, Nuxt & React Native | Docker, CI/CD and AI Integration**
+
+Do not claim senior mobile experience from a course. Claim exactly what you can prove:
+
+- Professional PHP/TYPO3/Symfony and Nuxt experience
+- A deployed React Native/Expo portfolio application
+- Secure API integration, offline workflows and device capabilities
+- Automated backend, web, mobile and E2E tests
+- Docker/CI/CD and monitoring experience
+- Measured AI/LLM integration with evaluation and safeguards
+
+---
+
+# First Action
+
+Continue with **Week 1: Custom Attributes and Reflection**. Do not restart the PHP topics already completed. At the end of the week, implement a small attribute-driven example, tests and a short explanation in your own words.
