@@ -57,11 +57,11 @@
 - [x] Custom PHP Attributes (`#[Attribute]`) and the Reflection API *(Carried forward ✅)*
 - [x] Throwable hierarchy, custom Domain Exceptions & global error handling
 - [ ] `readonly`, immutability, Value Objects & package boundaries
-- [ ] OPcache mechanics, memory & Fibers at conceptual level
+- [x] OPcache mechanics, memory & Fibers at conceptual level
 - **Deliverable:** Typed form-field value objects and domain exceptions for the AI Form Assistant.
 
 ### Week 2: Automated Testing and Static Analysis
-- [ ] PHPUnit unit and integration tests setup
+- [ ] PHPUnit unit and integration tests setup *(Current reading topic)*
 - [ ] Test doubles, fakes, and mocks in practice
 - [ ] PHPStan at a strict practical level (Level 6+)
 - [ ] Automated coding standards (PHP-CS-Fixer / PHP_CodeSniffer)
