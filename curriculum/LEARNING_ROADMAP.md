@@ -698,5 +698,3 @@ In parallel, continue the AWS SAA course at your actual Udemy position. Your rec
 Do not advance either track merely because a lesson was delivered. Advance when you explicitly say **“I’m finished.”**
 
 
-
-Continue with **Week 1: Custom Attributes and Reflection**. Do not restart the PHP topics already completed. At the end of the week, implement a small attribute-driven example, tests and a short explanation in your own words.
