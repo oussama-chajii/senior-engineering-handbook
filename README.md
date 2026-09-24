@@ -77,13 +77,19 @@ Instead of building throwaway tutorial projects, all 8 phases contribute to a si
 
 Learning is reading-first. A topic advances only after Oussama explicitly says **“I’m finished.”** Commented examples and production trade-offs are required; exercises and formal tests are optional unless Oussama asks for them.
 
-### AWS safety
+### AWS course integration and safety
+
+The Udemy SAA-C03 course is mapped stage-by-stage to the 40-week core in [curriculum/LEARNING_ROADMAP.md](curriculum/LEARNING_ROADMAP.md). It runs in parallel and does not replace the active PHP/Symfony topic.
 
 - Enable root MFA and do not use the root user for daily work.
 - Create AWS Budgets before running labs.
 - Prefer roles and least-privilege policies over long-lived access keys.
 - Delete chargeable lab resources after each session.
-- Connect every AWS service to the AI Application Assistant architecture instead of memorizing service names.
+- Connect every AWS service to a backend concern: compute, storage, data, messaging, security, observability, reliability or cost.
+- Prefer ECS/Fargate for the first capstone deployment; study EKS conceptually until Kubernetes is justified.
+- For every major service, record the requirement, selected service, rejected alternative and operational risk.
+
+**Course-to-capstone path:** IAM/CLI → EC2/storage → ELB/ASG/Route 53 → RDS/Redis/S3 → VPC → SQS/serverless → ECS → security/observability → DR/Well-Architected.
 
 ## 🗺️ 8-Phase Curriculum Overview
 
