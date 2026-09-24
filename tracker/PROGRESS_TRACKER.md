@@ -23,7 +23,7 @@
 - [Phase 2: Symfony, APIs and Data (Weeks 7–14)](#-phase-2-symfony-apis-and-data-weeks-714)
 - [Phase 3: TYPO3 Professional Depth (Weeks 15–17)](#-phase-3-typo3-professional-depth-weeks-1517)
 - [Phase 4: TypeScript, Vue and Nuxt (Weeks 18–21)](#-phase-4-typescript-vue-and-nuxt-weeks-1821)
-- [Phase 5: Cloud, AWS, DevOps and Reliability (Weeks 22–31)](#️-phase-5-cloud-aws-devops-and-reliability-weeks-2231)
+- [Phase 5: Cloud, AWS, DevOps and Reliability (Weeks 22–31)](#phase-5-cloud-aws-devops-and-reliability-weeks-2231)
 - [Phase 6: React Native Product Breadth (Weeks 32–34)](#-phase-6-react-native-product-breadth-weeks-3234)
 - [Phase 7: Search, AI and MCP (Weeks 35–37)](#-phase-7-search-ai-and-mcp-weeks-3537)
 - [Phase 8: System Design and Career Launch (Weeks 38–40)](#-phase-8-system-design-and-career-launch-weeks-3840)
