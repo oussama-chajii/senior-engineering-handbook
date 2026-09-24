@@ -25,11 +25,24 @@
 
 ## Parallel AWS SAA Companion Track
 
-Run the 27-hour Udemy SAA-C03 course beside the main roadmap for approximately 14 stages. Allocate 3 hours/week to AWS and 7 hours/week to the core roadmap while the course is active.
+Run the Udemy SAA-C03 course beside the main roadmap at **3 hours/week AWS + 7 hours/week core**. The course is grouped into 14 applied stages and connected to the core rather than treated as a separate certification syllabus.
 
-**Outcome:** not only exam knowledge, but a secure and cost-aware AWS architecture for the AI Application Assistant using IAM, VPC, ALB, ECS/Fargate, RDS PostgreSQL, ElastiCache, S3, SQS, CloudWatch and Terraform.
+| Course capability | Core roadmap connection | Career evidence |
+|---|---|---|
+| IAM, CLI, KMS and secrets | Weeks 7, 10, 14, 25 | Least-privilege deployment/runtime roles |
+| EC2, EBS/EFS, ELB, ASG and Route 53 | Weeks 22, 26, 27, 28 | Stateless, health-checked Symfony deployment design |
+| RDS, Aurora, ElastiCache and S3 | Weeks 8, 12, 28 | PostgreSQL/Redis/file-storage architecture decisions |
+| SQS, SNS, EventBridge and Lambda | Weeks 11, 13, 27, 29 | Idempotent background AI workflow with DLQ |
+| ECR, ECS/Fargate and EKS concepts | Weeks 23, 24, 27, 30 | Production container deployment and orchestration trade-off |
+| CloudWatch, CloudTrail, DR and Well-Architected | Weeks 14, 29, 31, 38 | SLOs, alarms, recovery plan and cost-aware design defense |
 
-**Exam readiness:** complete the course, repeat weak sections, perform labs, and achieve consistent passing results on timed practice exams before booking.
+**Target architecture outcome:** IAM + VPC + ALB + ECS/Fargate + RDS PostgreSQL + ElastiCache + S3 + SQS + CloudWatch, provisioned with Terraform where practical.
+
+**Depth rule:** master the services needed for the capstone; implement secondary services once; keep niche analytics, database and ML services at exam-recognition level until a real requirement appears.
+
+**Progression:** the AWS stage advances only after Oussama says “I’m finished.” Hands-on evidence is recommended but optional during reading-first study.
+
+**Exam readiness:** complete the course, repeat weak sections and achieve consistent passing results on timed practice exams before booking.
 
 ## Phase-by-Phase Execution Plan
 
