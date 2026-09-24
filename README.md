@@ -122,8 +122,3 @@ Learning is reading-first. A topic advances only after Oussama explicitly says *
 3. **Recent AWS concept:** EC2 purchasing models and Spot Fleet.
 4. Continue each track until Oussama explicitly says **“I’m finished.”**
 
- Week 1 — Day 4: Domain Exceptions & Error Handling
-
-1. Open **[tracker/PROGRESS_TRACKER.md](file:///Users/oussama/Desktop/learning/tracker/PROGRESS_TRACKER.md)**.
-2. Open **[curriculum/FREE_VIDEO_COURSES.md](file:///Users/oussama/Desktop/learning/curriculum/FREE_VIDEO_COURSES.md)** for **Error Handling & Domain Exceptions**.
-3. Implement custom domain exceptions (`InvalidFormFieldException`, `SubmissionValidationException`) for the AI Application Assistant capstone.
