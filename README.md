@@ -1,15 +1,15 @@
-# 🚀 Backend-First Full-Stack, Mobile & AI Engineering Launchpad
+# 🚀 Backend-First Cloud & Product Engineering Launchpad
 
 **Owner:** Oussama Chajii  
 **Timeline:** 14 September 2026 – 18 June 2027 (40 Weeks)  
 **Schedule:** 2 hours/day, Monday–Friday (10 hours/week × 40 weeks = **400 hours**)  
-**Target Profile:** **Backend-First Full-Stack / Product Engineer** specializing in PHP, Symfony, API Platform and PostgreSQL, with strong Nuxt/Vue, React Native/Expo, DevOps, testing, security, and practical AI integration skills.
+**Target Profile:** **Backend-First Cloud / Product Engineer** specializing in PHP, Symfony, API Platform and PostgreSQL, with strong AWS, Docker, CI/CD, observability, Nuxt/Vue, security and practical AI integration skills.
 
 ---
 
 ## 🎯 Strategic Positioning
 
-> This program is built on **project-driven depth, production responsibility, and verifiable proof** rather than theoretical course-watching. Symfony and robust backend engineering remain the primary professional strength, while modern Nuxt, mobile with React Native/Expo, and practical AI integrations make the profile broad, distinctive, and high-impact.
+> This programme prioritizes **backend depth, cloud delivery, production ownership and verifiable proof**. Symfony remains the primary engineering strength; AWS, Docker, CI/CD and observability expand market reach. Nuxt, React Native and AI remain supporting product capabilities.
 
 ---
 
@@ -59,7 +59,7 @@ Instead of building throwaway tutorial projects, all 8 phases contribute to a si
 │ • Symfony Messenger Async Queue Workers with exponential backoff & DLQ                 │
 │ • Secure Authentication (JWT / HttpOnly Cookies), Object-Level Voters & Rate Limiting  │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
-│ 🚀 DevOps & Reliability (Docker, GitHub Actions CI/CD, Terraform, Sentry & APM)       │
+│ ☁️ Cloud & Reliability (AWS, Docker, CI/CD, Terraform, Kubernetes concepts, APM)     │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -67,42 +67,37 @@ Instead of building throwaway tutorial projects, all 8 phases contribute to a si
 
 ## ⚡ Daily & Weekly Rhythm
 
-### Daily 2-Hour Structure
+### While the AWS SAA course is active
 
-| Time | Focus | Activity |
-|---:|:---|:---|
-| **15 min** | 🧠 Active Recall | Recall yesterday's topic and trade-offs without notes. |
-| **35 min** | 📖 Deep Study | Focused documentation, RFCs, or curated masterclass video. |
-| **60 min** | 💻 Hands-on Code | Implement, test, or debug the concept directly in the capstone. |
-| **10 min** | 📝 Review & Log | Commit code, log takeaways, and note the exact next action. |
+| Day | Core roadmap | AWS SAA |
+|---|---:|---:|
+| Monday–Thursday | 90 min | 30 min |
+| Friday | 60 min | 60 min |
+| **Weekly total** | **7h** | **3h** |
 
-### Weekly Rhythm
+Learning is reading-first. A topic advances only after Oussama explicitly says **“I’m finished.”** Commented examples and production trade-offs are required; exercises and formal tests are optional unless Oussama asks for them.
 
-- **Monday:** Learn the core concept and build a small isolated proof-of-concept.
-- **Tuesday:** Follow a guided implementation or deep documentation study.
-- **Wednesday:** Rebuild it independently in the capstone product.
-- **Thursday:** Test, debug, secure, and refactor (handling failure paths).
-- **Friday:** Finalize weekly deliverable, update README, record a 3–5 min explanation.
-- **Optional Saturday:** Catch up, review, or solve one interview problem (no new subjects).
-- **Sunday:** Rest.
+### AWS safety
 
----
+- Enable root MFA and do not use the root user for daily work.
+- Create AWS Budgets before running labs.
+- Prefer roles and least-privilege policies over long-lived access keys.
+- Delete chargeable lab resources after each session.
+- Connect every AWS service to the AI Application Assistant architecture instead of memorizing service names.
 
 ## 🗺️ 8-Phase Curriculum Overview
 
 | Phase | Weeks | Hours | Primary Outcome |
 |:---|---:|---:|:---|
-| **1. PHP Engineering Foundation** | 1–6 | 60h | Tested, maintainable domain code & ADR-001 |
-| **2. Symfony, APIs and Data** | 7–14 | 80h | Production-grade backend API, Messenger & PostgreSQL |
-| **3. TYPO3 Professional Depth** | 15–17 | 30h | Upgrade-safe architecture, localization & permissions |
-| **4. TypeScript, Vue and Nuxt** | 18–22 | 50h | Type-safe, accessible Nuxt 3 admin dashboard |
-| **5. React Native and Expo** | 23–29 | 70h | Installable offline-first cross-platform mobile app |
-| **6. DevOps, Cloud and Reliability** | 30–34 | 50h | Multi-stage Docker, GitHub Actions CI/CD & Terraform |
-| **7. Search, AI and MCP** | 35–37 | 30h | Evaluated LLM features, RAG, pgvector & MCP tools |
-| **8. System Design & Career Launch** | 38–40 | 30h | Interview-ready portfolio, ADRs, CV & negotiation |
-| **Total** | **40** | **400h** | **Backend-First Product Engineer Profile** |
-
----
+| **1. PHP Engineering Foundation** | 1–6 | 60h | Tested, maintainable domain code and ADR-001 |
+| **2. Symfony, APIs and Data** | 7–14 | 80h | Production-grade backend API, messaging and PostgreSQL |
+| **3. TYPO3 Professional Depth** | 15–17 | 30h | Upgrade-safe architecture and professional evidence |
+| **4. TypeScript, Vue and Nuxt** | 18–21 | 40h | Type-safe, accessible Nuxt dashboard |
+| **5. Cloud, AWS, DevOps and Reliability** | 22–31 | 100h | AWS deployment, CI/CD, Terraform and observability |
+| **6. React Native Product Breadth** | 32–34 | 30h | Focused offline-capable mobile client |
+| **7. Search, AI and MCP** | 35–37 | 30h | Evaluated LLM features, search and MCP tools |
+| **8. System Design and Career Launch** | 38–40 | 30h | Interview-ready portfolio, CV and applications |
+| **Total** | **40** | **400h** | **Backend-First Cloud / Product Engineer Profile** |
 
 ## 🗂️ Master Navigation Directory
 
@@ -120,7 +115,14 @@ Instead of building throwaway tutorial projects, all 8 phases contribute to a si
 
 ---
 
-### 🎯 Next Active Action: Week 1 — Day 4: Domain Exceptions & Error Handling
+### 🎯 Current Active Learning
+
+1. **Core topic:** Week 2 — PHPUnit unit and integration testing.
+2. **Parallel course:** AWS Certified Solutions Architect Associate SAA-C03.
+3. **Recent AWS concept:** EC2 purchasing models and Spot Fleet.
+4. Continue each track until Oussama explicitly says **“I’m finished.”**
+
+ Week 1 — Day 4: Domain Exceptions & Error Handling
 
 1. Open **[tracker/PROGRESS_TRACKER.md](file:///Users/oussama/Desktop/learning/tracker/PROGRESS_TRACKER.md)**.
 2. Open **[curriculum/FREE_VIDEO_COURSES.md](file:///Users/oussama/Desktop/learning/curriculum/FREE_VIDEO_COURSES.md)** for **Error Handling & Domain Exceptions**.
