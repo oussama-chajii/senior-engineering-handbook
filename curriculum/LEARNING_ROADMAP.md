@@ -107,30 +107,59 @@ Use the AWS time for the Udemy lecture, your own short notes and one safe hands-
 
 ## Parallel AWS Solutions Architect Associate Track
 
-**Course:** [Ultimate AWS Certified Solutions Architect Associate 2026 (SAA-C03)](https://www.udemy.com/course/aws-certified-solutions-architect-associate-saa-c03/) by Stéphane Maarek.
+**Course:** [Ultimate AWS Certified Solutions Architect Associate 2026 (SAA-C03)](https://www.udemy.com/course/aws-certified-solutions-architect-associate-saa-c03/) by Stéphane Maarek.  
+**Course size reviewed:** 33 sections, 397 lectures and approximately 27 hours of video.  
+**Study allocation:** 3 hours/week AWS + 7 hours/week core roadmap while the course is active.  
+**Purpose:** use the certification course to strengthen the backend/cloud profile and the AI Application Assistant—not to replace PHP, Symfony, testing or system-design depth.
 
-The course currently contains roughly 27 hours of video. The companion track adds labs, architecture notes and practice exams, so plan about **14 stages / 42 hours** at 3 hours per week.
+### Course-to-roadmap integration
 
-| Stage | Course focus | Engineering connection |
-|---:|---|---|
-| 1 | Account, Regions/AZs, Budgets, IAM and CLI | Secure root account, MFA, least privilege and cost alarms |
-| 2 | EC2 fundamentals and purchasing models | Instances, security groups, roles, On-Demand, Reserved, Savings Plans and Spot |
-| 3 | EBS, EFS, AMIs, ELB and Auto Scaling | Durable storage, health checks and horizontal scaling |
-| 4 | RDS, Aurora, ElastiCache and Route 53 | PostgreSQL availability, Redis caching and DNS routing |
-| 5 | S3, CloudFront and data lifecycle | File uploads, private objects, CDN and retention |
-| 6 | VPC networking | Public/private subnets, routes, NAT, endpoints and security boundaries |
-| 7 | SQS, SNS, EventBridge and Kinesis concepts | Map AWS messaging to Symfony Messenger and event-driven design |
-| 8 | Lambda, API Gateway, DynamoDB and Cognito | Compare serverless with the Symfony container workload |
-| 9 | ECR, ECS/Fargate and EKS/Kubernetes concepts | Choose an appropriate container runtime |
-| 10 | KMS, Secrets Manager, SSM, WAF and Shield | Secrets, encryption and edge protection |
-| 11 | High availability, backups and disaster recovery | Define RTO/RPO and recovery strategies |
-| 12 | Well-Architected Framework and cost optimization | Review security, reliability, performance, operations and cost |
-| 13 | Architecture scenarios and weak-area review | Explain why one AWS design is better than alternatives |
-| 14 | Timed practice exams and exam readiness | Target consistent passing scores before booking the exam |
+| Stage | Udemy course focus | Related core weeks | AI Application Assistant connection |
+|---:|---|---|---|
+| 1 | Introduction, Regions, Availability Zones, account and budgets | 22, 25 | Select a region, enable MFA and create cost alarms before labs |
+| 2 | IAM, AWS CLI, EC2 fundamentals and purchasing models | 22, 25, 27 | Use roles instead of embedded keys; compare On-Demand, Savings Plans and Spot |
+| 3 | EC2 architecture, ENIs, placement, EBS, EFS and AMIs | 23, 27, 28 | Separate replaceable compute from durable data and define storage choices |
+| 4 | ELB, Auto Scaling and Route 53 | 26, 27, 31 | Run a stateless Symfony API behind an ALB with health checks and DNS |
+| 5 | RDS, Aurora and ElastiCache | 8, 12, 28 | Map Doctrine/PostgreSQL availability, connection limits and Redis caching |
+| 6 | S3, CloudFront and storage lifecycle | 14, 20, 28 | Private document uploads, presigned URLs, CDN delivery and retention |
+| 7 | VPC and advanced networking | 22, 26 | Public ALB, private workloads/database, routes, NAT and VPC endpoints |
+| 8 | SQS, SNS, EventBridge, Kinesis and Amazon MQ | 11, 13, 29 | Connect Symfony Messenger to durable queues, retries and dead-letter handling |
+| 9 | Lambda, API Gateway, DynamoDB and Step Functions | 9, 11, 27, 29 | Compare serverless functions with the Symfony container; use only where justified |
+| 10 | ECR, ECS/Fargate, EKS and App Runner | 23, 24, 27, 30 | Build, publish and deploy the Symfony container; prefer ECS before EKS |
+| 11 | KMS, Secrets Manager, SSM, Cognito, WAF and Shield | 7, 10, 14, 25, 26 | Protect secrets, encrypt data, secure authentication and defend the public edge |
+| 12 | CloudWatch, CloudTrail, Config and operations | 14, 24, 31 | Central logs, metrics, alarms, audit history and actionable runbooks |
+| 13 | High availability, migrations, backups and disaster recovery | 8, 14, 28, 29, 31 | Define RTO/RPO, verify restore procedures and design controlled failover |
+| 14 | Well-Architected, cost optimization, scenarios and practice exams | 30, 31, 38–40 | Architecture review, ADRs, cost estimate and interview/exam scenario practice |
 
-The official SAA-C03 weighting is: secure architectures 30%, resilient architectures 26%, high-performing architectures 24% and cost-optimized architectures 20%. Use these percentages to prioritize revision.
+The official SAA-C03 weighting is **secure architectures 30%**, **resilient architectures 26%**, **high-performing architectures 24%** and **cost-optimized architectures 20%**. Prioritize design decisions and trade-offs instead of memorizing service names.
 
 Official exam guide: https://docs.aws.amazon.com/pdfs/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.pdf
+
+### AWS depth priorities for a backend engineer
+
+**Master and implement:** IAM roles and least privilege, EC2 fundamentals, VPC/security groups, ALB/Auto Scaling, S3, RDS PostgreSQL, ElastiCache, SQS, ECS/Fargate, CloudWatch, KMS, Secrets Manager, backups and cost controls.
+
+**Understand and implement once:** Lambda, API Gateway, DynamoDB, SNS, EventBridge, CloudFront, Cognito, WAF, Route 53 routing policies and RDS Proxy.
+
+**Exam-level recognition is initially enough:** specialized analytics and machine-learning services, Neptune, QLDB, Keyspaces, Timestream, complex hybrid networking and deep EKS administration.
+
+### Connections across the complete 40-week core
+
+| Core roadmap range | AWS connection |
+|---|---|
+| Weeks 1–6 — PHP engineering | Runtime behavior informs EC2/container sizing; ports and adapters isolate AWS SDKs from the domain |
+| Weeks 7–10 — Symfony, data and API security | Secrets Manager/SSM, RDS, API Gateway, Cognito, WAF and IAM boundaries |
+| Weeks 11–14 — Messaging, caching, tests and readiness | SQS/SNS/EventBridge, ElastiCache, LocalStack/test doubles, health checks and backups |
+| Weeks 15–17 — TYPO3 professional depth | S3/CloudFront media delivery, ALB/WAF, external API connectivity and operational runbooks |
+| Weeks 18–21 — Nuxt | S3/CloudFront hosting, Cognito trade-offs, API protection and browser caching |
+| Weeks 22–31 — Cloud delivery | Direct implementation of networking, compute, storage, IaC, security, reliability and observability |
+| Weeks 32–34 — React Native | Cognito/OIDC, presigned S3 uploads, retryable APIs and offline synchronization |
+| Weeks 35–37 — Search and AI | SQS/Lambda orchestration, secure provider secrets, token-cost alarms and scalable storage |
+| Weeks 38–40 — System design and career | Well-Architected review, cost model, DR design and architecture interview scenarios |
+
+### Progression rule
+
+The AWS track advances independently from the core topic. Continue the current AWS stage until you explicitly say **“I’m finished.”** Hands-on evidence is recommended but optional in reading-first mode. Before booking the certification exam, complete the course and achieve consistent passing results in timed practice exams.
 
 ## Time Distribution
 
@@ -387,6 +416,7 @@ Official exam guide: https://docs.aws.amazon.com/pdfs/aws-certification/latest/s
 - Reverse proxies, SSH safety and log inspection
 - Firewalls, ports and outbound connectivity diagnosis
 
+**Course connection:** prerequisite knowledge for EC2, security groups, load balancers, Route 53 and VPC troubleshooting.  
 **Optional proof:** runbook for diagnosing a failed outbound HTTPS/API connection.
 
 ## Week 23 — Production Containers
@@ -397,67 +427,80 @@ Official exam guide: https://docs.aws.amazon.com/pdfs/aws-certification/latest/s
 - Image, dependency and secret scanning
 - Resource limits and graceful shutdown
 
+**Course connection:** prepares the same application image for ECR, ECS/Fargate, App Runner or EKS.  
 **Optional proof:** smaller, non-root production image with documented size and security decisions.
 
 ## Week 24 — CI/CD and Software Supply Chain
 
 - GitHub Actions stages, caching and artifacts
 - PHPUnit, PHPStan, coding standards and frontend checks
-- Container build, registry and provenance
+- Container build, ECR publishing and image provenance
 - Database migration safety and deployment approvals
+- OIDC-based AWS access instead of permanent CI access keys
 - Dependency auditing, SBOM and rollback strategy
 
+**Course connection:** connects AWS CLI, IAM roles and container registries to safe delivery.  
 **Optional proof:** CI/CD pipeline for backend and web with a safe staging deployment.
 
 ## Week 25 — AWS Identity, Accounts and Cost Safety
 
-- IAM users, roles, policies and permission boundaries
-- MFA, Identity Center and least privilege
-- AWS Organizations and multi-account concepts
-- Budgets, Cost Explorer and tagging
-- Secrets Manager and Systems Manager Parameter Store
+- Root MFA and account recovery controls
+- IAM users, groups, roles, policies and permission boundaries
+- AWS CLI/SDK credential chain and temporary credentials
+- Identity Center and multi-account concepts
+- Budgets, Cost Explorer, tagging and anomaly alerts
+- KMS, Secrets Manager and Systems Manager Parameter Store
 
-**Optional proof:** least-privilege deployment role plus budget alarms.
+**Course connection:** IAM & AWS CLI plus AWS security and cost-management sections.  
+**Capstone checkpoint:** deployment/runtime roles, encrypted secrets and budget alarms.
 
 ## Week 26 — AWS Networking and Traffic
 
 - VPCs, public/private subnets and route tables
 - Internet Gateway, NAT, VPC endpoints and peering
 - Security groups versus network ACLs
-- Route 53, ACM and Application Load Balancer
-- Multi-AZ traffic and health checks
+- Route 53 records, routing policies and health checks
+- ACM, CloudFront, Application Load Balancer and TLS
+- Multi-AZ traffic and private database access
 
-**Optional proof:** architecture diagram for a private Symfony/RDS deployment.
+**Course connection:** Route 53, VPC, CloudFront and ELB sections.  
+**Capstone checkpoint:** architecture diagram for a public ALB with private Symfony tasks and RDS.
 
 ## Week 27 — AWS Compute and Container Orchestration
 
-- EC2, Auto Scaling and purchasing models
+- EC2 types, roles, user data, AMIs and purchasing models
+- Auto Scaling Groups and load-balancer health checks
 - ECR and ECS/Fargate deployment
-- Lambda and serverless trade-offs
-- Kubernetes/EKS fundamentals: Pods, Deployments, Services, Ingress, ConfigMaps, Secrets and probes
-- Choosing EC2, Fargate, Lambda or EKS from workload requirements
+- Lambda, API Gateway and serverless trade-offs
+- EKS/Kubernetes concepts: Pods, Deployments, Services, Ingress and probes
+- Choosing EC2, Fargate, Lambda, App Runner or EKS from workload requirements
 
-**Optional proof:** deploy the Symfony container to ECS/Fargate and document why EKS is or is not justified.
+**Course connection:** EC2 fundamentals/SAA level, ELB/ASG, serverless and container sections.  
+**Capstone checkpoint:** deploy the Symfony container to ECS/Fargate and document why EKS is not yet justified.
 
 ## Week 28 — AWS Data and Storage
 
-- S3 security, lifecycle, versioning and presigned URLs
-- RDS PostgreSQL, Multi-AZ and read replicas
-- Aurora and DynamoDB trade-offs
+- EBS, EFS and ephemeral instance-store trade-offs
+- S3 security, versioning, lifecycle, replication and presigned URLs
+- RDS PostgreSQL, Multi-AZ, read replicas and RDS Proxy
+- Aurora, DynamoDB and specialized-database trade-offs
 - ElastiCache Redis and connection management
 - Backup, restore and data-retention planning
 
-**Optional proof:** secure file-upload design plus RDS/Redis architecture decision.
+**Course connection:** EC2 storage, S3, RDS/Aurora/ElastiCache and database overview sections.  
+**Capstone checkpoint:** secure document-upload design plus RDS/Redis architecture decision.
 
 ## Week 29 — Resilience and Event-Driven AWS
 
-- SQS, SNS and EventBridge
-- Idempotency, retries, dead-letter queues and back-pressure
+- SQS, SNS, EventBridge, Kinesis and Amazon MQ use cases
+- Idempotency, visibility timeout, retries, dead-letter queues and back-pressure
 - High availability, fault tolerance and disaster recovery
 - RTO, RPO, backup verification and failure drills
-- AWS Well-Architected Framework
+- Step Functions for orchestration when a simple handler chain is insufficient
+- AWS Well-Architected reliability principles
 
-**Optional proof:** map Symfony Messenger to SQS and document a recoverable failure scenario.
+**Course connection:** integration/messaging, serverless architectures and disaster-recovery sections.  
+**Capstone checkpoint:** Symfony Messenger over SQS with a recoverable failure scenario.
 
 ## Week 30 — Infrastructure as Code
 
@@ -466,20 +509,24 @@ Official exam guide: https://docs.aws.amazon.com/pdfs/aws-certification/latest/s
 - Secrets and sensitive outputs
 - Plan/review/apply workflow in CI
 - Drift, imports and safe destruction
+- CloudFormation concepts so AWS-native templates can be read and compared
 
+**Course connection:** CloudFormation and architecture-automation concepts, implemented primarily with Terraform.  
 **Optional proof:** Terraform for a small non-production AWS environment.
 
 ## Week 31 — Observability, SLOs and Incident Response
 
-- Structured logs, metrics and traces
-- CloudWatch, Sentry and OpenTelemetry
+- CloudWatch logs, metrics, dashboards and alarms
+- CloudTrail, Config and audit evidence
+- Sentry and OpenTelemetry application telemetry
 - SLIs, SLOs, actionable alerts and queue-depth monitoring
-- Cost observability and capacity decisions
-- Incident timelines, postmortems and rollback drills
+- Cost observability, capacity decisions and Well-Architected review
+- Incident timelines, postmortems, rollback and restore drills
 
-**Optional proof:** monitored staging workload, one injected fault and a documented recovery.
+**Course connection:** monitoring, audit, Well-Architected and cost-optimization sections.  
+**Capstone checkpoint:** monitored staging workload, one injected fault, a documented recovery and monthly cost estimate.
 
-**Phase gate:** Deploy, observe, secure and recover the capstone on AWS; explain the cost and architecture trade-offs.
+**Phase gate:** Deploy, observe, secure and recover the capstone on AWS; explain the security, resilience, performance and cost trade-offs.
 
 ---
 
