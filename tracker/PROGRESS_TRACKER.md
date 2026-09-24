@@ -50,25 +50,35 @@
 
 ## ☁️ Parallel AWS SAA Companion Track
 
-**Course:** [Ultimate AWS Certified Solutions Architect Associate 2026](https://www.udemy.com/course/aws-certified-solutions-architect-associate-saa-c03/)
-**Allocation:** 3 hours/week AWS + 7 hours/week core roadmap while active.
+**Course:** [Ultimate AWS Certified Solutions Architect Associate 2026](https://www.udemy.com/course/aws-certified-solutions-architect-associate-saa-c03/)  
+**Allocation:** 3 hours/week AWS + 7 hours/week core roadmap while active.  
+**Rule:** advance only when Oussama explicitly says **“I’m finished.”**
 
-- [ ] Stage 1 — Account, Regions/AZs, Budgets, IAM and CLI
-- [ ] **Current estimate:** Stage 2 — EC2 fundamentals and purchasing models, including Spot Fleet
-- [ ] Stage 3 — EBS, EFS, AMIs, ELB and Auto Scaling
-- [ ] Stage 4 — RDS, Aurora, ElastiCache and Route 53
-- [ ] Stage 5 — S3, CloudFront and data lifecycle
-- [ ] Stage 6 — VPC networking
-- [ ] Stage 7 — SQS, SNS, EventBridge and Kinesis concepts
-- [ ] Stage 8 — Lambda, API Gateway, DynamoDB and Cognito
-- [ ] Stage 9 — ECR, ECS/Fargate and EKS concepts
-- [ ] Stage 10 — KMS, Secrets Manager, SSM, WAF and Shield
-- [ ] Stage 11 — High availability, backups and disaster recovery
-- [ ] Stage 12 — Well-Architected and cost optimization
-- [ ] Stage 13 — Architecture scenarios and weak-area review
-- [ ] Stage 14 — Timed practice exams and exam readiness
+- [ ] Stage 1 — Regions/AZs, account, budgets and cost safety → Weeks 22/25
+- [ ] **Stage 2 — IAM, CLI, EC2 fundamentals and purchasing models → Weeks 22/25/27 (current: Spot Fleet)**
+- [ ] Stage 3 — ENIs, placement groups, EBS, EFS and AMIs → Weeks 27/28
+- [ ] Stage 4 — ELB, Auto Scaling and Route 53 → Weeks 26/27/31
+- [ ] Stage 5 — RDS, Aurora and ElastiCache → Weeks 8/12/28
+- [ ] Stage 6 — S3, CloudFront and lifecycle → Weeks 14/20/28
+- [ ] Stage 7 — VPC networking → Weeks 22/26
+- [ ] Stage 8 — SQS, SNS, EventBridge, Kinesis and MQ → Weeks 11/13/29
+- [ ] Stage 9 — Lambda, API Gateway, DynamoDB and Step Functions → Weeks 9/11/27/29
+- [ ] Stage 10 — ECR, ECS/Fargate, EKS and App Runner → Weeks 23/24/27/30
+- [ ] Stage 11 — KMS, Secrets Manager, SSM, Cognito, WAF and Shield → Weeks 7/10/14/25/26
+- [ ] Stage 12 — CloudWatch, CloudTrail and Config → Weeks 14/24/31
+- [ ] Stage 13 — HA, backups, migrations and disaster recovery → Weeks 8/14/28/29/31
+- [ ] Stage 14 — Well-Architected, cost optimization, scenario review and timed exams → Weeks 30/31/38–40
 
----
+**Portfolio evidence to collect when practical:**
+
+- [ ] AWS account protected with MFA and budget alarms
+- [ ] IAM role design without application access keys
+- [ ] VPC/ALB/ECS/RDS architecture diagram
+- [ ] Private S3 upload flow using presigned URLs
+- [ ] Symfony Messenger design using SQS and a dead-letter queue
+- [ ] CloudWatch dashboard plus one actionable alarm
+- [ ] Backup/restore runbook with RTO and RPO
+- [ ] Monthly cost estimate and one Well-Architected review
 
 ## 📖 Current Learning Position
 
