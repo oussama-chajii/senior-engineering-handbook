@@ -56,7 +56,7 @@
 - [x] Backed Enums with methods, interfaces & serialization *(Carried forward ✅)*
 - [x] Custom PHP Attributes (`#[Attribute]`) and the Reflection API *(Carried forward ✅)*
 - [x] Throwable hierarchy, custom Domain Exceptions & global error handling
-- [ ] `readonly`, immutability, Value Objects & package boundaries
+- [x] `readonly`, immutability, Value Objects & package boundaries
 - [x] OPcache mechanics, memory & Fibers at conceptual level
 - **Deliverable:** Typed form-field value objects and domain exceptions for the AI Form Assistant.
 
