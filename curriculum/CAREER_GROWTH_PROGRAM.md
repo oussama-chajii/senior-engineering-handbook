@@ -62,97 +62,34 @@ Run the 27-hour Udemy SAA-C03 course beside the main roadmap for approximately 1
 - **Week 17:** Security, CSP, third-party embeds, caching/scheduler, deployment checks, case study.
 - **Phase Gate:** Present a technical case study detailing symptoms, diagnosis, fix, test evidence, and business impact.
 
-### Phase 4: TypeScript, Vue and Nuxt (Weeks 18–21 | 40 Hours) — **Week 18: Advanced TypeScript and API Contracts — Strict mode, narrowing and type predicates
-- Generics, constraints and discriminated unions
-- Utility and mapped types
-- Generated OpenAPI types and a type-safe API client
-- Runtime validation when static TypeScript types are not enough
-- **Optional proof:** generated Symfony API client with no untyped response objects. — **Week 19: Vue 3 Component Architecture — Reactivity and lifecycle behavior
-- Composables and component boundaries
-- Slots and controlled component patterns
-- Local, shared and server-state separation
-- Dynamic form renderer architecture
-- **Optional proof:** reusable dynamic form-rendering system for multiple field types. — **Week 20: Nuxt Architecture, Security and Performance — SSR, SSG and client-rendering decisions
-- `useFetch`, `useAsyncData`, route middleware and layouts
-- Secure cookies, authentication and runtime configuration
-- Error boundaries, SEO and Core Web Vitals
-- Safe rendering and XSS prevention
-- **Optional proof:** authenticated dashboard with correct SSR, security and error handling. — **Week 21: Nuxt Testing, Accessibility and Delivery — Vitest unit tests and Vue component tests
-- Playwright end-to-end flows
-- API mocking and failure-path testing
-- WCAG, keyboard and screen-reader behavior
-- Bundle analysis and delivery checks
-- **Optional proof:** test login, form completion, validation, API failure and logout end to end.
-- **Phase Gate:** The web client is type-safe, accessible, tested and deployable.
+### Phase 4 — TypeScript, Vue and Nuxt (Weeks 18–21 | 40 Hours)
+**Goal:** Deliver a type-safe, secure and accessible Nuxt client without diluting backend/cloud depth.
+- **Week 18:** Advanced TypeScript, generated OpenAPI types and runtime validation.
+- **Week 19:** Vue 3 reactivity, composables, component boundaries and dynamic forms.
+- **Week 20:** Nuxt SSR, authentication, security, error handling and performance.
+- **Week 21:** Vitest, Vue component tests, Playwright, accessibility and delivery.
+- **Phase Gate:** Type-safe, accessible, tested and deployable web client.
 
-### Phase 5: Cloud, AWS, DevOps and Reliability (Weeks 22–31 | 100 Hours) — **Week 22: Linux, Networking and TLS — Processes, permissions, signals and systemd concepts
-- DNS, TCP, HTTP and TLS troubleshooting
-- Reverse proxies, SSH safety and log inspection
-- Firewalls, ports and outbound connectivity diagnosis
-- **Optional proof:** runbook for diagnosing a failed outbound HTTPS/API connection. — **Week 23: Production Containers — Docker image layers and build context
-- Multi-stage PHP-FPM/Nginx images
-- Non-root execution, health checks and read-only filesystems
-- Image, dependency and secret scanning
-- Resource limits and graceful shutdown
-- **Optional proof:** smaller, non-root production image with documented size and security decisions. — **Week 24: CI/CD and Software Supply Chain — GitHub Actions stages, caching and artifacts
-- PHPUnit, PHPStan, coding standards and frontend checks
-- Container build, registry and provenance
-- Database migration safety and deployment approvals
-- Dependency auditing, SBOM and rollback strategy
-- **Optional proof:** CI/CD pipeline for backend and web with a safe staging deployment. — **Week 25: AWS Identity, Accounts and Cost Safety — IAM users, roles, policies and permission boundaries
-- MFA, Identity Center and least privilege
-- AWS Organizations and multi-account concepts
-- Budgets, Cost Explorer and tagging
-- Secrets Manager and Systems Manager Parameter Store
-- **Optional proof:** least-privilege deployment role plus budget alarms. — **Week 26: AWS Networking and Traffic — VPCs, public/private subnets and route tables
-- Internet Gateway, NAT, VPC endpoints and peering
-- Security groups versus network ACLs
-- Route 53, ACM and Application Load Balancer
-- Multi-AZ traffic and health checks
-- **Optional proof:** architecture diagram for a private Symfony/RDS deployment. — **Week 27: AWS Compute and Container Orchestration — EC2, Auto Scaling and purchasing models
-- ECR and ECS/Fargate deployment
-- Lambda and serverless trade-offs
-- Kubernetes/EKS fundamentals: Pods, Deployments, Services, Ingress, ConfigMaps, Secrets and probes
-- Choosing EC2, Fargate, Lambda or EKS from workload requirements
-- **Optional proof:** deploy the Symfony container to ECS/Fargate and document why EKS is or is not justified. — **Week 28: AWS Data and Storage — S3 security, lifecycle, versioning and presigned URLs
-- RDS PostgreSQL, Multi-AZ and read replicas
-- Aurora and DynamoDB trade-offs
-- ElastiCache Redis and connection management
-- Backup, restore and data-retention planning
-- **Optional proof:** secure file-upload design plus RDS/Redis architecture decision. — **Week 29: Resilience and Event-Driven AWS — SQS, SNS and EventBridge
-- Idempotency, retries, dead-letter queues and back-pressure
-- High availability, fault tolerance and disaster recovery
-- RTO, RPO, backup verification and failure drills
-- AWS Well-Architected Framework
-- **Optional proof:** map Symfony Messenger to SQS and document a recoverable failure scenario. — **Week 30: Infrastructure as Code — Terraform providers, state and modules
-- Environment separation and remote state
-- Secrets and sensitive outputs
-- Plan/review/apply workflow in CI
-- Drift, imports and safe destruction
-- **Optional proof:** Terraform for a small non-production AWS environment. — **Week 31: Observability, SLOs and Incident Response — Structured logs, metrics and traces
-- CloudWatch, Sentry and OpenTelemetry
-- SLIs, SLOs, actionable alerts and queue-depth monitoring
-- Cost observability and capacity decisions
-- Incident timelines, postmortems and rollback drills
-- **Optional proof:** monitored staging workload, one injected fault and a documented recovery.
-- **Phase Gate:** Deploy, observe, secure and recover the capstone on AWS; explain the cost and architecture trade-offs.
+### Phase 5 — Cloud, AWS, DevOps and Reliability (Weeks 22–31 | 100 Hours)
+**Goal:** Turn backend code into a secure, observable and recoverable cloud workload.
+- **Week 22:** Linux, DNS, TCP, HTTP, TLS, reverse proxies and troubleshooting.
+- **Week 23:** Production Docker, non-root execution, health checks and scanning.
+- **Week 24:** CI/CD, software supply-chain controls, migrations and rollback.
+- **Week 25:** AWS IAM, account security, budgets, tagging and secrets.
+- **Week 26:** VPC, subnets, routing, security groups, Route 53, ACM and ALB.
+- **Week 27:** EC2, Auto Scaling, ECS/Fargate, Lambda and EKS/Kubernetes trade-offs.
+- **Week 28:** S3, RDS PostgreSQL, Aurora, ElastiCache and backup/restore.
+- **Week 29:** SQS/SNS/EventBridge, idempotency, resilience, DR, RTO and RPO.
+- **Week 30:** Terraform state, modules, environments and CI plan/apply workflow.
+- **Week 31:** CloudWatch, Sentry, OpenTelemetry, SLOs, incidents and FinOps.
+- **Phase Gate:** Deploy, observe, secure and recover the capstone on AWS and defend the cost/architecture decisions.
 
-### Phase 6: React Native Product Breadth (Weeks 32–34 | 30 Hours) — **Week 32: React and React Native Foundations — React mental model for a Vue developer
-- JSX, props, state, effects and custom hooks
-- Expo workflow, core components and mobile layout
-- Expo Router and protected navigation
-- **Optional proof:** rebuild one capstone form screen in Expo. — **Week 33: API Integration and Offline Workflow — TanStack Query and React Hook Form
-- Secure token storage and authentication lifecycle
-- Cached data, offline drafts and connectivity awareness
-- Idempotent synchronization and conflict handling
-- Camera and file attachments
-- **Optional proof:** create a draft offline and synchronize it safely after reconnecting. — **Week 34: Mobile Testing and Release — React Native Testing Library
-- Maestro end-to-end flows
-- Performance, list and image considerations
-- EAS Build, signing, secrets and release channels
-- Permission denial and network-failure testing
-- **Optional proof:** installable build and release checklist.
-- **Phase Gate:** Mobile proves product breadth, while backend and cloud remain the primary professional identity.
+### Phase 6 — React Native Product Breadth (Weeks 32–34 | 30 Hours)
+**Goal:** Add credible mobile product experience without making mobile the primary identity.
+- **Week 32:** React mental model, React Native/Expo foundations and navigation.
+- **Week 33:** Symfony API integration, secure authentication, offline drafts and synchronization.
+- **Week 34:** Mobile tests, performance, EAS Build, signing and release.
+- **Phase Gate:** Demonstrate an installable workflow while keeping backend/cloud as the core profile.
 
 ---
 
