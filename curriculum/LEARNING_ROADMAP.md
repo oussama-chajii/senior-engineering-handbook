@@ -1,4 +1,4 @@
-# Backend-First Full-Stack, Mobile & AI Engineering Roadmap
+# Backend-First Cloud & Product Engineering Roadmap
 
 **Owner:** Oussama Chajii  
 **Start:** 14 September 2026  
@@ -12,9 +12,9 @@
 
 ## Target Profile
 
-> **Backend-first Full-Stack / Product Engineer** specialising in PHP, Symfony, API Platform and PostgreSQL, with strong Nuxt/Vue, React Native/Expo, DevOps, testing, security and practical AI integration skills.
+> **Backend-First Cloud / Product Engineer** specialising in PHP, Symfony, API Platform and PostgreSQL, with strong AWS, Docker, CI/CD, observability, Nuxt/Vue and reliable AI integration skills.
 
-This positioning is stronger and more credible than trying to present yourself immediately as a senior architect. Symfony/backend remains the primary professional strength. Mobile and AI make the profile broader and more distinctive.
+This positioning is stronger and more credible than presenting yourself as a generalist or senior architect too early. Symfony/backend remains the primary professional strength. AWS and operational ownership increase market reach; Nuxt, mobile and AI provide supporting product breadth.
 
 ---
 
@@ -52,44 +52,85 @@ Do not build a new tutorial project for every phase. Add production-quality capa
 
 ---
 
-## Daily Method — 2 Hours
+## 2026 Market Alignment
 
-| Time | Activity |
-|---:|:---|
-| **15 min** | Recall yesterday's topic without notes |
-| **35 min** | Video, documentation or focused reading |
-| **60 min** | Implement or debug the concept in code |
-| **10 min** | Commit, record mistakes and write the next action |
+The roadmap is optimized for a tighter German IT market in which demonstrable depth, production ownership and current cloud skills matter more than collecting many shallow technologies.
 
-### Weekly Rhythm
+- Bitkom Research reports about **79,000 unfilled IT roles** in Germany in 2026. The reported demand mix includes IT administration/operations (26%), software development/architecture (17%) and cloud/infrastructure (14%).
+- The Bundesagentur für Arbeit reports that hiring has slowed while the required skill level has risen; continuous learning, specialization and production responsibility are therefore central to this plan.
+- Current PHP/backend listings commonly combine API design, testing, Docker, CI/CD, cloud, monitoring and often Kubernetes. The roadmap now treats those as one engineering capability rather than separate optional extras.
+- React Native remains useful product breadth, but it no longer receives more time than cloud/backend operations.
 
-- **Monday:** Learn the core concept and create a small isolated example.
-- **Tuesday:** Follow a guided implementation.
-- **Wednesday:** Rebuild it independently in the capstone.
-- **Thursday:** Test, debug, secure and refactor it.
-- **Friday:** Finish the deliverable, update the README and record a 3–5 minute explanation.
-- **Optional Saturday:** Catch up or solve one interview exercise. Do not start a new subject.
+**Priority order:**
+1. PHP/Symfony/API Platform and PostgreSQL depth.
+2. Testing, security, distributed systems and operational ownership.
+3. AWS, containers, CI/CD, infrastructure as code and observability.
+4. TYPO3 evidence from real professional work.
+5. TypeScript/Nuxt product capability.
+6. React Native as supporting breadth.
+7. Reliable AI integration as a differentiator, not a substitute for engineering fundamentals.
 
----
+**Evidence reviewed on 24 September 2026:**
+- https://bitkom-research.de/studien/der-arbeitsmarkt-fuer-it-fachkraefte-2026
+- https://www.arbeitsagentur.de/presse/2026-24-arbeitsmarkt-in-der-informations-und-kommunikationstechnik-ikt-im-spannungsfeld-konjunkturelle-schwaeche-trifft-auf-strukturellen-wandel
+- https://jobs.heise.de/it/jobs/backend-engineer
 
-## Progress Rules
+## Study Method — Reading-First with Practical Reinforcement
 
-A topic is complete only when you can:
+You currently prefer reading-first lessons. A topic advances only after you explicitly say **“I’m finished.”** Tests, exercises and deliverables remain available as optional proof, not mandatory gates.
 
-1. Explain it simply without reading notes.
-2. Implement a small example without copying.
-3. Test the important behaviour and failure path.
-4. Explain why your implementation is appropriate and name one alternative.
-5. Commit a working deliverable or write a short architecture decision record (ADR).
+### Weekly allocation while the AWS course is active
 
-### When using AI assistance:
+| Day | Core roadmap | AWS SAA course |
+|---|---:|---:|
+| Monday–Thursday | 90 minutes/day | 30 minutes/day |
+| Friday | 60 minutes | 60 minutes |
+| **Weekly total** | **7 hours** | **3 hours** |
 
-- Attempt the problem yourself for at least 20 minutes first.
-- Ask for explanations or review, not an entire unexamined solution.
-- Read every changed line and remove code you cannot explain.
-- Add tests that would fail if the AI-generated code were wrong.
+Use the AWS time for the Udemy lecture, your own short notes and one safe hands-on action. Always set an AWS Budget first and delete chargeable lab resources after use.
 
----
+### Normal daily reading flow
+
+1. Recall the previous idea for 5–10 minutes.
+2. Read the mental model and production use cases.
+3. Study commented PHP/Symfony examples.
+4. Connect the topic to the AI Application Assistant or a real TYPO3 problem.
+5. Ask questions until the concept is clear.
+6. Say **“I’m finished”** when you want the next topic.
+
+### Optional proof when you want practice
+
+- Implement one small example without copying.
+- Verify one success path and one failure path.
+- Write one short trade-off note or ADR.
+- Record the result in the progress tracker.
+
+## Parallel AWS Solutions Architect Associate Track
+
+**Course:** [Ultimate AWS Certified Solutions Architect Associate 2026 (SAA-C03)](https://www.udemy.com/course/aws-certified-solutions-architect-associate-saa-c03/) by Stéphane Maarek.
+
+The course currently contains roughly 27 hours of video. The companion track adds labs, architecture notes and practice exams, so plan about **14 stages / 42 hours** at 3 hours per week.
+
+| Stage | Course focus | Engineering connection |
+|---:|---|---|
+| 1 | Account, Regions/AZs, Budgets, IAM and CLI | Secure root account, MFA, least privilege and cost alarms |
+| 2 | EC2 fundamentals and purchasing models | Instances, security groups, roles, On-Demand, Reserved, Savings Plans and Spot |
+| 3 | EBS, EFS, AMIs, ELB and Auto Scaling | Durable storage, health checks and horizontal scaling |
+| 4 | RDS, Aurora, ElastiCache and Route 53 | PostgreSQL availability, Redis caching and DNS routing |
+| 5 | S3, CloudFront and data lifecycle | File uploads, private objects, CDN and retention |
+| 6 | VPC networking | Public/private subnets, routes, NAT, endpoints and security boundaries |
+| 7 | SQS, SNS, EventBridge and Kinesis concepts | Map AWS messaging to Symfony Messenger and event-driven design |
+| 8 | Lambda, API Gateway, DynamoDB and Cognito | Compare serverless with the Symfony container workload |
+| 9 | ECR, ECS/Fargate and EKS/Kubernetes concepts | Choose an appropriate container runtime |
+| 10 | KMS, Secrets Manager, SSM, WAF and Shield | Secrets, encryption and edge protection |
+| 11 | High availability, backups and disaster recovery | Define RTO/RPO and recovery strategies |
+| 12 | Well-Architected Framework and cost optimization | Review security, reliability, performance, operations and cost |
+| 13 | Architecture scenarios and weak-area review | Explain why one AWS design is better than alternatives |
+| 14 | Timed practice exams and exam readiness | Target consistent passing scores before booking the exam |
+
+The official SAA-C03 weighting is: secure architectures 30%, resilient architectures 26%, high-performing architectures 24% and cost-optimized architectures 20%. Use these percentages to prioritize revision.
+
+Official exam guide: https://docs.aws.amazon.com/pdfs/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.pdf
 
 ## Time Distribution
 
@@ -98,14 +139,12 @@ A topic is complete only when you can:
 | **1. PHP engineering foundation** | 1–6 | 60 | Tested, maintainable domain code |
 | **2. Symfony, APIs and data** | 7–14 | 80 | Production-style backend service |
 | **3. TYPO3 professional depth** | 15–17 | 30 | Stronger evidence from current work |
-| **4. TypeScript, Vue and Nuxt** | 18–22 | 50 | Reliable web administration client |
-| **5. React Native and Expo** | 23–29 | 70 | Installable cross-platform mobile app |
-| **6. DevOps, cloud and reliability** | 30–34 | 50 | Reproducible deployment and monitoring |
+| **4. TypeScript, Vue and Nuxt** | 18–21 | 40 | Reliable web administration client |
+| **5. Cloud, AWS, DevOps and reliability** | 22–31 | 100 | Deployable and observable cloud workload |
+| **6. React Native product breadth** | 32–34 | 30 | Focused cross-platform mobile client |
 | **7. Search, AI and MCP** | 35–37 | 30 | Measured, secure AI functionality |
 | **8. System design and career launch** | 38–40 | 30 | Interview-ready portfolio and profile |
-| **Total** | **40** | **400** | **Backend-first product engineer profile** |
-
----
+| **Total** | **40** | **400** | **Backend-first cloud/product engineer profile** |
 
 # Phase 1 — PHP Engineering Foundation
 
@@ -295,189 +334,187 @@ A topic is complete only when you can:
 
 # Phase 4 — TypeScript, Vue and Nuxt
 
-## Week 18 — Advanced TypeScript for API Clients
+## Week 18 — Advanced TypeScript and API Contracts
 
-- Strict mode and narrowing
-- Generics and constraints
-- Discriminated unions
+- Strict mode, narrowing and type predicates
+- Generics, constraints and discriminated unions
 - Utility and mapped types
-- Generated OpenAPI types
+- Generated OpenAPI types and a type-safe API client
+- Runtime validation when static TypeScript types are not enough
 
-**Deliverable:** generated, type-safe Symfony API client with no untyped API response objects.
+**Optional proof:** generated Symfony API client with no untyped response objects.
 
 ## Week 19 — Vue 3 Component Architecture
 
-- Reactivity and lifecycle behaviour
+- Reactivity and lifecycle behavior
 - Composables and component boundaries
 - Slots and controlled component patterns
 - Local, shared and server-state separation
-- Avoiding unnecessary reactive state
+- Dynamic form renderer architecture
 
-**Deliverable:** reusable dynamic form-rendering system for multiple field types.
+**Optional proof:** reusable dynamic form-rendering system for multiple field types.
 
-## Week 20 — Nuxt Application Architecture
+## Week 20 — Nuxt Architecture, Security and Performance
 
-- SSR, SSG and client rendering decisions
-- `useFetch` and `useAsyncData`
-- Route middleware and layouts
-- Runtime configuration
-- Error boundaries and SEO
+- SSR, SSG and client-rendering decisions
+- `useFetch`, `useAsyncData`, route middleware and layouts
+- Secure cookies, authentication and runtime configuration
+- Error boundaries, SEO and Core Web Vitals
+- Safe rendering and XSS prevention
 
-**Deliverable:** authenticated dashboard with correct SSR behaviour and error handling.
+**Optional proof:** authenticated dashboard with correct SSR, security and error handling.
 
-## Week 21 — Frontend Security, Accessibility and Performance
+## Week 21 — Nuxt Testing, Accessibility and Delivery
 
-- XSS and unsafe rendering
-- Cookie/token handling
-- WCAG fundamentals, keyboard and screen-reader support
-- Core Web Vitals
-- Bundle analysis and image optimisation
+- Vitest unit tests and Vue component tests
+- Playwright end-to-end flows
+- API mocking and failure-path testing
+- WCAG, keyboard and screen-reader behavior
+- Bundle analysis and delivery checks
 
-**Deliverable:** Lighthouse/accessibility report and fixes for the most important findings.
+**Optional proof:** test login, form completion, validation, API failure and logout end to end.
 
-## Week 22 — Nuxt Testing and Delivery
-
-- Vitest unit tests
-- Vue component tests
-- Playwright E2E tests
-- API mocking
-- Visual regression concepts
-
-**Deliverable:** test login, form completion, validation, API failure and logout end to end.
-
-**Phase gate:** The web client must be type-safe, accessible, tested and deployable—not merely visually complete.
+**Phase gate:** The web client is type-safe, accessible, tested and deployable.
 
 ---
 
-# Phase 5 — React Native and Expo
+# Phase 5 — Cloud, AWS, DevOps and Reliability
 
-## Week 23 — React for a Vue Developer
+## Week 22 — Linux, Networking and TLS
 
-- JSX, props and composition
-- `useState`, `useEffect` and derived state
-- Custom hooks
-- Rendering and memoisation
-- React mental model versus Vue reactivity
-
-**Deliverable:** rebuild one Nuxt form screen in React without copying a tutorial.
-
-## Week 24 — React Native Foundations
-
-- Expo workflow
-- `View`, `Text`, `Image`, `Pressable` and `TextInput`
-- StyleSheet and mobile Flexbox
-- Safe areas, keyboard and platform differences
-- Lists and scrolling
-
-**Deliverable:** a polished, responsive mobile form screen on Android and iOS simulators/devices.
-
-## Week 25 — Navigation and Mobile UX
-
-- Expo Router file routing
-- Stack, tab and modal navigation
-- Dynamic routes and deep links
-- Loading, empty and error states
-- Touch targets and accessibility
-
-**Deliverable:** complete application navigation with protected and public route groups.
-
-## Week 26 — Symfony API Integration
-
-- TanStack Query for server state
-- React Hook Form and schema validation
-- Authentication lifecycle
-- Secure token storage
-- Pagination, mutations and retry behaviour
-
-**Deliverable:** authenticated mobile client connected to your Symfony API.
-
-## Week 27 — Offline and Device Capabilities
-
-- Connectivity awareness
-- Cached data and offline drafts
-- Conflict-resolution strategy
-- Camera/image picker and permissions
-- App foreground/background lifecycle
-
-**Deliverable:** create a form offline, attach a photo and synchronize safely after reconnecting.
-
-## Week 28 — Mobile Testing and Performance
-
-- Jest and React Native Testing Library
-- Maestro E2E flows
-- Rendering and list performance
-- Memory and image considerations
-- Testing permission denial and network failure
-
-**Deliverable:** automated tests for login, offline draft, synchronization and API failure.
-
-## Week 29 — Build and Release
-
-- Development versus production builds
-- EAS Build and `eas.json`
-- Environment/secrets separation
-- Signing and store concepts
-- EAS Update and rollback limitations
-
-**Deliverable:** installable Android build, iOS TestFlight/internal build if available, and a release checklist.
-
-**Phase gate:** A reviewer can install the mobile app, sign in, use it offline, reconnect and complete the core workflow without your help.
-
----
-
-# Phase 6 — DevOps, Cloud and Reliability
-
-## Week 30 — Production Containers
-
-- Image layers and build context
-- Multi-stage Dockerfiles
-- PHP-FPM/Nginx configuration
-- Non-root execution and health checks
-- Dependency and image scanning
-
-**Deliverable:** smaller, non-root production images with documented build sizes.
-
-## Week 31 — Linux, Networking and TLS
-
-- Processes, permissions and signals
+- Processes, permissions, signals and systemd concepts
 - DNS, TCP, HTTP and TLS troubleshooting
-- Reverse proxies
-- SSH safety and log inspection
-- Firewall diagnosis
+- Reverse proxies, SSH safety and log inspection
+- Firewalls, ports and outbound connectivity diagnosis
 
-**Deliverable:** write a runbook for diagnosing a failed outbound HTTPS/API connection.
+**Optional proof:** runbook for diagnosing a failed outbound HTTPS/API connection.
 
-## Week 32 — CI/CD
+## Week 23 — Production Containers
 
-- Pipeline stages and dependency caching
-- Linting, type checks and tests
-- Container build and registry
-- Database migration safety
-- Staging, approvals and rollback
+- Docker image layers and build context
+- Multi-stage PHP-FPM/Nginx images
+- Non-root execution, health checks and read-only filesystems
+- Image, dependency and secret scanning
+- Resource limits and graceful shutdown
 
-**Deliverable:** GitHub Actions pipeline for backend, web and mobile validation.
+**Optional proof:** smaller, non-root production image with documented size and security decisions.
 
-## Week 33 — Cloud and Infrastructure
+## Week 24 — CI/CD and Software Supply Chain
 
-- Compute, private/public networking and firewalls
-- Managed PostgreSQL and Redis
-- Object storage and CDN
-- Backups and disaster recovery
-- Terraform fundamentals
+- GitHub Actions stages, caching and artifacts
+- PHPUnit, PHPStan, coding standards and frontend checks
+- Container build, registry and provenance
+- Database migration safety and deployment approvals
+- Dependency auditing, SBOM and rollback strategy
 
-**Deliverable:** architecture diagram and Terraform for a small non-production environment.
+**Optional proof:** CI/CD pipeline for backend and web with a safe staging deployment.
 
-## Week 34 — Observability and Incident Response
+## Week 25 — AWS Identity, Accounts and Cost Safety
 
-- Logs, metrics and traces
-- Sentry/OpenTelemetry fundamentals
-- Useful service-level indicators
-- Alerts that lead to an action
-- Incident timeline and postmortem
+- IAM users, roles, policies and permission boundaries
+- MFA, Identity Center and least privilege
+- AWS Organizations and multi-account concepts
+- Budgets, Cost Explorer and tagging
+- Secrets Manager and Systems Manager Parameter Store
 
-**Deliverable:** dashboard/alerts for latency, error rate, queue depth and failed jobs; simulate one failure.
+**Optional proof:** least-privilege deployment role plus budget alarms.
 
-**Phase gate:** Deploy a release, observe it, detect a deliberately introduced failure and roll it back or fix it using documented steps.
+## Week 26 — AWS Networking and Traffic
+
+- VPCs, public/private subnets and route tables
+- Internet Gateway, NAT, VPC endpoints and peering
+- Security groups versus network ACLs
+- Route 53, ACM and Application Load Balancer
+- Multi-AZ traffic and health checks
+
+**Optional proof:** architecture diagram for a private Symfony/RDS deployment.
+
+## Week 27 — AWS Compute and Container Orchestration
+
+- EC2, Auto Scaling and purchasing models
+- ECR and ECS/Fargate deployment
+- Lambda and serverless trade-offs
+- Kubernetes/EKS fundamentals: Pods, Deployments, Services, Ingress, ConfigMaps, Secrets and probes
+- Choosing EC2, Fargate, Lambda or EKS from workload requirements
+
+**Optional proof:** deploy the Symfony container to ECS/Fargate and document why EKS is or is not justified.
+
+## Week 28 — AWS Data and Storage
+
+- S3 security, lifecycle, versioning and presigned URLs
+- RDS PostgreSQL, Multi-AZ and read replicas
+- Aurora and DynamoDB trade-offs
+- ElastiCache Redis and connection management
+- Backup, restore and data-retention planning
+
+**Optional proof:** secure file-upload design plus RDS/Redis architecture decision.
+
+## Week 29 — Resilience and Event-Driven AWS
+
+- SQS, SNS and EventBridge
+- Idempotency, retries, dead-letter queues and back-pressure
+- High availability, fault tolerance and disaster recovery
+- RTO, RPO, backup verification and failure drills
+- AWS Well-Architected Framework
+
+**Optional proof:** map Symfony Messenger to SQS and document a recoverable failure scenario.
+
+## Week 30 — Infrastructure as Code
+
+- Terraform providers, state and modules
+- Environment separation and remote state
+- Secrets and sensitive outputs
+- Plan/review/apply workflow in CI
+- Drift, imports and safe destruction
+
+**Optional proof:** Terraform for a small non-production AWS environment.
+
+## Week 31 — Observability, SLOs and Incident Response
+
+- Structured logs, metrics and traces
+- CloudWatch, Sentry and OpenTelemetry
+- SLIs, SLOs, actionable alerts and queue-depth monitoring
+- Cost observability and capacity decisions
+- Incident timelines, postmortems and rollback drills
+
+**Optional proof:** monitored staging workload, one injected fault and a documented recovery.
+
+**Phase gate:** Deploy, observe, secure and recover the capstone on AWS; explain the cost and architecture trade-offs.
+
+---
+
+# Phase 6 — React Native Product Breadth
+
+## Week 32 — React and React Native Foundations
+
+- React mental model for a Vue developer
+- JSX, props, state, effects and custom hooks
+- Expo workflow, core components and mobile layout
+- Expo Router and protected navigation
+
+**Optional proof:** rebuild one capstone form screen in Expo.
+
+## Week 33 — API Integration and Offline Workflow
+
+- TanStack Query and React Hook Form
+- Secure token storage and authentication lifecycle
+- Cached data, offline drafts and connectivity awareness
+- Idempotent synchronization and conflict handling
+- Camera and file attachments
+
+**Optional proof:** create a draft offline and synchronize it safely after reconnecting.
+
+## Week 34 — Mobile Testing and Release
+
+- React Native Testing Library
+- Maestro end-to-end flows
+- Performance, list and image considerations
+- EAS Build, signing, secrets and release channels
+- Permission denial and network-failure testing
+
+**Optional proof:** installable build and release checklist.
+
+**Phase gate:** Mobile proves product breadth, while backend and cloud remain the primary professional identity.
 
 ---
 
@@ -598,9 +635,13 @@ Use documentation as the source of truth. Videos introduce concepts; the project
 - Maestro E2E with EAS: https://docs.expo.dev/tutorial/cicd/e2e-tests/
 - EAS Build: https://docs.expo.dev/build/
 
-## DevOps and Architecture
+## Cloud, DevOps and Architecture
 
+- AWS SAA course: https://www.udemy.com/course/aws-certified-solutions-architect-associate-saa-c03/
+- AWS SAA-C03 exam guide: https://docs.aws.amazon.com/pdfs/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.pdf
+- AWS Well-Architected Framework: https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
 - Docker Get Started: https://docs.docker.com/get-started/
+- Kubernetes Basics: https://kubernetes.io/docs/tutorials/kubernetes-basics/
 - GitHub Actions: https://docs.github.com/en/actions
 - Terraform tutorials: https://developer.hashicorp.com/terraform/tutorials
 - OpenTelemetry: https://opentelemetry.io/docs/
@@ -624,31 +665,38 @@ Use documentation as the source of truth. Videos introduce concepts; the project
 | **End of Week 12** | Secure API, async jobs and measured cache improvement |
 | **End of Week 16** | TYPO3 architecture/localization/permission evidence |
 | **End of Week 20** | Type-safe Nuxt dashboard connected to the API |
-| **End of Week 24** | React Native UI running on Android and iOS |
-| **End of Week 28** | Offline-capable, tested mobile workflow |
-| **End of Week 32** | Automated CI for backend, web and mobile |
-| **End of Week 36** | Monitored deployment and evaluated AI feature |
-| **End of Week 40** | Portfolio, CV, LinkedIn and targeted job applications |
-
----
+| **End of Week 24** | Production container and CI/CD pipeline |
+| **End of Week 28** | AWS networking, compute, RDS/Redis and storage decisions |
+| **End of Week 32** | Observable AWS deployment plus React Native foundation |
+| **End of Week 36** | Mobile workflow and evaluated AI feature |
+| **End of Week 40** | Portfolio, AWS progress/certification, CV and targeted applications |
 
 # Honest CV Positioning After Completion
 
 Use a headline similar to:
 
-> **Backend-First Full-Stack Engineer | PHP, Symfony, API Platform, TypeScript, Nuxt & React Native | Docker, CI/CD and AI Integration**
+> **Backend-First Cloud Engineer | PHP, Symfony, API Platform, PostgreSQL & AWS | Docker, CI/CD, Observability and AI Integration**
 
 Do not claim senior mobile experience from a course. Claim exactly what you can prove:
 
 - Professional PHP/TYPO3/Symfony and Nuxt experience
-- A deployed React Native/Expo portfolio application
-- Secure API integration, offline workflows and device capabilities
-- Automated backend, web, mobile and E2E tests
-- Docker/CI/CD and monitoring experience
+- Production-style Symfony/API Platform and PostgreSQL engineering
+- AWS architecture knowledge backed by labs and, when ready, SAA certification
+- Docker, CI/CD, Terraform, security and observability evidence
+- Type-safe Nuxt delivery and focused React Native product breadth
+- Automated backend, web, API and selected mobile tests
 - Measured AI/LLM integration with evaluation and safeguards
 
 ---
 
-# First Action
+# Current Action
+
+Continue with **Week 2: PHPUnit unit and integration testing** in reading-first mode.
+
+In parallel, continue the AWS SAA course at your actual Udemy position. Your recent Spot Fleet study belongs to **AWS Stage 2: EC2 fundamentals and purchasing models**.
+
+Do not advance either track merely because a lesson was delivered. Advance when you explicitly say **“I’m finished.”**
+
+
 
 Continue with **Week 1: Custom Attributes and Reflection**. Do not restart the PHP topics already completed. At the end of the week, implement a small attribute-driven example, tests and a short explanation in your own words.
