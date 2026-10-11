@@ -82,7 +82,7 @@
 
 ## 📖 Current Learning Position
 
-- [ ] **Core:** PHPUnit unit and integration testing
+- [ ] **Core:** Test doubles, fakes, and mocks in practice
 - [ ] **AWS:** EC2 fundamentals and purchasing models
 - Advance either track only after Oussama explicitly says **“I’m finished.”**
 
@@ -101,8 +101,8 @@
 - **Deliverable:** Typed form-field value objects and domain exceptions for the AI Form Assistant.
 
 ### Week 2: Automated Testing and Static Analysis
-- [ ] PHPUnit unit and integration tests setup *(Current reading topic)*
-- [ ] Test doubles, fakes, and mocks in practice
+- [x] PHPUnit unit and integration tests setup *(Completed 11 October 2026 ✅)*
+- [ ] Test doubles, fakes, and mocks in practice *(Current reading topic)*
 - [ ] PHPStan at a strict practical level (Level 6+)
 - [ ] Automated coding standards (PHP-CS-Fixer / PHP_CodeSniffer)
 - [ ] Mutation testing concepts and coverage metrics
@@ -467,3 +467,18 @@
   - Typed form-field value objects and domain exceptions.
 - **Daily Reflection & Key Takeaways:**
   - *(To be logged after session)*
+
+---
+
+### Date: 2026-10-11 | PHPUnit Unit and Integration Testing (Completed 🎉)
+
+- **Topic completed:** PHPUnit unit and integration testing setup
+- **Learning mode:** Reading-first
+- **Concepts covered:**
+  1. Arrange–Act–Assert and behavioural test naming.
+  2. Success paths, failure paths, boundaries and data providers.
+  3. Deterministic tests using explicit time, configuration and isolated state.
+  4. Test fixtures and builders for readable setup.
+  5. Unit, Symfony integration and API Platform functional test boundaries.
+  6. Dedicated test databases, rollback, authentication and API error-path checks.
+- **Next core topic:** Test doubles, fakes, and mocks in practice.
