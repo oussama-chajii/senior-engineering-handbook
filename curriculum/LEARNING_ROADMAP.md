@@ -79,20 +79,20 @@ The roadmap is optimized for a tighter German IT market in which demonstrable de
 
 You currently prefer reading-first lessons. A topic advances only after you explicitly say **“I’m finished.”** Tests, exercises and deliverables remain available as optional proof, not mandatory gates.
 
-### Unified weekly allocation while the courses are active
+### Compact weekly allocation
 
 | Day | Duration | Focus |
 |---|---:|---|
-| Monday | 2 hours | Core engineering roadmap |
-| Tuesday | 90 + 30 minutes | Core roadmap + Laravel |
+| Monday | 2 hours | Core concept |
+| Tuesday | 2 hours | Core implementation |
 | Wednesday | 2 hours | AWS course and safe hands-on lab |
-| Thursday | 90 + 30 minutes | Core roadmap + Laravel |
-| Friday | 2 hours | Core roadmap and AI Application Assistant |
-| Saturday | 90 + 30 minutes | WordPress + Laravel |
-| Sunday | 1 hour | AWS review, questions, or a small lab |
-| **Weekly total** | **13 hours** | **Core 7h; AWS 3h; Laravel 1.5h; WordPress 1.5h** |
+| Thursday | 2 hours | Core/capstone integration |
+| Friday | 1 + 1 hours | AWS + weekly core review |
+| Saturday | 2 hours | One focused secondary-course block |
+| Sunday | Rest | No required study |
+| **Weekly total** | **12 hours maximum** | **Core 7h; AWS 3h; one secondary track 2h** |
 
-If work becomes unusually busy, preserve the **10-hour minimum of 7h core + 3h AWS** and pause Laravel/WordPress temporarily. During AWS labs, keep a budget alarm active and delete chargeable resources after use.
+During a busy week, preserve the **10-hour minimum of 7h core + 3h AWS** and skip Saturday. Keep an AWS Budget active and delete chargeable lab resources after use.
 
 ### Normal daily reading flow
 
@@ -166,65 +166,55 @@ Official exam guide: https://docs.aws.amazon.com/pdfs/aws-certification/latest/s
 
 The AWS track advances independently from the core topic. Continue the current AWS stage until you explicitly say **“I’m finished.”** Hands-on evidence is recommended but optional in reading-first mode. Before booking the certification exam, complete the course and achieve consistent passing results in timed practice exams.
 
-## Parallel Laravel and WordPress Tracks
+## Focused Secondary-Course Blocks
 
-These courses provide secondary breadth. They support the backend/cloud profile but do not replace the canonical core roadmap.
+Laravel and WordPress provide useful breadth, but studying both every week creates unnecessary context switching. Only one is active during each eight-week Saturday block.
 
-### Laravel & PHP Mastery
+### Current block — Laravel & PHP Mastery
 
 **Course:** [Laravel & PHP Mastery: Build 5 Real-World Projects](https://www.udemy.com/course/laravel-php-masterclass/) by Piotr Jura.  
-**Course size reviewed:** approximately 30 hours of video.  
-**Recorded progress on 21 October 2026:** 13%; continue **Project 1 — Task List**.  
-**Study allocation:** 1.5 hours/week while AWS remains active.
+**Recorded progress:** 13%; continue Project 1 — Task List.  
+**Allocation:** Saturday, 2 hours/week for eight weeks.
 
-**Required order:**
+Study deeply: REST API design, authentication/authorization, Eloquent relationships and query performance, queues, retries, caching, testing, and the Job Board. Review familiar PHP syntax and basic CRUD quickly.
 
-1. Setup.
-2. Project 1 — Task List.
-3. Project 2 — Book Reviews.
-4. Project 3 — Events Management REST API.
-5. Project 4 — Livewire Poll.
-6. Project 5 — Job Board.
-7. Appendix A only for genuine PHP knowledge gaps.
+Compare Laravel with Symfony: Eloquent ↔ Doctrine, middleware ↔ event subscribers/firewalls, Form Requests ↔ input DTOs and Validator, policies ↔ Voters, queue jobs ↔ Messenger, Artisan ↔ Symfony Console.
 
-Compare Laravel with the primary Symfony stack: Eloquent ↔ Doctrine, middleware ↔ event subscribers/firewalls, Form Requests ↔ input DTOs and Validator, policies ↔ Voters, queue jobs ↔ Messenger handlers, Artisan ↔ Symfony Console.
-
-### Become a WordPress Developer
+### Next block — Become a WordPress Developer
 
 **Course:** [Become a WordPress Developer: Unlocking Power With Code](https://www.udemy.com/course/become-a-wordpress-developer-php-javascript/) by Brad Schiff.  
-**Course size reviewed:** approximately 46 hours of video.  
-**Recorded progress on 21 October 2026:** 3%; continue the early PHP/theme sections.  
-**Study allocation:** 1.5 hours/week while AWS remains active.
+**Recorded progress:** 3%; paused until the next eight-week block.  
+**Allocation when active:** Saturday, 2 hours/week for eight weeks.
 
-**Required order:**
+Prioritize WordPress-specific PHP, hooks, custom post types and fields, capabilities, REST APIs, secure validation/sanitization/escaping, plugin development, Gutenberg blocks, performance and caching. Move quickly through generic PHP/CSS material already covered elsewhere.
 
-1. WordPress-specific PHP and theme development.
-2. Pages, posts, and custom post types.
-3. Cleaner code and reduced duplication.
-4. JavaScript, live search, and the REST API.
-5. Roles, permissions, and user-generated content.
-6. Deployment and plugin development.
-7. Gutenberg/React blocks and custom database tables.
-8. Block themes and the Interactivity API.
+Compare WordPress with TYPO3: actions/filters ↔ PSR-14 events, theme ↔ site package, custom post type ↔ custom record/content type, capability ↔ permissions, plugin ↔ extension, Gutenberg block ↔ Content Block.
 
-Compare WordPress with professional TYPO3 work: actions/filters ↔ PSR-14 events, theme ↔ site package, custom post type ↔ custom record/content type, capability ↔ permissions, plugin ↔ extension, Gutenberg block ↔ Content Block.
+## T-Shaped Knowledge Model
 
-## Unified 52-Week Integration
+| Depth | Technologies |
+|---|---|
+| **Master deeply** | PHP, Symfony, API Platform, PostgreSQL, testing, Docker, AWS |
+| **Strong professional capability** | TYPO3, security, CI/CD, messaging, observability |
+| **Build one serious implementation** | Laravel, Nuxt, AI/MCP |
+| **Understand and compare** | WordPress, React Native, Kubernetes |
+| **Postpone deep specialization** | Advanced mobile, deep EKS, every WordPress feature |
 
-| Period | Core roadmap | AWS | Laravel | WordPress |
-|---|---|---|---|---|
-| Weeks 1–8 | Testing, quality, SOLID, patterns | EC2 through RDS | Task List | PHP, themes, post types |
-| Weeks 9–16 | DDD, architecture, Symfony, Doctrine | S3, messaging, containers | Book Reviews + REST API | JavaScript + REST API |
-| Weeks 17–24 | API security, Messenger, caching | Serverless, security, VPC | REST API + Livewire | Roles + user content |
-| Weeks 25–32 | TYPO3, TypeScript, Nuxt | DR + exam preparation | Job Board | Deployment + plugins |
-| Weeks 33–40 | Docker, CI/CD, AWS deployment | Practice exams | Finish projects | Gutenberg + React blocks |
-| Weeks 41–52 | AI, MCP, system design, portfolio | Certification review | Framework comparison | Advanced plugins + final project |
+## Compact 52-Week Integration
 
-### Reallocation rules
+| Period | Primary outcome | Secondary block |
+|---|---|---|
+| Weeks 1–8 | PHP testing, quality, SOLID, patterns; AWS EC2→RDS | Laravel |
+| Weeks 9–16 | DDD, Symfony, Doctrine, APIs; AWS S3/messaging/containers | WordPress |
+| Weeks 17–24 | Security, Messenger, caching, production backend; AWS serverless/security/VPC | Laravel |
+| Weeks 25–32 | TYPO3, TypeScript, Nuxt; AWS DR/exam preparation | WordPress |
+| Weeks 33–40 | Docker, CI/CD, AWS deployment and observability | AWS exam + capstone |
+| Weeks 41–46 | Search, reliable AI and MCP | Capstone only |
+| Weeks 47–52 | System design, portfolio and interviews | Weak-area remediation |
 
-- After AWS completion, move its 3h/week to AWS deployment evidence (1.5h), WordPress (1h), and Laravel (0.5h).
-- After Laravel completion, move its allocation to the AI Application Assistant.
-- After WordPress completion, use its allocation for portfolio evidence and capstone delivery.
+### Efficient session pattern
+
+Use 10 minutes recall, 35 minutes learning, 55 minutes coding/lab, 15 minutes production connection, and 5 minutes notes. Record only the plain-language explanation, production problem, when not to use it, one example, a related technology and the most likely mistake.
 
 ## Time Distribution
 
