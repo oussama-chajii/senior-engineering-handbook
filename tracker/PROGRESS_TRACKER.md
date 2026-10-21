@@ -2,7 +2,7 @@
 
 **Owner:** Oussama Chajii  
 **Timeline:** 14 September 2026 – 18 June 2027  
-**Workload:** 10 hours/week × 40 weeks = **400 project-driven hours** (2h/day, Mon–Fri + optional Sat)  
+**Workload:** **10h/week primary** (7h core + 3h AWS) plus one optional 2h Saturday secondary block; Sunday rest  
 **Target Profile:** **Backend-First Cloud / Product Engineer** (PHP, Symfony, API Platform, PostgreSQL, AWS, Docker, CI/CD, Observability, Nuxt, AI)  
 **Continuous Capstone:** **AI Application Assistant**
 
@@ -80,64 +80,74 @@
 - [ ] Backup/restore runbook with RTO and RPO
 - [ ] Monthly cost estimate and one Well-Architected review
 
-## 🎓 Unified 52-Week Course Programme
+## 🎓 Compact 52-Week Learning Programme
 
-**Purpose:** Keep the 40-week engineering roadmap as the professional core while completing the three owned Udemy courses in a controlled order.
+**Purpose:** Build a T-shaped backend/cloud profile: deep PHP/Symfony/PostgreSQL/AWS expertise, strong production engineering, and selective breadth from Laravel, WordPress, Nuxt, AI and mobile.
 
-### Active courses and recorded progress
+### Depth priorities
 
-| Track | Course | Recorded position on 21 October 2026 |
-|:---|:---|:---|
-| **Core** | Senior Engineering Handbook | Test doubles, fakes, and mocks in practice |
-| **AWS** | [Ultimate AWS Certified Solutions Architect Associate 2026](https://www.udemy.com/course/aws-certified-solutions-architect-associate-saa-c03/) | 12%; Section 6; lectures 47–48 complete; next lecture 49, EC2 Placement Groups |
-| **Laravel** | [Laravel & PHP Mastery: Build 5 Real-World Projects](https://www.udemy.com/course/laravel-php-masterclass/) | 13%; continue Project 1 — Task List |
-| **WordPress** | [Become a WordPress Developer: Unlocking Power With Code](https://www.udemy.com/course/become-a-wordpress-developer-php-javascript/) | 3%; continue early PHP/theme material |
+| Depth | Technologies |
+|:---|:---|
+| **Master deeply** | PHP, Symfony, API Platform, PostgreSQL, automated testing, Docker, AWS |
+| **Strong professional capability** | TYPO3, security, CI/CD, messaging, observability |
+| **Build one serious implementation** | Laravel, Nuxt, AI/MCP |
+| **Understand and compare** | WordPress, React Native, Kubernetes |
+| **Postpone deep specialization** | Advanced mobile, deep EKS administration, every WordPress feature |
+
+### Active progress recorded on 21 October 2026
+
+| Track | Current position |
+|:---|:---|
+| **Core** | Test doubles, fakes, and mocks in practice |
+| **AWS** | 12%; Section 6; lectures 47–48 complete; next lecture 49, EC2 Placement Groups |
+| **Laravel** | 13%; active eight-week Saturday block; continue Project 1 — Task List |
+| **WordPress** | 3%; paused until the next eight-week secondary block |
 
 ### Fixed weekly timetable
 
 | Day | Duration | Focus |
 |:---|---:|:---|
-| Monday | 2h | Core engineering roadmap |
-| Tuesday | 1h 30m + 30m | Core roadmap + Laravel |
+| Monday | 2h | Core concept |
+| Tuesday | 2h | Core implementation |
 | Wednesday | 2h | AWS course and safe hands-on lab |
-| Thursday | 1h 30m + 30m | Core roadmap + Laravel |
-| Friday | 2h | Core roadmap and AI Application Assistant |
-| Saturday | 1h 30m + 30m | WordPress + Laravel |
-| Sunday | 1h | AWS review, questions, or small lab |
-| **Weekly total** | **13h** | Core 7h; AWS 3h; Laravel 1h 30m; WordPress 1h 30m |
+| Thursday | 2h | Core/capstone integration |
+| Friday | 1h + 1h | AWS + weekly core review |
+| Saturday | 2h | One focused secondary course block |
+| Sunday | Rest | No required study |
+| **Weekly total** | **12h** | Core 7h; AWS 3h; one secondary track 2h |
 
-**Busy-week minimum:** preserve 7h core + 3h AWS; pause Laravel and WordPress temporarily.
+**Busy-week minimum:** preserve 7h core + 3h AWS and skip Saturday.
 
-### Course order
+### Secondary-course blocks
 
-- **Core:** follow the roadmap in order and stay on the active topic until Oussama says “I’m finished.”
-- **AWS:** EC2 architecture → storage → ELB/ASG → RDS/Redis → Route 53 → S3/CloudFront → messaging → containers → serverless → monitoring/security/VPC → DR → practice exams.
-- **Laravel:** Setup → Task List → Book Reviews → Events REST API → Livewire Poll → Job Board. Use the PHP appendix only for genuine gaps.
-- **WordPress:** WordPress PHP/theme work → pages/posts → custom post types → cleaner code → JavaScript/search → REST API → roles/user content → deployment → plugins → Gutenberg/React → custom tables → block themes/Interactivity API.
+- **Current block — Laravel, eight Saturdays:** work through the projects with deeper attention to REST APIs, authentication/authorization, Eloquent/Doctrine comparisons, queues, caching, testing, and the Job Board.
+- **Next block — WordPress, eight Saturdays:** focus on WordPress-specific PHP, hooks, custom post types, capabilities, REST APIs, plugin development, Gutenberg blocks, security, and TYPO3 comparisons.
+- Alternate Laravel and WordPress blocks only after completing the current eight-week block; never switch both within the same week.
 
-### 52-week integration order
+### Compact 52-week order
 
-| Period | Core | AWS | Laravel | WordPress |
-|:---|:---|:---|:---|:---|
-| Weeks 1–8 | Testing, quality, SOLID, patterns | EC2 through RDS | Task List | PHP, themes, post types |
-| Weeks 9–16 | DDD, architecture, Symfony, Doctrine | S3, messaging, containers | Book Reviews + REST API | JavaScript + REST API |
-| Weeks 17–24 | API security, Messenger, caching | Serverless, security, VPC | REST API + Livewire | Roles + user content |
-| Weeks 25–32 | TYPO3, TypeScript, Nuxt | DR + exam preparation | Job Board | Deployment + plugins |
-| Weeks 33–40 | Docker, CI/CD, AWS deployment | Practice exams | Finish projects | Gutenberg + React blocks |
-| Weeks 41–52 | AI, MCP, system design, portfolio | Certification review | Framework comparison | Advanced plugins + final project |
+| Period | Primary outcome | Secondary Saturday block |
+|:---|:---|:---|
+| Weeks 1–8 | PHP testing, quality, SOLID, patterns; AWS EC2→RDS | Laravel |
+| Weeks 9–16 | DDD, Symfony, Doctrine, APIs; AWS S3/messaging/containers | WordPress |
+| Weeks 17–24 | Security, Messenger, caching, production backend; AWS serverless/security/VPC | Laravel |
+| Weeks 25–32 | TYPO3, TypeScript, Nuxt; AWS DR/exam preparation | WordPress |
+| Weeks 33–40 | Docker, CI/CD, AWS deployment and observability | AWS exam + capstone |
+| Weeks 41–46 | Search, reliable AI, MCP | Capstone only |
+| Weeks 47–52 | System design, portfolio, interviews | Weak-area remediation |
 
-### Time reallocation rules
+### Efficient study rule
 
-- After AWS is finished: move its 3h/week to AWS deployment evidence (1h 30m), WordPress (1h), and Laravel (30m).
-- After Laravel is finished: move its time to the AI Application Assistant instead of starting another tutorial.
-- After WordPress is finished: use its time for portfolio evidence, TYPO3 comparisons, and capstone delivery.
+For each two-hour session: 10m recall → 35m lesson/video → 55m code or safe lab → 15m production connection → 5m notes.
+
+Record only: plain-language explanation, production problem, when not to use it, one example, related technology, and the most likely mistake.
 
 ## 📖 Current Learning Position
 
 - [ ] **Core:** Test doubles, fakes, and mocks in practice
 - [ ] **AWS:** Section 6 — EC2 Solutions Architect Associate level; lectures 47–48 complete; next lecture 49, EC2 Placement Groups
-- [ ] **Laravel:** 13%; continue Project 1 — Task List
-- [ ] **WordPress:** 3%; continue early PHP/theme sections
+- [ ] **Laravel:** 13%; active eight-week Saturday block; continue Project 1 — Task List
+- [ ] **WordPress:** 3%; paused until the next eight-week secondary block
 - Advance the core topic only after Oussama explicitly says **“I’m finished.”** Course progress advances from the actual Udemy position.
 
 ---
