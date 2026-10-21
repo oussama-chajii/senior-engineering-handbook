@@ -79,15 +79,20 @@ The roadmap is optimized for a tighter German IT market in which demonstrable de
 
 You currently prefer reading-first lessons. A topic advances only after you explicitly say **“I’m finished.”** Tests, exercises and deliverables remain available as optional proof, not mandatory gates.
 
-### Weekly allocation while the AWS course is active
+### Unified weekly allocation while the courses are active
 
-| Day | Core roadmap | AWS SAA course |
-|---|---:|---:|
-| Monday–Thursday | 90 minutes/day | 30 minutes/day |
-| Friday | 60 minutes | 60 minutes |
-| **Weekly total** | **7 hours** | **3 hours** |
+| Day | Duration | Focus |
+|---|---:|---|
+| Monday | 2 hours | Core engineering roadmap |
+| Tuesday | 90 + 30 minutes | Core roadmap + Laravel |
+| Wednesday | 2 hours | AWS course and safe hands-on lab |
+| Thursday | 90 + 30 minutes | Core roadmap + Laravel |
+| Friday | 2 hours | Core roadmap and AI Application Assistant |
+| Saturday | 90 + 30 minutes | WordPress + Laravel |
+| Sunday | 1 hour | AWS review, questions, or a small lab |
+| **Weekly total** | **13 hours** | **Core 7h; AWS 3h; Laravel 1.5h; WordPress 1.5h** |
 
-Use the AWS time for the Udemy lecture, your own short notes and one safe hands-on action. Always set an AWS Budget first and delete chargeable lab resources after use.
+If work becomes unusually busy, preserve the **10-hour minimum of 7h core + 3h AWS** and pause Laravel/WordPress temporarily. During AWS labs, keep a budget alarm active and delete chargeable resources after use.
 
 ### Normal daily reading flow
 
@@ -160,6 +165,66 @@ Official exam guide: https://docs.aws.amazon.com/pdfs/aws-certification/latest/s
 ### Progression rule
 
 The AWS track advances independently from the core topic. Continue the current AWS stage until you explicitly say **“I’m finished.”** Hands-on evidence is recommended but optional in reading-first mode. Before booking the certification exam, complete the course and achieve consistent passing results in timed practice exams.
+
+## Parallel Laravel and WordPress Tracks
+
+These courses provide secondary breadth. They support the backend/cloud profile but do not replace the canonical core roadmap.
+
+### Laravel & PHP Mastery
+
+**Course:** [Laravel & PHP Mastery: Build 5 Real-World Projects](https://www.udemy.com/course/laravel-php-masterclass/) by Piotr Jura.  
+**Course size reviewed:** approximately 30 hours of video.  
+**Recorded progress on 21 October 2026:** 13%; continue **Project 1 — Task List**.  
+**Study allocation:** 1.5 hours/week while AWS remains active.
+
+**Required order:**
+
+1. Setup.
+2. Project 1 — Task List.
+3. Project 2 — Book Reviews.
+4. Project 3 — Events Management REST API.
+5. Project 4 — Livewire Poll.
+6. Project 5 — Job Board.
+7. Appendix A only for genuine PHP knowledge gaps.
+
+Compare Laravel with the primary Symfony stack: Eloquent ↔ Doctrine, middleware ↔ event subscribers/firewalls, Form Requests ↔ input DTOs and Validator, policies ↔ Voters, queue jobs ↔ Messenger handlers, Artisan ↔ Symfony Console.
+
+### Become a WordPress Developer
+
+**Course:** [Become a WordPress Developer: Unlocking Power With Code](https://www.udemy.com/course/become-a-wordpress-developer-php-javascript/) by Brad Schiff.  
+**Course size reviewed:** approximately 46 hours of video.  
+**Recorded progress on 21 October 2026:** 3%; continue the early PHP/theme sections.  
+**Study allocation:** 1.5 hours/week while AWS remains active.
+
+**Required order:**
+
+1. WordPress-specific PHP and theme development.
+2. Pages, posts, and custom post types.
+3. Cleaner code and reduced duplication.
+4. JavaScript, live search, and the REST API.
+5. Roles, permissions, and user-generated content.
+6. Deployment and plugin development.
+7. Gutenberg/React blocks and custom database tables.
+8. Block themes and the Interactivity API.
+
+Compare WordPress with professional TYPO3 work: actions/filters ↔ PSR-14 events, theme ↔ site package, custom post type ↔ custom record/content type, capability ↔ permissions, plugin ↔ extension, Gutenberg block ↔ Content Block.
+
+## Unified 52-Week Integration
+
+| Period | Core roadmap | AWS | Laravel | WordPress |
+|---|---|---|---|---|
+| Weeks 1–8 | Testing, quality, SOLID, patterns | EC2 through RDS | Task List | PHP, themes, post types |
+| Weeks 9–16 | DDD, architecture, Symfony, Doctrine | S3, messaging, containers | Book Reviews + REST API | JavaScript + REST API |
+| Weeks 17–24 | API security, Messenger, caching | Serverless, security, VPC | REST API + Livewire | Roles + user content |
+| Weeks 25–32 | TYPO3, TypeScript, Nuxt | DR + exam preparation | Job Board | Deployment + plugins |
+| Weeks 33–40 | Docker, CI/CD, AWS deployment | Practice exams | Finish projects | Gutenberg + React blocks |
+| Weeks 41–52 | AI, MCP, system design, portfolio | Certification review | Framework comparison | Advanced plugins + final project |
+
+### Reallocation rules
+
+- After AWS completion, move its 3h/week to AWS deployment evidence (1.5h), WordPress (1h), and Laravel (0.5h).
+- After Laravel completion, move its allocation to the AI Application Assistant.
+- After WordPress completion, use its allocation for portfolio evidence and capstone delivery.
 
 ## Time Distribution
 
@@ -738,10 +803,11 @@ Do not claim senior mobile experience from a course. Claim exactly what you can 
 
 # Current Action
 
-Continue with **Week 2: PHPUnit unit and integration testing** in reading-first mode.
+- **Core:** continue **Test doubles, fakes, and mocks in practice** in reading-first mode.
+- **AWS:** Section 6, lectures 47–48 complete; next lecture 49, **EC2 Placement Groups**.
+- **Laravel:** 13%; continue **Project 1 — Task List**.
+- **WordPress:** 3%; continue the early **PHP/theme** sections.
 
-In parallel, continue the AWS SAA course at your actual Udemy position. Your recent Spot Fleet study belongs to **AWS Stage 2: EC2 fundamentals and purchasing models**.
-
-Do not advance either track merely because a lesson was delivered. Advance when you explicitly say **“I’m finished.”**
+Advance the core topic only when Oussama explicitly says **“I’m finished.”** Course progress follows the actual Udemy position.
 
 
