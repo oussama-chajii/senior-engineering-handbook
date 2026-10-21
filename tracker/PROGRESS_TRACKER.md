@@ -55,8 +55,8 @@
 **Rule:** advance only when Oussama explicitly says **“I’m finished.”**
 
 - [ ] Stage 1 — Regions/AZs, account, budgets and cost safety → Weeks 22/25
-- [ ] **Stage 2 — IAM, CLI, EC2 fundamentals and purchasing models → Weeks 22/25/27 (current: Spot Fleet)**
-- [ ] Stage 3 — ENIs, placement groups, EBS, EFS and AMIs → Weeks 27/28
+- [x] Stage 2 — IAM, CLI, EC2 fundamentals and purchasing models → Weeks 22/25/27 *(course lectures completed through Private vs Public vs Elastic IP Hands On)*
+- [ ] **Stage 3 — ENIs, placement groups, EBS, EFS and AMIs → Weeks 27/28 (current: Section 6, lecture 49 — EC2 Placement Groups)**
 - [ ] Stage 4 — ELB, Auto Scaling and Route 53 → Weeks 26/27/31
 - [ ] Stage 5 — RDS, Aurora and ElastiCache → Weeks 8/12/28
 - [ ] Stage 6 — S3, CloudFront and lifecycle → Weeks 14/20/28
@@ -80,11 +80,65 @@
 - [ ] Backup/restore runbook with RTO and RPO
 - [ ] Monthly cost estimate and one Well-Architected review
 
+## 🎓 Unified 52-Week Course Programme
+
+**Purpose:** Keep the 40-week engineering roadmap as the professional core while completing the three owned Udemy courses in a controlled order.
+
+### Active courses and recorded progress
+
+| Track | Course | Recorded position on 21 October 2026 |
+|:---|:---|:---|
+| **Core** | Senior Engineering Handbook | Test doubles, fakes, and mocks in practice |
+| **AWS** | [Ultimate AWS Certified Solutions Architect Associate 2026](https://www.udemy.com/course/aws-certified-solutions-architect-associate-saa-c03/) | 12%; Section 6; lectures 47–48 complete; next lecture 49, EC2 Placement Groups |
+| **Laravel** | [Laravel & PHP Mastery: Build 5 Real-World Projects](https://www.udemy.com/course/laravel-php-masterclass/) | 13%; continue Project 1 — Task List |
+| **WordPress** | [Become a WordPress Developer: Unlocking Power With Code](https://www.udemy.com/course/become-a-wordpress-developer-php-javascript/) | 3%; continue early PHP/theme material |
+
+### Fixed weekly timetable
+
+| Day | Duration | Focus |
+|:---|---:|:---|
+| Monday | 2h | Core engineering roadmap |
+| Tuesday | 1h 30m + 30m | Core roadmap + Laravel |
+| Wednesday | 2h | AWS course and safe hands-on lab |
+| Thursday | 1h 30m + 30m | Core roadmap + Laravel |
+| Friday | 2h | Core roadmap and AI Application Assistant |
+| Saturday | 1h 30m + 30m | WordPress + Laravel |
+| Sunday | 1h | AWS review, questions, or small lab |
+| **Weekly total** | **13h** | Core 7h; AWS 3h; Laravel 1h 30m; WordPress 1h 30m |
+
+**Busy-week minimum:** preserve 7h core + 3h AWS; pause Laravel and WordPress temporarily.
+
+### Course order
+
+- **Core:** follow the roadmap in order and stay on the active topic until Oussama says “I’m finished.”
+- **AWS:** EC2 architecture → storage → ELB/ASG → RDS/Redis → Route 53 → S3/CloudFront → messaging → containers → serverless → monitoring/security/VPC → DR → practice exams.
+- **Laravel:** Setup → Task List → Book Reviews → Events REST API → Livewire Poll → Job Board. Use the PHP appendix only for genuine gaps.
+- **WordPress:** WordPress PHP/theme work → pages/posts → custom post types → cleaner code → JavaScript/search → REST API → roles/user content → deployment → plugins → Gutenberg/React → custom tables → block themes/Interactivity API.
+
+### 52-week integration order
+
+| Period | Core | AWS | Laravel | WordPress |
+|:---|:---|:---|:---|:---|
+| Weeks 1–8 | Testing, quality, SOLID, patterns | EC2 through RDS | Task List | PHP, themes, post types |
+| Weeks 9–16 | DDD, architecture, Symfony, Doctrine | S3, messaging, containers | Book Reviews + REST API | JavaScript + REST API |
+| Weeks 17–24 | API security, Messenger, caching | Serverless, security, VPC | REST API + Livewire | Roles + user content |
+| Weeks 25–32 | TYPO3, TypeScript, Nuxt | DR + exam preparation | Job Board | Deployment + plugins |
+| Weeks 33–40 | Docker, CI/CD, AWS deployment | Practice exams | Finish projects | Gutenberg + React blocks |
+| Weeks 41–52 | AI, MCP, system design, portfolio | Certification review | Framework comparison | Advanced plugins + final project |
+
+### Time reallocation rules
+
+- After AWS is finished: move its 3h/week to AWS deployment evidence (1h 30m), WordPress (1h), and Laravel (30m).
+- After Laravel is finished: move its time to the AI Application Assistant instead of starting another tutorial.
+- After WordPress is finished: use its time for portfolio evidence, TYPO3 comparisons, and capstone delivery.
+
 ## 📖 Current Learning Position
 
 - [ ] **Core:** Test doubles, fakes, and mocks in practice
-- [ ] **AWS:** EC2 fundamentals and purchasing models
-- Advance either track only after Oussama explicitly says **“I’m finished.”**
+- [ ] **AWS:** Section 6 — EC2 Solutions Architect Associate level; lectures 47–48 complete; next lecture 49, EC2 Placement Groups
+- [ ] **Laravel:** 13%; continue Project 1 — Task List
+- [ ] **WordPress:** 3%; continue early PHP/theme sections
+- Advance the core topic only after Oussama explicitly says **“I’m finished.”** Course progress advances from the actual Udemy position.
 
 ---
 
