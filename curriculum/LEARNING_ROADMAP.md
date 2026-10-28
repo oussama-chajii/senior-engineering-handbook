@@ -793,7 +793,7 @@ Do not claim senior mobile experience from a course. Claim exactly what you can 
 
 # Current Action
 
-- **Core:** continue **Automated coding standards with PHP-CS-Fixer or PHP_CodeSniffer** using short explanations and commented examples.
+- **Core:** continue **Mutation testing concepts and useful coverage metrics** using short explanations and commented examples.
 - **AWS:** Section 6, lectures 47–48 complete; next lecture 49, **EC2 Placement Groups**.
 - **Laravel:** 13%; continue **Project 1 — Task List**.
 - **WordPress:** 3%; continue the early **PHP/theme** sections.
