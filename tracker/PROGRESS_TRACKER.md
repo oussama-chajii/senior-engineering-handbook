@@ -98,7 +98,7 @@
 
 | Track | Current position |
 |:---|:---|
-| **Core** | PHPStan at a strict practical level (Level 6+) |
+| **Core** | Automated coding standards (PHP-CS-Fixer / PHP_CodeSniffer) |
 | **AWS** | 12%; Section 6; lectures 47–48 complete; next lecture 49, EC2 Placement Groups |
 | **Laravel** | 13%; active eight-week Saturday block; continue Project 1 — Task List |
 | **WordPress** | 3%; paused until the next eight-week secondary block |
@@ -144,7 +144,7 @@ Record only: plain-language explanation, production problem, when not to use it,
 
 ## 📖 Current Learning Position
 
-- [ ] **Core:** PHPStan at a strict practical level (Level 6+)
+- [ ] **Core:** Automated coding standards (PHP-CS-Fixer / PHP_CodeSniffer)
 - [ ] **AWS:** Section 6 — EC2 Solutions Architect Associate level; lectures 47–48 complete; next lecture 49, EC2 Placement Groups
 - [ ] **Laravel:** 13%; active eight-week Saturday block; continue Project 1 — Task List
 - [ ] **WordPress:** 3%; paused until the next eight-week secondary block
@@ -167,8 +167,8 @@ Record only: plain-language explanation, production problem, when not to use it,
 ### Week 2: Automated Testing and Static Analysis
 - [x] PHPUnit unit and integration tests setup *(Completed 11 October 2026 ✅)*
 - [x] Test doubles, fakes, and mocks in practice *(Completed 28 October 2026 ✅)*
-- [ ] PHPStan at a strict practical level (Level 6+) *(Current reading topic)*
-- [ ] Automated coding standards (PHP-CS-Fixer / PHP_CodeSniffer)
+- [x] PHPStan at a strict practical level (Level 6+) *(Completed 28 October 2026 ✅)*
+- [ ] Automated coding standards (PHP-CS-Fixer / PHP_CodeSniffer) *(Current reading topic)*
 - [ ] Mutation testing concepts and coverage metrics
 - **Deliverable:** Test suite and quality scripts that run with one command.
 
@@ -560,3 +560,14 @@ Record only: plain-language explanation, production problem, when not to use it,
   4. Failure paths can be simulated through dependency exceptions.
   5. The least complicated double that proves the required behaviour should be preferred.
 - **Next core topic:** PHPStan at a strict practical level (Level 6+).
+
+---
+
+### Date: 2026-10-28 | PHPStan Level 6 (Completed 🎉)
+
+- **Topic completed:** PHPStan static analysis at a strict practical level
+- **Summary checklist:**
+  1. Static analysis checks code for possible bugs without running it.
+  2. `phpstan.neon.dist` configures PHPStan to analyse `src/` and `tests/` at Level 6.
+  3. `vendor/bin/phpstan analyse` runs the configured scan.
+- **Next core topic:** Automated coding standards with PHP-CS-Fixer or PHP_CodeSniffer.
