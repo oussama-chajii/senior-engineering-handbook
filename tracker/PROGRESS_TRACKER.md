@@ -94,11 +94,11 @@
 | **Understand and compare** | WordPress, React Native, Kubernetes |
 | **Postpone deep specialization** | Advanced mobile, deep EKS administration, every WordPress feature |
 
-### Active progress recorded on 21 October 2026
+### Active progress recorded on 28 October 2026
 
 | Track | Current position |
 |:---|:---|
-| **Core** | Test doubles, fakes, and mocks in practice |
+| **Core** | PHPStan at a strict practical level (Level 6+) |
 | **AWS** | 12%; Section 6; lectures 47–48 complete; next lecture 49, EC2 Placement Groups |
 | **Laravel** | 13%; active eight-week Saturday block; continue Project 1 — Task List |
 | **WordPress** | 3%; paused until the next eight-week secondary block |
@@ -144,7 +144,7 @@ Record only: plain-language explanation, production problem, when not to use it,
 
 ## 📖 Current Learning Position
 
-- [ ] **Core:** Test doubles, fakes, and mocks in practice
+- [ ] **Core:** PHPStan at a strict practical level (Level 6+)
 - [ ] **AWS:** Section 6 — EC2 Solutions Architect Associate level; lectures 47–48 complete; next lecture 49, EC2 Placement Groups
 - [ ] **Laravel:** 13%; active eight-week Saturday block; continue Project 1 — Task List
 - [ ] **WordPress:** 3%; paused until the next eight-week secondary block
@@ -166,8 +166,8 @@ Record only: plain-language explanation, production problem, when not to use it,
 
 ### Week 2: Automated Testing and Static Analysis
 - [x] PHPUnit unit and integration tests setup *(Completed 11 October 2026 ✅)*
-- [ ] Test doubles, fakes, and mocks in practice *(Current reading topic)*
-- [ ] PHPStan at a strict practical level (Level 6+)
+- [x] Test doubles, fakes, and mocks in practice *(Completed 28 October 2026 ✅)*
+- [ ] PHPStan at a strict practical level (Level 6+) *(Current reading topic)*
 - [ ] Automated coding standards (PHP-CS-Fixer / PHP_CodeSniffer)
 - [ ] Mutation testing concepts and coverage metrics
 - **Deliverable:** Test suite and quality scripts that run with one command.
@@ -546,3 +546,17 @@ Record only: plain-language explanation, production problem, when not to use it,
   5. Unit, Symfony integration and API Platform functional test boundaries.
   6. Dedicated test databases, rollback, authentication and API error-path checks.
 - **Next core topic:** Test doubles, fakes, and mocks in practice.
+
+---
+
+### Date: 2026-10-28 | Test Doubles, Fakes and Mocks (Completed 🎉)
+
+- **Topic completed:** Test doubles, fakes, and mocks in practice
+- **Learning mode:** Short explanation plus commented PHPUnit examples
+- **Concepts covered:**
+  1. Stubs provide controlled return values for tests.
+  2. Mocks verify interactions such as arguments and call counts.
+  3. Fakes provide lightweight working implementations such as in-memory repositories.
+  4. Failure paths can be simulated through dependency exceptions.
+  5. The least complicated double that proves the required behaviour should be preferred.
+- **Next core topic:** PHPStan at a strict practical level (Level 6+).
