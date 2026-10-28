@@ -98,7 +98,7 @@
 
 | Track | Current position |
 |:---|:---|
-| **Core** | Automated coding standards (PHP-CS-Fixer / PHP_CodeSniffer) |
+| **Core** | Mutation testing concepts and coverage metrics |
 | **AWS** | 12%; Section 6; lectures 47–48 complete; next lecture 49, EC2 Placement Groups |
 | **Laravel** | 13%; active eight-week Saturday block; continue Project 1 — Task List |
 | **WordPress** | 3%; paused until the next eight-week secondary block |
@@ -144,7 +144,7 @@ Record only: plain-language explanation, production problem, when not to use it,
 
 ## 📖 Current Learning Position
 
-- [ ] **Core:** Automated coding standards (PHP-CS-Fixer / PHP_CodeSniffer)
+- [ ] **Core:** Mutation testing concepts and coverage metrics
 - [ ] **AWS:** Section 6 — EC2 Solutions Architect Associate level; lectures 47–48 complete; next lecture 49, EC2 Placement Groups
 - [ ] **Laravel:** 13%; active eight-week Saturday block; continue Project 1 — Task List
 - [ ] **WordPress:** 3%; paused until the next eight-week secondary block
@@ -168,8 +168,8 @@ Record only: plain-language explanation, production problem, when not to use it,
 - [x] PHPUnit unit and integration tests setup *(Completed 11 October 2026 ✅)*
 - [x] Test doubles, fakes, and mocks in practice *(Completed 28 October 2026 ✅)*
 - [x] PHPStan at a strict practical level (Level 6+) *(Completed 28 October 2026 ✅)*
-- [ ] Automated coding standards (PHP-CS-Fixer / PHP_CodeSniffer) *(Current reading topic)*
-- [ ] Mutation testing concepts and coverage metrics
+- [x] Automated coding standards with PHP-CS-Fixer *(Completed 28 October 2026 ✅)*
+- [ ] Mutation testing concepts and coverage metrics *(Current reading topic)*
 - **Deliverable:** Test suite and quality scripts that run with one command.
 
 ### Week 3: SOLID Through Refactoring
@@ -571,3 +571,15 @@ Record only: plain-language explanation, production problem, when not to use it,
   2. `phpstan.neon.dist` configures PHPStan to analyse `src/` and `tests/` at Level 6.
   3. `vendor/bin/phpstan analyse` runs the configured scan.
 - **Next core topic:** Automated coding standards with PHP-CS-Fixer or PHP_CodeSniffer.
+
+---
+
+### Date: 2026-10-28 | PHP-CS-Fixer (Completed 🎉)
+
+- **Topic completed:** Automated coding standards with PHP-CS-Fixer
+- **Summary checklist:**
+  1. PHP-CS-Fixer enforces shared formatting rules; it does not check application correctness.
+  2. `.php-cs-fixer.dist.php` configures `src/`, `tests/`, and the `@Symfony` ruleset.
+  3. `vendor/bin/php-cs-fixer fix --diff` changes files locally; review `git diff` afterwards.
+  4. `vendor/bin/php-cs-fixer check --diff` performs a read-only CI check.
+- **Next core topic:** Mutation testing concepts and coverage metrics.
