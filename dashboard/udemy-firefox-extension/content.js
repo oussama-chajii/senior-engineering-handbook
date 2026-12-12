@@ -8,6 +8,7 @@
   let debounceTimer = null;
   let pendingDelta = 0;
   let pendingDurationMinutes = 0;
+  let lastCompletedTitle = '';
   let lastUncheckedTitle = '';
   let lastUncheckedUrl = '';
 
@@ -178,7 +179,7 @@
     return { title: activeTitle, url: extractRowUrl(activeRow) || window.location.href };
   }
 
-  function extractProgress(delta = 0, durationMinutes = 0, forcedNextTitle = '', forcedNextUrl = '') {
+  function extractProgress(delta = 0, durationMinutes = 0, completedTitle = '', forcedNextTitle = '', forcedNextUrl = '') {
     const url = window.location.href;
     const course = detectCourse(url);
     if (!course) return null;
@@ -196,6 +197,7 @@
       delta,
       durationMinutes,
       justCompleted: delta > 0,
+      completedLecture: completedTitle || undefined,
       nextLecture,
       resumeUrl,
     };
@@ -208,14 +210,16 @@
   async function syncNow(showToastOnSync) {
     const delta = pendingDelta;
     const durationMinutes = pendingDurationMinutes;
+    const completedTitle = lastCompletedTitle;
     const forcedNextTitle = lastUncheckedTitle;
     const forcedNextUrl = lastUncheckedUrl;
     pendingDelta = 0;
     pendingDurationMinutes = 0;
+    lastCompletedTitle = '';
     lastUncheckedTitle = '';
     lastUncheckedUrl = '';
 
-    const payload = extractProgress(delta, durationMinutes, forcedNextTitle, forcedNextUrl);
+    const payload = extractProgress(delta, durationMinutes, completedTitle, forcedNextTitle, forcedNextUrl);
     if (!payload) return;
 
     const fp = JSON.stringify([
@@ -277,11 +281,13 @@
         if (e.target.checked) {
           pendingDelta += 1;
           pendingDurationMinutes += mins;
+          lastCompletedTitle = extractRowTitle(row);
           lastUncheckedTitle = '';
           lastUncheckedUrl = '';
         } else {
           pendingDelta -= 1;
           pendingDurationMinutes -= mins;
+          lastCompletedTitle = '';
           lastUncheckedTitle = extractRowTitle(row);
           lastUncheckedUrl = extractRowUrl(row);
         }
@@ -299,9 +305,11 @@
         const activeNode =
           document.querySelector('[aria-current="true"]') ||
           document.querySelector('[class*="curriculum-item-link--is-current"]');
-        const mins = extractRowDurationMinutes(findCurriculumRow(activeNode));
+        const activeRow = findCurriculumRow(activeNode);
+        const mins = extractRowDurationMinutes(activeRow);
         pendingDelta += 1;
         pendingDurationMinutes += mins;
+        lastCompletedTitle = extractRowTitle(activeRow);
         lastUncheckedTitle = '';
         lastUncheckedUrl = '';
         scheduleSync(1800, true);
