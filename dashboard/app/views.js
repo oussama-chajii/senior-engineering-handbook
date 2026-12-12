@@ -99,11 +99,20 @@ export function renderOverview(store) {
     <section class="focus-card">
       <div>
         <div class="focus-kicker">${icon('target', 13)} Next in rotation · Core → AI → AWS</div>
-        <div class="focus-title">${esc(rec.track)} — ${esc(rec.activeLabel)}</div>
+        <div class="focus-title">${
+          rec.resumeUrl
+            ? `<a href="${esc(rec.resumeUrl)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:8px;">${esc(rec.track)} — ${esc(rec.activeLabel)} ${icon('externalLink', 15)}</a>`
+            : `${esc(rec.track)} — ${esc(rec.activeLabel)}`
+        }</div>
         <div class="focus-sub">${esc(rec.reason)} · Tired workday? Do a 15-min quiz. Energy available? Run a 60–90m deep session.</div>
       </div>
       <div class="focus-actions">
-        <button class="btn btn-primary btn-sm" data-action="copy-tutor-prompt" data-prompt="${esc(todayPrompt)}">${icon('sparkles', 14)} 60–90m deep session</button>
+        ${
+          rec.resumeUrl
+            ? `<a class="btn btn-primary btn-sm" href="${esc(rec.resumeUrl)}" target="_blank" rel="noopener">${icon('externalLink', 14)} Open on Udemy</a>
+               <button class="btn btn-sm" data-action="copy-tutor-prompt" data-prompt="${esc(todayPrompt)}">${icon('sparkles', 14)} 60–90m tutor</button>`
+            : `<button class="btn btn-primary btn-sm" data-action="copy-tutor-prompt" data-prompt="${esc(todayPrompt)}">${icon('sparkles', 14)} 60–90m deep session</button>`
+        }
         <button class="btn btn-sm" data-action="open-light-quiz">${icon('helpCircle', 14)} 15-min light quiz</button>
         <button class="btn btn-sm" data-nav="study">${icon('play', 14)} Timer</button>
       </div>
@@ -184,14 +193,21 @@ export function renderOverview(store) {
           <span class="track-right mono">${m.aiPercent}% ${icon('chevronRight', 15)}</span>
         </button>
 
-        <button class="track-row" type="button" data-nav="roadmap" data-sub="cloud">
+        <div class="track-row" style="cursor:pointer;" data-nav="roadmap" data-sub="cloud">
           <span class="track-icon-box">${icon('cloud', 16)}</span>
           <span class="track-body">
             <span class="track-title" style="display:block;">AWS SAA-C03 · Stage ${s.awsTrack.currentStage}</span>
             <span class="track-sub" style="display:block;">Next: ${esc(s.awsTrack.nextLecture)} (${s.awsTrack.currentLecture} of ${s.awsTrack.totalLectures} lectures)</span>
           </span>
-          <span class="track-right mono">${m.awsPercent}% ${icon('chevronRight', 15)}</span>
-        </button>
+          <span class="track-right mono" style="gap:8px;">
+            ${
+              s.awsTrack.resumeUrl
+                ? `<a class="btn btn-xs" href="${esc(s.awsTrack.resumeUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Udemy ${icon('externalLink', 12)}</a>`
+                : ''
+            }
+            <span>${m.awsPercent}%</span> ${icon('chevronRight', 15)}
+          </span>
+        </div>
 
         <button class="track-row" type="button" data-nav="roadmap" data-sub="cloud">
           <span class="track-icon-box">${icon('lock', 16)}</span>
@@ -558,7 +574,11 @@ function renderRoadmapCloud(store) {
             <h2 class="card-title">${icon('cloud', 16)} AWS SAA-C03 companion track</h2>
             <div class="card-subtitle">${esc(aws.courseTitle)}</div>
           </div>
-          <span class="badge badge-accent mono">${aws.percent}%</span>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            ${aws.resumeUrl ? `<a class="btn btn-primary btn-xs" href="${esc(aws.resumeUrl)}" target="_blank" rel="noopener">Continue on Udemy ${icon('externalLink', 12)}</a>` : ''}
+            <button class="btn btn-xs" data-action="aws-plus-one">+1 lecture</button>
+            <span class="badge badge-accent mono">${aws.percent}%</span>
+          </div>
         </div>
 
         <div class="form-row-2" style="margin-bottom:14px;">
@@ -613,7 +633,8 @@ function renderRoadmapCloud(store) {
               <div style="font-weight:500;">Laravel</div>
               <div class="text-muted" style="font-size:12px;">${esc(s.secondaryTracks.laravel.nextStep)}</div>
             </div>
-            <div style="display:flex;align-items:center;gap:6px;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              ${s.secondaryTracks.laravel.resumeUrl ? `<a class="btn btn-xs" href="${esc(s.secondaryTracks.laravel.resumeUrl)}" target="_blank" rel="noopener">Udemy ${icon('externalLink', 11)}</a>` : ''}
               <input type="number" min="0" max="100" aria-label="Laravel percent" class="input mono" style="width:72px;" value="${s.secondaryTracks.laravel.percent}" data-action="sec-percent" data-key="laravel" />
               <span class="mono text-muted">%</span>
             </div>

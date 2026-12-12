@@ -1,5 +1,12 @@
 const STORAGE_KEY = 'oussama_learning_state_v1';
 
+function toLocalIso(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
 export class LearningStore {
   constructor() {
     this.state = null;
@@ -165,7 +172,8 @@ export class LearningStore {
   // Computed metrics
   getMetrics() {
     const s = this.state;
-    const today = new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    const today = toLocalIso(now);
 
     let coreTotal = 0;
     let coreDone = 0;
@@ -228,12 +236,11 @@ export class LearningStore {
       .filter((w) => w.confidence < 3 && (!w.nextReview || w.nextReview <= today))
       .sort((a, b) => (a.nextReview || '').localeCompare(b.nextReview || ''));
 
-    // Weekly hours (current 7 days & last 6 weeks)
-    const now = new Date();
-    const startOfWeek = new Date(now);
-    const day = (now.getDay() + 6) % 7; // Monday = 0
-    startOfWeek.setDate(now.getDate() - day);
-    const weekStartIso = startOfWeek.toISOString().slice(0, 10);
+    // Weekly hours (current week Monday..Sunday in local timezone)
+    const startOfWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const day = (startOfWeek.getDay() + 6) % 7; // Monday = 0
+    startOfWeek.setDate(startOfWeek.getDate() - day);
+    const weekStartIso = toLocalIso(startOfWeek);
 
     const hoursThisWeek = s.studySessions
       .filter((x) => x.date >= weekStartIso)
@@ -281,6 +288,7 @@ export class LearningStore {
       'AWS SAA': {
         activeLabel: `${s.awsTrack.nextLecture} (${s.awsTrack.percent}%)`,
         navSub: 'cloud',
+        resumeUrl: s.awsTrack.resumeUrl || '',
       },
     };
     const metaNext = nextMap[nextTrackObj.track] || nextMap['Core Roadmap'];
@@ -295,23 +303,25 @@ export class LearningStore {
           : `Last studied ${nextTrackObj.daysAgo}d ago`,
       activeLabel: metaNext.activeLabel,
       navSub: metaNext.navSub,
+      resumeUrl: metaNext.resumeUrl || '',
     };
 
     // Weekly streak (consecutive weeks with >= 1 logged session, ending current or previous week)
     const weekSet = new Set();
     for (const ss of s.studySessions) {
-      const d = new Date(`${ss.date}T00:00:00`);
-      if (Number.isNaN(d.getTime())) continue;
+      const parts = String(ss.date || '').split('-').map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) continue;
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
       const wd = (d.getDay() + 6) % 7;
       d.setDate(d.getDate() - wd);
-      weekSet.add(d.toISOString().slice(0, 10));
+      weekSet.add(toLocalIso(d));
     }
     let weeklyStreak = 0;
     const cursor = new Date(startOfWeek);
-    if (!weekSet.has(cursor.toISOString().slice(0, 10))) {
+    if (!weekSet.has(toLocalIso(cursor))) {
       cursor.setDate(cursor.getDate() - 7);
     }
-    while (weekSet.has(cursor.toISOString().slice(0, 10))) {
+    while (weekSet.has(toLocalIso(cursor))) {
       weeklyStreak++;
       cursor.setDate(cursor.getDate() - 7);
     }
@@ -375,5 +385,5 @@ export class LearningStore {
 export function addDaysIso(days) {
   const d = new Date();
   d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
+  return toLocalIso(d);
 }

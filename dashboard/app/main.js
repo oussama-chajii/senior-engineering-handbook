@@ -750,6 +750,16 @@ document.addEventListener('click', (e) => {
     return;
   }
 
+  if (action === 'aws-plus-one') {
+    store.mutate((s) => {
+      const next = Math.min(s.awsTrack.totalLectures, Number(s.awsTrack.currentLecture || 0) + 1);
+      s.awsTrack.currentLecture = next;
+      s.awsTrack.percent = Math.round((next / s.awsTrack.totalLectures) * 100);
+    });
+    toast(`AWS SAA updated to lecture ${store.state.awsTrack.currentLecture}`);
+    return;
+  }
+
   if (action === 'timer-select-stage') {
     stopTimer();
     ui.timerStage = Number(act.dataset.idx);
@@ -1056,3 +1066,11 @@ document.addEventListener('visibilitychange', () => {
     store.reloadFromServer();
   }
 });
+
+// Lightweight background poll while visible (supports 2-monitor auto-sync from Firefox extension)
+setInterval(() => {
+  if (document.visibilityState !== 'visible') return;
+  if (!el.modalOverlay.classList.contains('hidden')) return;
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+  store.reloadFromServer();
+}, 12000);
