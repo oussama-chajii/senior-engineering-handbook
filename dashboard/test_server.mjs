@@ -189,6 +189,42 @@ try {
   assert.equal(afterRevert.awsTrack.currentLecture, 60);
   assert.equal(afterRevert.awsTrack.nextLecture, '61. EBS Snapshots');
 
+  // 11. Auto-logged lecture durationMinutes aggregates into one daily session and reverts cleanly
+  const durAddRes = await fetch(`${base}/api/udemy-sync`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: 'moz-extension://test-uuid' },
+    body: JSON.stringify({
+      course: 'aws',
+      auto: true,
+      delta: 1,
+      durationMinutes: 12,
+      nextLecture: '62. EBS Multi-Attach',
+    }),
+  });
+  assert.equal(durAddRes.status, 200);
+  const afterDurAdd = JSON.parse(fs.readFileSync(tmpStatePath, 'utf-8'));
+  const autoSession = afterDurAdd.studySessions.find((s) => String(s.id).startsWith('ss-udemy-auto-aws-'));
+  assert.ok(autoSession, 'Expected daily auto-logged Udemy study session');
+  assert.equal(autoSession.hours, 0.2);
+
+  const durSubRes = await fetch(`${base}/api/udemy-sync`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: 'moz-extension://test-uuid' },
+    body: JSON.stringify({
+      course: 'aws',
+      auto: true,
+      delta: -1,
+      durationMinutes: -12,
+      nextLecture: '61. EBS Snapshots',
+    }),
+  });
+  assert.equal(durSubRes.status, 200);
+  const afterDurSub = JSON.parse(fs.readFileSync(tmpStatePath, 'utf-8'));
+  assert.equal(
+    afterDurSub.studySessions.find((s) => String(s.id).startsWith('ss-udemy-auto-aws-')),
+    undefined
+  );
+
   const badCourseRes = await fetch(`${base}/api/udemy-sync`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -196,7 +232,7 @@ try {
   });
   assert.equal(badCourseRes.status, 400);
 
-  console.log('PASS: All 11 dashboard server, persistence, lab-file, Obsidian & Udemy sync assertions succeeded.');
+  console.log('PASS: All 12 dashboard server, persistence, lab-file, Obsidian & Udemy sync assertions succeeded.');
 } finally {
   server.close();
   fs.rmSync(tmpDir, { recursive: true, force: true });

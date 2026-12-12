@@ -2,7 +2,11 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
+
+const execFileAsync = promisify(execFile);
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -312,6 +316,52 @@ async function fetchPublicGithubCi(state) {
   return { ok: true, checkedAt: new Date().toISOString(), repos };
 }
 
+async function pushProgressToGithub(repoRoot) {
+  const dataPaths = ['dashboard/data/learning-state.json', 'tracker/WEAK_POINTS.md'];
+  const { stdout: statusOut } = await execFileAsync('git', ['status', '--porcelain', '--', ...dataPaths], {
+    cwd: repoRoot,
+  });
+  const changedFiles = statusOut
+    .split('\n')
+    .map((line) => line.slice(3).trim())
+    .filter(Boolean);
+
+  if (changedFiles.length === 0) {
+    // Still push if local branch is ahead of origin/main
+    const { stdout: aheadOut } = await execFileAsync(
+      'git',
+      ['rev-list', '--count', 'origin/main..HEAD'],
+      { cwd: repoRoot }
+    ).catch(() => ({ stdout: '0' }));
+    const aheadCount = Number(aheadOut.trim() || 0);
+    if (aheadCount === 0) {
+      return { ok: true, pushed: false, message: 'Already synced with GitHub' };
+    }
+    await execFileAsync(
+      'git',
+      ['-c', 'credential.helper=', '-c', 'credential.helper=!/opt/homebrew/bin/gh auth git-credential', 'push', 'origin', 'main'],
+      { cwd: repoRoot, timeout: 25000 }
+    );
+    return { ok: true, pushed: true, message: `Pushed ${aheadCount} pending commit(s) to GitHub` };
+  }
+
+  await execFileAsync('git', ['add', '--', ...changedFiles], { cwd: repoRoot });
+  const today = new Date().toISOString().slice(0, 10);
+  await execFileAsync('git', ['commit', '-m', `chore(data): sync learning progress (${today})`], {
+    cwd: repoRoot,
+  });
+  const { stdout: hashOut } = await execFileAsync('git', ['rev-parse', '--short', 'HEAD'], {
+    cwd: repoRoot,
+  });
+  const commit = hashOut.trim();
+  await execFileAsync(
+    'git',
+    ['-c', 'credential.helper=', '-c', 'credential.helper=!/opt/homebrew/bin/gh auth git-credential', 'push', 'origin', 'main'],
+    { cwd: repoRoot, timeout: 25000 }
+  );
+  return { ok: true, pushed: true, commit, files: changedFiles, message: `Pushed progress to GitHub (${commit})` };
+}
+
 export function createDashboardServer({
   staticDir = __dirname,
   repoRoot = REPO_ROOT,
@@ -444,19 +494,48 @@ export function createDashboardServer({
         }
 
         const logHours = Number(body.logHours || 0);
+        const durationMinutes = Number(body.durationMinutes || 0);
+        const trackLabel = course === 'aws' ? 'AWS SAA' : course === 'laravel' ? 'Laravel' : 'WordPress';
+        const topicLabel =
+          typeof body.nextLecture === 'string' && body.nextLecture.trim()
+            ? body.nextLecture.trim()
+            : `Udemy ${course.toUpperCase()} progress (${summary})`;
+
         if (Number.isFinite(logHours) && logHours > 0 && logHours <= 12) {
           state.studySessions = state.studySessions || [];
           state.studySessions.push({
             id: `ss-udemy-${Date.now()}`,
             date: today,
-            track: course === 'aws' ? 'AWS SAA' : course === 'laravel' ? 'Laravel' : 'WordPress',
+            track: trackLabel,
             hours: logHours,
-            topic:
-              typeof body.nextLecture === 'string' && body.nextLecture.trim()
-                ? body.nextLecture.trim()
-                : `Udemy ${course.toUpperCase()} progress (${summary})`,
+            topic: topicLabel,
             notes: 'Synced from Firefox Udemy extension.',
           });
+        } else if (Number.isFinite(durationMinutes) && durationMinutes !== 0 && Math.abs(durationMinutes) <= 240) {
+          state.studySessions = state.studySessions || [];
+          const dailyId = `ss-udemy-auto-${course}-${today}`;
+          const deltaHours = durationMinutes / 60;
+          const existingIdx = state.studySessions.findIndex((s) => s.id === dailyId);
+
+          if (existingIdx >= 0) {
+            const nextHours = Math.round((Number(state.studySessions[existingIdx].hours || 0) + deltaHours) * 100) / 100;
+            if (nextHours <= 0.01) {
+              state.studySessions.splice(existingIdx, 1);
+            } else {
+              state.studySessions[existingIdx].hours = nextHours;
+              state.studySessions[existingIdx].topic = `Udemy ${trackLabel} · ${topicLabel}`;
+            }
+          } else if (deltaHours > 0) {
+            const initHours = Math.max(0.05, Math.round(deltaHours * 100) / 100);
+            state.studySessions.push({
+              id: dailyId,
+              date: today,
+              track: trackLabel,
+              hours: initHours,
+              topic: `Udemy ${trackLabel} · ${topicLabel}`,
+              notes: 'Auto-logged lecture duration from Firefox Udemy extension.',
+            });
+          }
         }
 
         const savedAt = new Date().toISOString();
@@ -516,6 +595,18 @@ export function createDashboardServer({
           exportedFile: path.relative(REPO_ROOT, weakPointsMdPath),
           exportedAt: new Date().toISOString(),
         });
+      }
+
+      if (pathname === '/api/git-sync' && req.method === 'POST') {
+        try {
+          const result = await pushProgressToGithub(repoRoot);
+          return sendJson(res, 200, result);
+        } catch (err) {
+          return sendJson(res, 500, {
+            ok: false,
+            error: err.stderr?.trim() || err.message || 'Git push failed',
+          });
+        }
       }
 
       if (pathname === '/api/sync-obsidian' && req.method === 'POST') {
