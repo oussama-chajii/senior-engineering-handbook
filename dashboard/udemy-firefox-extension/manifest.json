@@ -1,0 +1,46 @@
+{
+  "manifest_version": 2,
+  "name": "Learning OS — Udemy Sync",
+  "version": "1.2.0",
+  "description": "Automatically syncs your Udemy course progress (AWS SAA, Laravel) to your local Learning OS dashboard as you finish lectures.",
+  "icons": {
+    "48": "icon.svg",
+    "96": "icon.svg"
+  },
+  "browser_action": {
+    "default_title": "Sync Udemy progress to Learning OS",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "32": "icon.svg"
+    }
+  },
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.udemy.com/course/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "permissions": [
+    "activeTab",
+    "tabs",
+    "https://www.udemy.com/*",
+    "http://127.0.0.1:4173/*",
+    "http://localhost:4173/*"
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "learning-os-udemy-sync@oussama-chajii.local",
+      "strict_min_version": "109.0"
+    }
+  }
+}

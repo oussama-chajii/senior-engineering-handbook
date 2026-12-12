@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Learning OS — Udemy Sync</title>
+  <style>
+    :root {
+      --bg: #0c0e14;
+      --card: #161922;
+      --inset: #10131b;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f4f5f7;
+      --muted: #9ca3b8;
+      --green: #10b981;
+      --red: #ef4444;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      width: 340px;
+      margin: 0;
+      padding: 14px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .title { font-weight: 700; font-size: 14px; }
+    .pill {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill.ok { color: var(--green); border-color: rgba(16, 185, 129, 0.35); }
+    .pill.err { color: var(--red); border-color: rgba(239, 68, 68, 0.35); }
+    .field { margin-bottom: 10px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      background: var(--inset);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      padding: 7px 9px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--blue); }
+    .hint { font-size: 11px; color: var(--muted); margin-top: 3px; word-break: break-all; }
+    .btn {
+      width: 100%;
+      background: var(--text);
+      color: var(--bg);
+      border: none;
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .status-box {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .status-box.show { display: block; }
+    .status-box.ok { border-color: rgba(16, 185, 129, 0.4); color: var(--green); }
+    .status-box.err { border-color: rgba(239, 68, 68, 0.4); color: var(--red); }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <span class="title">Learning OS · Udemy Sync</span>
+    <span class="pill" id="serverPill">Checking…</span>
+  </div>
+
+  <form id="syncForm">
+    <div class="field">
+      <label for="course">Course track</label>
+      <select id="course" name="course">
+        <option value="aws">AWS SAA-C03</option>
+        <option value="laravel">Laravel</option>
+        <option value="wordpress">WordPress</option>
+      </select>
+    </div>
+
+    <div class="row-2" id="awsFields">
+      <div class="field">
+        <label for="currentLecture">Completed lectures</label>
+        <input id="currentLecture" type="number" min="0" placeholder="e.g. 49" />
+      </div>
+      <div class="field">
+        <label for="totalLectures">Total lectures</label>
+        <input id="totalLectures" type="number" min="1" value="397" />
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label for="percent">Progress %</label>
+        <input id="percent" type="number" min="0" max="100" placeholder="e.g. 13" />
+      </div>
+      <div class="field">
+        <label for="logHours">Log session hours (optional)</label>
+        <input id="logHours" type="number" step="0.5" min="0" max="12" placeholder="0 (skip)" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="nextLecture">Current / next lecture title</label>
+      <input id="nextLecture" type="text" placeholder="Detected from Udemy page…" />
+    </div>
+
+    <div class="field">
+      <label>Resume URL</label>
+      <div class="hint" id="urlPreview">Open a Udemy lecture tab to auto-detect.</div>
+    </div>
+
+    <button class="btn" id="btnSync" type="submit">Sync to Learning OS</button>
+  </form>
+
+  <div class="status-box" id="statusBox"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
