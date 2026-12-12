@@ -18,6 +18,7 @@ fs.copyFileSync(realStatePath, tmpStatePath);
 
 const server = createDashboardServer({
   staticDir: __dirname,
+  repoRoot: tmpDir,
   statePath: tmpStatePath,
   weakPointsMdPath: tmpMdPath,
   obsidianWeakPointsDir: tmpObsidianDir,
@@ -112,7 +113,21 @@ try {
   const travRes = await fetch(`${base}/../README.md`);
   assert.ok([403, 404].includes(travRes.status));
 
-  console.log('PASS: All 7 dashboard server, persistence & Obsidian sync assertions succeeded.');
+  // 7. GET /api/lab-files detects missing vs existing exercises/ files
+  const labRes1 = await fetch(`${base}/api/lab-files`);
+  assert.equal(labRes1.status, 200);
+  const labData1 = await labRes1.json();
+  assert.equal(labData1.files['lab-w4-strategy'].exists, false);
+
+  const sampleLabPath = path.join(tmpDir, 'exercises', 'week-04', 'ai_provider_strategy.php');
+  fs.mkdirSync(path.dirname(sampleLabPath), { recursive: true });
+  fs.writeFileSync(sampleLabPath, '<?php\n', 'utf-8');
+
+  const labRes2 = await fetch(`${base}/api/lab-files`);
+  const labData2 = await labRes2.json();
+  assert.equal(labData2.files['lab-w4-strategy'].exists, true);
+
+  console.log('PASS: All 8 dashboard server, persistence, lab-file & Obsidian sync assertions succeeded.');
 } finally {
   server.close();
   fs.rmSync(tmpDir, { recursive: true, force: true });

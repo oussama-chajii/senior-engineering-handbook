@@ -228,8 +228,79 @@ export function syncWeakPointsToObsidian(state, targetDir) {
   return syncedCount;
 }
 
+export function checkMicroLabFiles(state, repoRoot = REPO_ROOT) {
+  const exercisesRoot = path.resolve(repoRoot, 'exercises');
+  const files = {};
+  for (const lab of state.microLabs || []) {
+    const rel = String(lab.filePath || '').replace(/^\/+/, '');
+    const resolved = path.resolve(repoRoot, rel);
+    if (!resolved.startsWith(exercisesRoot + path.sep)) {
+      files[lab.id] = { exists: false, sizeBytes: 0, updatedAt: null };
+      continue;
+    }
+    if (fs.existsSync(resolved) && fs.statSync(resolved).isFile()) {
+      const st = fs.statSync(resolved);
+      files[lab.id] = { exists: true, sizeBytes: st.size, updatedAt: st.mtime.toISOString() };
+    } else {
+      files[lab.id] = { exists: false, sizeBytes: 0, updatedAt: null };
+    }
+  }
+  return files;
+}
+
+async function fetchPublicGithubCi(state) {
+  const repos = {};
+  const pins = (state.portfolio?.pins || []).filter((p) => p.url && p.url.includes('github.com/'));
+
+  await Promise.all(
+    pins.map(async (pin) => {
+      const match = pin.url.match(/github\.com\/([^/]+)\/([^/#?]+)/i);
+      if (!match) return;
+      const [, owner, repo] = match;
+      const headers = {
+        Accept: 'application/vnd.github+json',
+        'User-Agent': 'learning-os-dashboard',
+      };
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 6000);
+        const [runsRes, repoRes] = await Promise.all([
+          fetch(`https://api.github.com/repos/${owner}/${repo}/actions/runs?per_page=1`, { headers, signal: ctrl.signal }),
+          fetch(`https://api.github.com/repos/${owner}/${repo}`, { headers, signal: ctrl.signal }),
+        ]);
+        clearTimeout(timer);
+
+        const runsJson = runsRes.ok ? await runsRes.json() : null;
+        const repoJson = repoRes.ok ? await repoRes.json() : null;
+        const latest = runsJson?.workflow_runs?.[0] || null;
+
+        repos[pin.name] = {
+          fullName: `${owner}/${repo}`,
+          status: latest?.status || 'none',
+          conclusion: latest?.conclusion || (latest ? 'in_progress' : 'none'),
+          runUrl: latest?.html_url || pin.url,
+          pushedAt: repoJson?.pushed_at ? repoJson.pushed_at.slice(0, 10) : null,
+          error: !runsRes.ok ? `HTTP ${runsRes.status}` : null,
+        };
+      } catch (err) {
+        repos[pin.name] = {
+          fullName: `${owner}/${repo}`,
+          status: 'error',
+          conclusion: 'error',
+          runUrl: pin.url,
+          pushedAt: null,
+          error: err.name === 'AbortError' ? 'Timeout' : 'Offline',
+        };
+      }
+    })
+  );
+
+  return { ok: true, checkedAt: new Date().toISOString(), repos };
+}
+
 export function createDashboardServer({
   staticDir = __dirname,
+  repoRoot = REPO_ROOT,
   statePath = DEFAULT_STATE_PATH,
   weakPointsMdPath = DEFAULT_WEAK_POINTS_MD,
   obsidianWeakPointsDir = DEFAULT_OBSIDIAN_WP_DIR,
@@ -247,6 +318,22 @@ export function createDashboardServer({
           stateFile: path.relative(REPO_ROOT, statePath),
           timestamp: new Date().toISOString(),
         });
+      }
+
+      if (pathname === '/api/lab-files' && req.method === 'GET') {
+        const raw = fs.readFileSync(statePath, 'utf-8');
+        const state = JSON.parse(raw);
+        return sendJson(res, 200, {
+          ok: true,
+          files: checkMicroLabFiles(state, repoRoot),
+        });
+      }
+
+      if (pathname === '/api/github-ci' && req.method === 'GET') {
+        const raw = fs.readFileSync(statePath, 'utf-8');
+        const state = JSON.parse(raw);
+        const result = await fetchPublicGithubCi(state);
+        return sendJson(res, 200, result);
       }
 
       if (pathname === '/api/state' && req.method === 'GET') {
