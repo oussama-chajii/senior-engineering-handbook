@@ -49,7 +49,7 @@
         "note": "Rest & consolidation"
       }
     },
-    "lastUpdated": "2026-12-12T20:48:02.002Z"
+    "lastUpdated": "2026-12-12T21:40:55.127Z"
   },
   "phases": [
     {
@@ -164,7 +164,7 @@
           "week": 2,
           "title": "Automated Testing and Static Analysis",
           "capstoneProof": "Test suite and quality scripts running with one command.",
-          "capstoneDone": false,
+          "capstoneDone": true,
           "topics": [
             {
               "id": "p1w2-1",
@@ -2633,10 +2633,15 @@
       "status": "weak-point",
       "gap": "Initial quiz confusion (12 Dec 2026) about why catch blocks in a logging Decorator must rethrow $e instead of returning [].",
       "rule": "Log the error inside catch and always write throw $e; so callers and Symfony Messenger know it failed and can retry.",
-      "confidence": 2,
-      "nextReview": "2026-12-15",
-      "reviewCount": 0,
-      "history": []
+      "confidence": 3,
+      "nextReview": "2026-12-22",
+      "reviewCount": 1,
+      "history": [
+        {
+          "date": "2026-12-12",
+          "grade": "good"
+        }
+      ]
     },
     {
       "id": "wp-dip-20261212",
