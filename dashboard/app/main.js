@@ -93,6 +93,27 @@ function toast(message, { isError = false, undoFn = null } = {}) {
   setTimeout(() => node.remove(), undoFn ? 5500 : 3200);
 }
 
+let studyLoadingTimer = null;
+
+function startStudyLoadingTicker() {
+  stopStudyLoadingTicker();
+  studyLoadingTimer = setInterval(() => {
+    if (!ui.studyRoom || !ui.studyRoom.loading) {
+      stopStudyLoadingTicker();
+      return;
+    }
+    ui.studyRoom.elapsedSec = (ui.studyRoom.elapsedSec || 0) + 1;
+    render();
+  }, 1000);
+}
+
+function stopStudyLoadingTicker() {
+  if (studyLoadingTimer) {
+    clearInterval(studyLoadingTimer);
+    studyLoadingTimer = null;
+  }
+}
+
 function openModal(title, html, triggerEl = null) {
   ui.lastModalTrigger = triggerEl || document.activeElement;
   el.modalTitle.textContent = title;
@@ -823,7 +844,11 @@ document.addEventListener('click', (e) => {
     if (!lab) return;
     openModal(
       `Gemini Code Review — ${lab.title}`,
-      `<div style="padding:14px 0;color:var(--text-secondary);font-size:13.5px;">Reading <code>${esc(lab.filePath)}</code> and running Senior code review via Gemini CLI&hellip;</div>`,
+      `<div style="padding:18px 0;text-align:center;">
+         <span class="ai-spinner" aria-hidden="true"></span>
+         <div style="margin-top:10px;color:var(--text-primary);font-weight:600;">Reviewing <code>${esc(lab.filePath)}</code>&hellip;</div>
+         <div class="ai-progress-track"><div class="ai-progress-bar"></div></div>
+       </div>`,
       act
     );
     store
@@ -884,9 +909,10 @@ document.addEventListener('click', (e) => {
       aiItemId: act.dataset.item || '',
       labId: act.dataset.labId || '',
       hours: 1,
-      model: ui.aiModel || 'flash',
+      model: ui.aiModel || 'auto',
       cached: false,
       loading: true,
+      elapsedSec: 0,
       error: '',
       lesson: null,
       quizAnswers: {},
@@ -894,6 +920,7 @@ document.addEventListener('click', (e) => {
       chatLoading: false,
     };
     render();
+    startStudyLoadingTicker();
     el.main.scrollTo({ top: 0, behavior: 'smooth' });
     store
       .generateAiLesson({
@@ -910,6 +937,7 @@ document.addEventListener('click', (e) => {
         labId: ui.studyRoom.labId,
       })
       .then((res) => {
+        stopStudyLoadingTicker();
         if (!ui.studyRoom) return;
         ui.studyRoom.lessonKey = res.lessonKey || '';
         ui.studyRoom.lesson = res.lesson;
@@ -922,6 +950,7 @@ document.addEventListener('click', (e) => {
         render();
       })
       .catch((err) => {
+        stopStudyLoadingTicker();
         if (!ui.studyRoom) return;
         ui.studyRoom.loading = false;
         ui.studyRoom.error = err.message || 'Could not generate lesson.';
@@ -931,6 +960,7 @@ document.addEventListener('click', (e) => {
   }
 
   if (action === 'close-study-room') {
+    stopStudyLoadingTicker();
     ui.studyRoom = null;
     store.saveStudyRoomState({ activeRoomKey: null });
     render();
@@ -939,9 +969,16 @@ document.addEventListener('click', (e) => {
 
   if (action === 'copy-code') {
     const which = act.dataset.which;
-    const code = which === 'before' ? ui.studyRoom?.lesson?.beforeCode : ui.studyRoom?.lesson?.afterCode;
+    const code =
+      which === 'before'
+        ? ui.studyRoom?.lesson?.beforeCode
+        : which === 'usage'
+        ? ui.studyRoom?.lesson?.usageCode
+        : ui.studyRoom?.lesson?.afterCode;
     if (code) {
-      copyToClipboard(code).then(() => toast(`Copied ${which === 'before' ? 'Before' : 'After'} code`));
+      copyToClipboard(code).then(() =>
+        toast(`Copied ${which === 'before' ? 'Before' : which === 'usage' ? 'Usage' : 'After'} code`)
+      );
     }
     return;
   }
@@ -955,12 +992,14 @@ document.addEventListener('click', (e) => {
       ui.aiModel = room.model;
     }
     room.loading = true;
+    room.elapsedSec = 0;
     room.cached = false;
     room.error = '';
     room.lesson = null;
     room.quizAnswers = {};
     room.chat = [];
     render();
+    startStudyLoadingTicker();
     store
       .generateAiLesson({
         topic: room.topic,
@@ -977,6 +1016,7 @@ document.addEventListener('click', (e) => {
         labId: room.labId,
       })
       .then((res) => {
+        stopStudyLoadingTicker();
         if (!ui.studyRoom) return;
         ui.studyRoom.lessonKey = res.lessonKey || '';
         ui.studyRoom.lesson = res.lesson;
@@ -985,6 +1025,7 @@ document.addEventListener('click', (e) => {
         render();
       })
       .catch((err) => {
+        stopStudyLoadingTicker();
         if (!ui.studyRoom) return;
         ui.studyRoom.loading = false;
         ui.studyRoom.error = err.message || 'Could not regenerate lesson.';
@@ -1043,9 +1084,9 @@ document.addEventListener('click', (e) => {
     room.chat.push({ role: 'user', text: message });
     room.chatLoading = true;
     render();
-    const summary = room.lesson
-      ? `${room.lesson.title}. Analogy: ${room.lesson.analogy}. Points: ${(room.lesson.explanation || []).join(' ')}`
-      : '';
+      const summary = room.lesson
+        ? `${room.lesson.title}. Concepts: ${(room.lesson.concepts || []).map((c) => `${c.name}: ${c.simpleMeaning}`).join(' | ') || room.lesson.analogy}`
+        : '';
     store
       .askAiTutor({
         topic: room.lesson?.title || room.topic,
@@ -1156,7 +1197,11 @@ document.addEventListener('click', (e) => {
     const context = act.dataset.context || '';
     openModal(
       `30-Second Cheat Sheet — ${topic}`,
-      `<div style="padding:14px 0;color:var(--text-secondary);font-size:13.5px;">Generating easy-English refresher with Gemini CLI&hellip;</div>`,
+      `<div style="padding:18px 0;text-align:center;">
+         <span class="ai-spinner" aria-hidden="true"></span>
+         <div style="margin-top:10px;color:var(--text-primary);font-weight:600;">Generating 30-second cheat sheet&hellip;</div>
+         <div class="ai-progress-track"><div class="ai-progress-bar"></div></div>
+       </div>`,
       act
     );
     store

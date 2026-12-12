@@ -1620,19 +1620,43 @@ export function renderStudyRoom(store, ui) {
   const lesson = room.lesson;
 
   if (room.loading) {
+    const elapsed = Number(room.elapsedSec || 0);
+    const stages = [
+      { label: 'Loading your progress & weak points context', at: 0 },
+      { label: 'Writing easy-English explanation & real-life analogy', at: 2 },
+      { label: 'Generating modern Before vs. After Senior code', at: 5 },
+      { label: 'Building 4-question mastery quiz & vocabulary cards', at: 9 },
+    ];
+    const stageRows = stages
+      .map((st, idx) => {
+        const nextAt = stages[idx + 1]?.at ?? 999;
+        const cls = elapsed >= nextAt ? 'is-done' : elapsed >= st.at ? 'is-active' : '';
+        return `
+          <div class="ai-stage-row ${cls}">
+            <span class="ai-stage-dot"></span>
+            <span>${esc(st.label)}</span>
+          </div>
+        `;
+      })
+      .join('');
+
     return `
       <div class="page-header">
         <div>
           <button class="btn btn-xs" type="button" data-action="close-study-room" style="margin-bottom:8px;">&larr; Back to dashboard</button>
           <h1 class="page-title">${esc(room.topic)}</h1>
-          <p class="page-subtitle">${esc(room.track)} &middot; Preparing easy-English lesson with Gemini CLI&hellip;</p>
+          <p class="page-subtitle">${esc(room.track)} &middot; Running local Gemini CLI (${esc(room.model || 'flash')})&hellip;</p>
         </div>
       </div>
       <section class="card">
-        <div class="empty-state" style="padding:44px 20px;">
-          ${icon('sparkles', 28)}
-          <h3>Building your interactive lesson&hellip;</h3>
-          <p>Creating a real-life analogy, Before/After code, key vocabulary, and a 4-question mastery quiz in easy English (~4–8 seconds).</p>
+        <div class="empty-state" style="padding:36px 20px;">
+          <span class="ai-spinner" aria-hidden="true"></span>
+          <h3 style="margin-top:12px;">Generating your interactive lesson&hellip; <span class="mono text-muted" id="aiElapsedLabel">${elapsed}s</span></h3>
+          <p>First time takes ~10–15 seconds, then it is saved locally so reloading costs 0 tokens.</p>
+          <div class="ai-progress-track" role="progressbar" aria-label="Generating lesson">
+            <div class="ai-progress-bar"></div>
+          </div>
+          <div class="ai-stage-list" id="aiStageList">${stageRows}</div>
         </div>
       </section>
     `;
@@ -1743,8 +1767,8 @@ export function renderStudyRoom(store, ui) {
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <select class="select" id="studyRoomModel" data-action="study-model-select" style="width:auto;padding:6px 10px;font-size:12.5px;" aria-label="Gemini model">
-          <option value="flash" ${(room.model || 'flash') === 'flash' ? 'selected' : ''}>Fast (Flash)</option>
-          <option value="auto" ${room.model === 'auto' ? 'selected' : ''}>Deep (Auto / Pro)</option>
+          <option value="auto" ${(room.model || 'auto') === 'auto' ? 'selected' : ''}>Deep (Pro · Best guide)</option>
+          <option value="flash" ${room.model === 'flash' ? 'selected' : ''}>Fast (Flash)</option>
         </select>
         <select class="select" id="studyRoomHours" style="width:auto;padding:6px 10px;font-size:12.5px;" aria-label="Study hours">
           <option value="0.5" ${room.hours === 0.5 ? 'selected' : ''}>0.5h</option>
@@ -1757,87 +1781,166 @@ export function renderStudyRoom(store, ui) {
       </div>
     </div>
 
-    <!-- 1. Analogy & Plain Explanation -->
-    <section class="grid-7-5">
-      <div class="card">
+    <!-- 1. Concepts in Plain English (Deep Structured Guide) -->
+    ${
+      lesson.concepts?.length
+        ? `
+      <section class="card">
         <div class="card-header">
-          <h2 class="card-title">${icon('bookOpen', 16)} Simple explanation</h2>
-          <span class="card-subtitle">Easy B1 English${lesson.meta?.model ? ` &middot; ${esc(lesson.meta.model)}` : ''}</span>
+          <div>
+            <h2 class="card-title">${icon('bookOpen', 16)} Step-by-step guide in plain English</h2>
+            <div class="card-subtitle">Each concept explained simply with a real-life analogy and how it fits your apps${lesson.meta?.model ? ` &middot; ${esc(lesson.meta.model)}` : ''}</div>
+          </div>
         </div>
-        <div style="display:grid;gap:10px;">
-          ${(lesson.explanation || [])
+        <div style="display:grid;gap:12px;">
+          ${lesson.concepts
             .map(
-              (line, i) => `
-              <div class="step-item">
-                <span class="step-num">${i + 1}</span>
-                <div style="font-size:13.5px;color:var(--text-primary);line-height:1.55;">${esc(line)}</div>
+              (c, i) => `
+              <div style="padding:16px 18px;border:1px solid var(--border-default);border-radius:var(--radius-sm);background:var(--bg-inset);">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+                  <span class="step-num">${i + 1}</span>
+                  <strong style="font-size:15px;color:var(--text-primary);">${esc(c.name)}</strong>
+                  ${c.tagline ? `<span class="badge badge-accent">${esc(c.tagline)}</span>` : ''}
+                </div>
+                <div style="display:grid;gap:8px;padding-left:34px;font-size:13.5px;line-height:1.58;">
+                  <div style="color:var(--text-primary);"><strong>Simple meaning:</strong> ${esc(c.simpleMeaning)}</div>
+                  <div style="color:var(--text-secondary);"><strong>Real life:</strong> ${esc(c.realLife)}</div>
+                  <div style="color:var(--accent);"><strong>In your app:</strong> ${esc(c.inYourApp)}</div>
+                </div>
               </div>
             `
             )
             .join('')}
         </div>
-      </div>
 
-      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
-        <div>
-          <div class="card-header" style="margin-bottom:10px;">
-            <h2 class="card-title">${icon('sparkles', 16)} Real-life analogy</h2>
-          </div>
-          <div style="padding:14px 16px;border-radius:var(--radius-sm);background:var(--bg-inset);border:1px solid var(--border-default);font-size:13.5px;color:var(--text-primary);line-height:1.6;">
-            ${esc(lesson.analogy)}
-          </div>
-        </div>
         ${
-          lesson.whenNot
-            ? `<div style="padding:12px 14px;border-radius:var(--radius-sm);background:var(--warning-soft);border:1px solid var(--warning-border);">
-                 <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--warning);margin-bottom:4px;">When NOT to use / Common trap</div>
-                 <div style="font-size:13px;color:var(--text-primary);line-height:1.5;">${esc(lesson.whenNot)}</div>
-               </div>`
+          lesson.keyDifference || lesson.whenNot
+            ? `
+          <div class="grid-2" style="margin-top:14px;">
+            ${
+              lesson.keyDifference
+                ? `<div style="padding:14px 16px;border-radius:var(--radius-sm);background:var(--accent-soft);border:1px solid var(--accent-border);">
+                     <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--accent);margin-bottom:8px;">${esc(lesson.keyDifference.title)}</div>
+                     <div style="font-size:13px;color:var(--text-primary);margin-bottom:6px;line-height:1.5;">&bull; ${esc(lesson.keyDifference.left)}</div>
+                     <div style="font-size:13px;color:var(--text-primary);line-height:1.5;">&bull; ${esc(lesson.keyDifference.right)}</div>
+                   </div>`
+                : ''
+            }
+            ${
+              lesson.whenNot
+                ? `<div style="padding:14px 16px;border-radius:var(--radius-sm);background:var(--warning-soft);border:1px solid var(--warning-border);">
+                     <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--warning);margin-bottom:8px;">When NOT to use / Common mistake</div>
+                     <div style="font-size:13px;color:var(--text-primary);line-height:1.55;">${esc(lesson.whenNot)}</div>
+                   </div>`
+                : ''
+            }
+          </div>
+        `
             : ''
         }
-      </div>
-    </section>
+      </section>
+    `
+        : `
+      <section class="grid-7-5">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">${icon('bookOpen', 16)} Simple explanation</h2>
+            <span class="card-subtitle">Easy B1 English${lesson.meta?.model ? ` &middot; ${esc(lesson.meta.model)}` : ''}</span>
+          </div>
+          <div style="display:grid;gap:10px;">
+            ${(lesson.explanation || [])
+              .map(
+                (line, i) => `
+                <div class="step-item">
+                  <span class="step-num">${i + 1}</span>
+                  <div style="font-size:13.5px;color:var(--text-primary);line-height:1.55;">${esc(line)}</div>
+                </div>
+              `
+              )
+              .join('')}
+          </div>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <div class="card-header" style="margin-bottom:10px;">
+              <h2 class="card-title">${icon('sparkles', 16)} Real-life analogy</h2>
+            </div>
+            <div style="padding:14px 16px;border-radius:var(--radius-sm);background:var(--bg-inset);border:1px solid var(--border-default);font-size:13.5px;color:var(--text-primary);line-height:1.6;">
+              ${esc(lesson.analogy)}
+            </div>
+          </div>
+          ${
+            lesson.whenNot
+              ? `<div style="padding:12px 14px;border-radius:var(--radius-sm);background:var(--warning-soft);border:1px solid var(--warning-border);">
+                   <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--warning);margin-bottom:4px;">When NOT to use / Common trap</div>
+                   <div style="font-size:13px;color:var(--text-primary);line-height:1.5;">${esc(lesson.whenNot)}</div>
+                 </div>`
+              : ''
+          }
+        </div>
+      </section>
+    `
+    }
 
-    <!-- 2. Before vs After Code -->
+    <!-- 2. Complete Before vs After Code + Usage -->
     ${
       lesson.beforeCode || lesson.afterCode
         ? `
       <section class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">${icon('code', 16)} Before vs. After code</h2>
+            <h2 class="card-title">${icon('code', 16)} Complete code example (Before vs. After)</h2>
             <div class="card-subtitle">${esc(lesson.codeExplanation)}</div>
           </div>
         </div>
-        <div class="grid-2" style="align-items:stretch;">
+        <div style="display:grid;gap:14px;">
           <div class="code-panel">
             <div class="code-panel-head">
-              <span class="badge badge-danger">Before &middot; Problem</span>
+              <span class="badge badge-danger">Before &middot; Messy (hard to change &amp; test)</span>
               <button class="btn btn-xs" type="button" data-action="copy-code" data-which="before">${icon('copy', 12)} Copy</button>
             </div>
             <pre class="quiz-code">${highlightCode(lesson.beforeCode)}</pre>
           </div>
           <div class="code-panel">
             <div class="code-panel-head">
-              <span class="badge badge-success">After &middot; Senior Pattern</span>
+              <span class="badge badge-success">After &middot; Clean Senior Pattern</span>
               <button class="btn btn-xs" type="button" data-action="copy-code" data-which="after">${icon('copy', 12)} Copy</button>
             </div>
             <pre class="quiz-code">${highlightCode(lesson.afterCode)}</pre>
           </div>
+          ${
+            lesson.usageCode
+              ? `<div class="code-panel">
+                   <div class="code-panel-head">
+                     <span class="badge badge-accent">How you call it (Controller / Service)</span>
+                     <button class="btn btn-xs" type="button" data-action="copy-code" data-which="usage">${icon('copy', 12)} Copy</button>
+                   </div>
+                   <pre class="quiz-code">${highlightCode(lesson.usageCode)}</pre>
+                 </div>`
+              : ''
+          }
         </div>
         ${
           lesson.codeHighlights?.length
-            ? `<div style="display:grid;gap:8px;margin-top:12px;">
+            ? `<div style="display:grid;gap:8px;margin-top:14px;">
                  ${lesson.codeHighlights
                    .map(
                      (h, i) => `
-                     <div class="step-item" style="padding:9px 12px;">
+                     <div class="step-item" style="padding:10px 13px;">
                        <span class="step-num" style="width:20px;height:20px;font-size:10.5px;">${i + 1}</span>
-                       <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.5;">${esc(h)}</div>
+                       <div style="font-size:13px;color:var(--text-secondary);line-height:1.5;">${esc(h)}</div>
                      </div>
                    `
                    )
                    .join('')}
+               </div>`
+            : ''
+        }
+        ${
+          lesson.meetingSentence
+            ? `<div style="margin-top:14px;padding:14px 16px;border-radius:var(--radius-sm);background:var(--bg-inset);border-left:3px solid var(--accent);border-top:1px solid var(--border-default);border-right:1px solid var(--border-default);border-bottom:1px solid var(--border-default);">
+                 <div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Simple sentence you can say in a meeting</div>
+                 <div style="font-size:14px;color:var(--text-primary);font-style:italic;">"${esc(lesson.meetingSentence)}"</div>
                </div>`
             : ''
         }
@@ -1858,7 +1961,7 @@ export function renderStudyRoom(store, ui) {
       <div style="display:flex;gap:8px;align-items:flex-end;margin-top:8px;">
         <textarea class="textarea" id="studyChatInput" rows="2" style="min-height:52px;flex:1;" placeholder="Example: I didn't understand why we need an interface here..."></textarea>
         <button class="btn btn-primary btn-sm" type="button" data-action="study-ask" ${room.chatLoading ? 'disabled' : ''}>
-          ${icon('sparkles', 13)} ${room.chatLoading ? 'Thinking…' : 'Ask'}
+          ${room.chatLoading ? '<span class="ai-spinner ai-spinner-sm" aria-hidden="true"></span> Thinking…' : `${icon('sparkles', 13)} Ask`}
         </button>
       </div>
     </section>

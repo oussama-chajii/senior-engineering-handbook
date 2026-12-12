@@ -947,6 +947,94 @@ table.data-table tbody tr:hover { background: var(--bg-hover); }
   flex-shrink: 0;
   margin-top: 1px;
 }
+
+/* AI Generation Progress & Animations */
+@keyframes aiSpin {
+  to { transform: rotate(360deg); }
+}
+@keyframes aiShimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(260%); }
+}
+@keyframes aiPulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+.ai-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 2.5px solid var(--border-strong);
+  border-top-color: var(--accent);
+  animation: aiSpin 0.8s linear infinite;
+  display: inline-block;
+}
+.ai-spinner-sm {
+  width: 14px;
+  height: 14px;
+  border-width: 2px;
+  vertical-align: middle;
+}
+.ai-progress-track {
+  width: 100%;
+  max-width: 440px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-default);
+  overflow: hidden;
+  position: relative;
+  margin: 14px auto;
+}
+.ai-progress-bar {
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--accent), var(--success), transparent);
+  animation: aiShimmer 1.4s ease-in-out infinite;
+}
+.ai-stage-list {
+  display: grid;
+  gap: 8px;
+  max-width: 440px;
+  margin: 16px auto 0;
+  text-align: left;
+}
+.ai-stage-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background: var(--bg-inset);
+  font-size: 12.5px;
+  color: var(--text-muted);
+  transition: border-color 180ms ease, color 180ms ease;
+}
+.ai-stage-row.is-active {
+  border-color: var(--accent-border);
+  color: var(--text-primary);
+}
+.ai-stage-row.is-done {
+  border-color: var(--success-border);
+  color: var(--success);
+}
+.ai-stage-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  flex-shrink: 0;
+}
+.ai-stage-row.is-active .ai-stage-dot {
+  background: var(--accent);
+  animation: aiPulse 1s ease-in-out infinite;
+}
+.ai-stage-row.is-done .ai-stage-dot {
+  background: var(--success);
+}
 .quiz-options {
   display: grid;
   gap: 8px;
