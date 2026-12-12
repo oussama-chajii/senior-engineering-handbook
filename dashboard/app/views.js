@@ -803,7 +803,20 @@ function renderPracticeQuiz(store, ui) {
   const s = store.state;
   const m = store.getMetrics();
   const trackFilter = ui.quizTrack || 'all';
-  const pool = (s.quizzes || []).filter((q) => trackFilter === 'all' || q.track === trackFilter);
+  const basePool = (s.quizzes || []).filter((q) => {
+    if (trackFilter !== 'all' && q.track !== trackFilter) return false;
+    if (ui.quizOnlyUnseen && q.lastResult === 'correct') return false;
+    return true;
+  });
+
+  // Apply custom shuffle order when enabled
+  const pool = ui.quizOrder?.length
+    ? [
+        ...ui.quizOrder.map((id) => basePool.find((q) => q.id === id)).filter(Boolean),
+        ...basePool.filter((q) => !ui.quizOrder.includes(q.id)),
+      ]
+    : basePool;
+
   const idx = pool.length ? ui.quizIndex % pool.length : 0;
   const current = pool[idx];
 
@@ -812,7 +825,22 @@ function renderPracticeQuiz(store, ui) {
     .join('');
 
   if (!current) {
-    return `<div class="card empty-state"><p>No quiz questions for this track yet.</p></div>`;
+    return `
+      <section class="card">
+        <div class="card-header">
+          <div class="filter-bar">${trackPills}</div>
+          <div class="filter-bar">
+            <button class="pill-tab ${ui.quizOnlyUnseen ? 'active' : ''}" data-action="quiz-toggle-unseen">Only missed / unseen</button>
+          </div>
+        </div>
+        <div class="empty-state">
+          ${icon('checkCircle', 28)}
+          <h3>All questions mastered in this filter</h3>
+          <p>Turn off "Only missed / unseen" or reset results to drill everything again.</p>
+          <button class="btn btn-sm" data-action="quiz-reset-filter">Show all questions</button>
+        </div>
+      </section>
+    `;
   }
 
   const answered = ui.quizSelected !== null;
@@ -853,10 +881,14 @@ function renderPracticeQuiz(store, ui) {
   return `
     <section class="card">
       <div class="card-header">
-        <div class="filter-bar">${trackPills}</div>
-        <div style="display:flex;gap:8px;align-items:center;">
+        <div class="filter-bar">
+          ${trackPills}
+          <button class="pill-tab ${ui.quizOnlyUnseen ? 'active' : ''}" data-action="quiz-toggle-unseen">Only missed / unseen</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <span class="badge mono">Q ${idx + 1} / ${pool.length}</span>
           ${m.quizAccuracy !== null ? `<span class="badge badge-success mono">${m.quizAccuracy}% accuracy</span>` : ''}
+          <button class="btn btn-xs" data-action="quiz-shuffle" title="Shuffle question order">${icon('shuffle', 12)} Shuffle</button>
           <button class="btn btn-xs" data-action="copy-tutor-prompt" data-prompt="${esc(`Use engineering-programme-tutor: Generate 5 fresh, harder PHP/Symfony/AI/AWS quiz questions tailored to my current progress and append them to dashboard/data/learning-state.json.`)}">${icon('sparkles', 12)} More Qs via tutor</button>
         </div>
       </div>
@@ -865,6 +897,7 @@ function renderPracticeQuiz(store, ui) {
         <span class="badge badge-accent">${esc(current.track)}</span>
         <span class="badge">${esc(current.difficulty)}</span>
         <span class="badge">${esc(current.topic)}</span>
+        ${current.lastResult === 'wrong' ? '<span class="badge badge-danger">Previously missed</span>' : current.lastResult === 'correct' ? '<span class="badge badge-success">Answered right before</span>' : ''}
       </div>
 
       <h2 style="margin:8px 0 6px;font-size:16px;font-weight:600;line-height:1.4;">${esc(current.question)}</h2>
@@ -879,10 +912,11 @@ function renderPracticeQuiz(store, ui) {
 /* ===========================
    VIEW 4: GITHUB PORTFOLIO
    =========================== */
-export function renderPortfolioView(store) {
+export function renderPortfolioView(store, ui) {
   const s = store.state;
   const m = store.getMetrics();
   const phaseMap = Object.fromEntries(m.phaseStats.map((p) => [p.id, p]));
+  const ciMap = ui.githubCi?.repos || {};
 
   const pinCards = s.portfolio.pins
     .map((pin) => {
@@ -898,6 +932,20 @@ export function renderPortfolioView(store) {
       const badgeTxt =
         pin.status === 'public' ? 'Public' : pin.status === 'temp_pin' ? 'Temp pin' : 'Locked';
 
+      const ci = ciMap[pin.name];
+      let ciBadge = '';
+      if (ci) {
+        if (ci.conclusion === 'success') {
+          ciBadge = `<a class="badge badge-success" href="${esc(ci.runUrl)}" target="_blank" rel="noopener">${icon('checkCircle', 12)} CI passing${ci.pushedAt ? ` · ${esc(ci.pushedAt)}` : ''}</a>`;
+        } else if (ci.conclusion === 'failure' || ci.conclusion === 'cancelled') {
+          ciBadge = `<a class="badge badge-danger" href="${esc(ci.runUrl)}" target="_blank" rel="noopener">${icon('alertCircle', 12)} CI failing${ci.pushedAt ? ` · ${esc(ci.pushedAt)}` : ''}</a>`;
+        } else if (ci.error) {
+          ciBadge = `<span class="badge badge-warning">CI: ${esc(ci.error)}</span>`;
+        } else {
+          ciBadge = `<span class="badge">CI: ${esc(ci.conclusion)}${ci.pushedAt ? ` · ${esc(ci.pushedAt)}` : ''}</span>`;
+        }
+      }
+
       return `
         <div class="card">
           <div class="card-header" style="margin-bottom:8px;">
@@ -907,7 +955,10 @@ export function renderPortfolioView(store) {
                 ${pin.url ? `<a href="${esc(pin.url)}" target="_blank" rel="noopener">${esc(pin.name)} ${icon('externalLink', 13)}</a>` : esc(pin.name)}
               </h2>
             </div>
-            <span class="badge ${badgeCls}">${badgeTxt}</span>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              ${ciBadge}
+              <span class="badge ${badgeCls}">${badgeTxt}</span>
+            </div>
           </div>
           <p class="text-secondary" style="font-size:13px;margin:0 0 8px;">${esc(pin.proves)}</p>
           <div class="text-muted" style="font-size:12px;margin-bottom:10px;">
@@ -967,9 +1018,14 @@ export function renderPortfolioView(store) {
         <h1 class="page-title">GitHub portfolio &amp; CV evidence</h1>
         <p class="page-subtitle">Finish a phase, build one public showcase repo, and replace every CV placeholder with measured proof</p>
       </div>
-      <a class="btn btn-sm" href="https://github.com/oussama-chajii" target="_blank" rel="noopener">
-        github.com/oussama-chajii ${icon('externalLink', 13)}
-      </a>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" data-action="check-github-ci" ${ui.githubCiLoading ? 'disabled' : ''}>
+          ${icon('refreshCw', 13)} ${ui.githubCiLoading ? 'Checking CI…' : 'Check live CI'}
+        </button>
+        <a class="btn btn-sm" href="https://github.com/oussama-chajii" target="_blank" rel="noopener">
+          github.com/oussama-chajii ${icon('externalLink', 13)}
+        </a>
+      </div>
     </div>
 
     <section class="grid-2">${pinCards}</section>
@@ -1061,14 +1117,21 @@ export function renderStudyView(store, ui) {
     )
     .join('');
 
-  const vocabFiltered = (s.vocabulary || []).filter(
-    (v) => !q || `${v.category} ${v.term} ${v.meaning} ${v.analogy} ${v.phrase}`.toLowerCase().includes(q)
-  );
+  const vocabFiltered = [...(s.vocabulary || [])]
+    .map((v, idx) => ({ ...v, _idx: idx }))
+    .filter((v) => !q || `${v.category} ${v.term} ${v.meaning} ${v.analogy} ${v.phrase} ${v.learnedDate || ''}`.toLowerCase().includes(q))
+    .sort((a, b) => {
+      const da = a.learnedDate || '0000-00-00';
+      const db = b.learnedDate || '0000-00-00';
+      if (db !== da) return db.localeCompare(da);
+      return b._idx - a._idx;
+    });
 
   const vocabRows = vocabFiltered
     .map(
       (v) => `
         <tr>
+          <td class="mono text-muted" style="font-size:12px;white-space:nowrap;">${esc(v.learnedDate || '—')}</td>
           <td><span class="badge">${esc(v.category)}</span></td>
           <td style="color:var(--text-primary);font-weight:500;">${esc(v.term)}</td>
           <td>${esc(v.meaning)}</td>
@@ -1101,6 +1164,12 @@ export function renderStudyView(store, ui) {
     .map((lab) => {
       const statusLabel = lab.status === 'done' ? 'Verified' : lab.status === 'in_progress' ? 'In progress' : 'To do';
       const statusCls = lab.status === 'done' ? 's-done' : lab.status === 'in_progress' ? 's-built_gap' : 's-todo';
+      const fileInfo = ui.labFiles?.[lab.id];
+      const fileBadge = fileInfo
+        ? fileInfo.exists
+          ? `<span class="badge badge-success">${icon('checkCircle', 11)} File ready</span>`
+          : `<span class="badge">Not created yet</span>`
+        : '';
       const prompt = `Use engineering-programme-tutor: Guide me step by step to build the 45-minute micro-lab "${lab.title}" at ${lab.filePath}. Goal: ${lab.goal}. Acceptance criteria: ${lab.criteria.map((c) => c.text).join('; ')}. Let me write or review each part and verify all checks.`;
       return `
         <div class="week-block">
@@ -1109,6 +1178,7 @@ export function renderStudyView(store, ui) {
               <button class="status-cycle-btn ${statusCls}" data-action="cycle-lab-status" data-id="${esc(lab.id)}">${statusLabel}</button>
               <strong>${esc(lab.title)}</strong>
               <span class="badge">${esc(lab.track)}</span>
+              ${fileBadge}
               <span class="mono text-muted" style="font-size:11.5px;">${esc(lab.duration)}</span>
             </div>
             <button class="btn btn-xs" data-action="copy-tutor-prompt" data-prompt="${esc(prompt)}">${icon('sparkles', 12)} Build with tutor</button>
@@ -1199,7 +1269,7 @@ export function renderStudyView(store, ui) {
       </div>
       <div class="table-wrap">
         <table class="data-table">
-          <thead><tr><th>Category</th><th>Term</th><th>Meaning</th><th>Analogy</th><th>Meeting phrase</th></tr></thead>
+          <thead><tr><th>Learned</th><th>Category</th><th>Term</th><th>Meaning</th><th>Analogy</th><th>Meeting phrase</th></tr></thead>
           <tbody>${vocabRows}</tbody>
         </table>
       </div>

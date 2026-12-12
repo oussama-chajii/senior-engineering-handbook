@@ -25,8 +25,13 @@ const ui = {
   reviewWpId: null,
   flashcardRevealed: false,
   quizTrack: 'all',
+  quizOnlyUnseen: false,
+  quizOrder: [],
   quizIndex: 0,
   quizSelected: null,
+  labFiles: {},
+  githubCi: null,
+  githubCiLoading: false,
   openQa: new Set(),
   timerStage: 0,
   timerSeconds: TIMER_STAGES[0].minutes * 60,
@@ -133,7 +138,7 @@ function render() {
       el.main.innerHTML = renderWeakPoints(store, ui);
       break;
     case 'portfolio':
-      el.main.innerHTML = renderPortfolioView(store);
+      el.main.innerHTML = renderPortfolioView(store, ui);
       break;
     case 'study':
       el.main.innerHTML = renderStudyView(store, ui);
@@ -492,6 +497,11 @@ document.addEventListener('click', (e) => {
     ui.quizSelected = chosen;
     const correct = chosen === quiz.correctIndex;
     store.mutate((s) => {
+      const targetQuiz = (s.quizzes || []).find((q) => q.id === qid);
+      if (targetQuiz) {
+        targetQuiz.lastResult = correct ? 'correct' : 'wrong';
+        targetQuiz.lastAnswered = new Date().toISOString().slice(0, 10);
+      }
       s.quizHistory = s.quizHistory || [];
       s.quizHistory.push({
         date: new Date().toISOString().slice(0, 10),
@@ -530,6 +540,55 @@ document.addEventListener('click', (e) => {
     ui.quizIndex++;
     ui.quizSelected = null;
     render();
+    return;
+  }
+
+  if (action === 'quiz-toggle-unseen') {
+    ui.quizOnlyUnseen = !ui.quizOnlyUnseen;
+    ui.quizIndex = 0;
+    ui.quizSelected = null;
+    render();
+    return;
+  }
+
+  if (action === 'quiz-reset-filter') {
+    ui.quizOnlyUnseen = false;
+    ui.quizIndex = 0;
+    ui.quizSelected = null;
+    render();
+    return;
+  }
+
+  if (action === 'quiz-shuffle') {
+    const ids = (store.state.quizzes || []).map((q) => q.id);
+    for (let i = ids.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+    }
+    ui.quizOrder = ids;
+    ui.quizIndex = 0;
+    ui.quizSelected = null;
+    render();
+    toast('Shuffled quiz questions');
+    return;
+  }
+
+  if (action === 'check-github-ci') {
+    ui.githubCiLoading = true;
+    render();
+    store
+      .fetchGithubCi()
+      .then((res) => {
+        ui.githubCi = res;
+        ui.githubCiLoading = false;
+        render();
+        toast('Updated live GitHub CI status');
+      })
+      .catch((err) => {
+        ui.githubCiLoading = false;
+        render();
+        toast(err.message, { isError: true });
+      });
     return;
   }
 
@@ -848,6 +907,7 @@ document.addEventListener('submit', (e) => {
     store.mutate((s) => {
       s.vocabulary.unshift({
         id: `v-${Date.now()}`,
+        learnedDate: new Date().toISOString().slice(0, 10),
         category: String(fd.get('category')).trim(),
         term: String(fd.get('term')).trim(),
         meaning: String(fd.get('meaning')).trim(),
@@ -974,15 +1034,22 @@ const urlSub = params.get('sub');
 if (VALID_VIEWS.includes(urlView)) ui.view = urlView;
 if (urlSub && ['core', 'ai', 'cloud'].includes(urlSub)) ui.roadmapSub = urlSub;
 
+async function refreshLabFiles() {
+  ui.labFiles = await store.fetchLabFiles();
+  if (ui.view === 'study') render();
+}
+
 store.init().then(() => {
   setView(ui.view, ui.roadmapSub);
+  refreshLabFiles();
 });
 
-// Auto-refresh state when returning from Antigravity chat to this browser tab
+// Auto-refresh state & lab files when returning from Antigravity chat to this browser tab
 window.addEventListener('focus', () => {
   store.reloadFromServer().then((updated) => {
     if (updated) toast('Refreshed latest updates from repo');
   });
+  refreshLabFiles();
 });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {

@@ -116,6 +116,27 @@ export class LearningStore {
     return payload;
   }
 
+  async fetchLabFiles() {
+    if (!this.repoBacked) return {};
+    try {
+      const res = await fetch('/api/lab-files', { cache: 'no-store' });
+      if (!res.ok) return {};
+      const data = await res.json();
+      return data.files || {};
+    } catch {
+      return {};
+    }
+  }
+
+  async fetchGithubCi() {
+    if (!this.repoBacked) {
+      throw new Error('Start ./dashboard/start.sh to check live GitHub CI.');
+    }
+    const res = await fetch('/api/github-ci', { cache: 'no-store' });
+    if (!res.ok) throw new Error('Could not check GitHub CI status.');
+    return res.json();
+  }
+
   async reloadFromServer() {
     if (!this.repoBacked || this.saveState === 'saving') return false;
     try {
