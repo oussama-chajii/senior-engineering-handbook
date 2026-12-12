@@ -1,0 +1,364 @@
+#!/usr/bin/env node
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const REPO_ROOT = path.resolve(__dirname, '..');
+const DEFAULT_STATE_PATH = path.join(__dirname, 'data', 'learning-state.json');
+const DEFAULT_WEAK_POINTS_MD = path.join(REPO_ROOT, 'tracker', 'WEAK_POINTS.md');
+const DEFAULT_OBSIDIAN_WP_DIR =
+  process.env.OBSIDIAN_WEAK_POINTS_DIR || '/Users/oussama/Documents/ObsidianVault/Programme/Weak Points';
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
+};
+
+const MAX_BODY_BYTES = 5 * 1024 * 1024;
+
+function sendJson(res, status, payload) {
+  const body = JSON.stringify(payload, null, 2);
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+  });
+  res.end(body);
+}
+
+function readRequestBody(req) {
+  return new Promise((resolve, reject) => {
+    let total = 0;
+    const chunks = [];
+    req.on('data', (chunk) => {
+      total += chunk.length;
+      if (total > MAX_BODY_BYTES) {
+        reject(new Error('PAYLOAD_TOO_LARGE'));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf-8')));
+    req.on('error', reject);
+  });
+}
+
+export function validateState(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    return 'Root payload must be a JSON object.';
+  }
+  const required = ['meta', 'phases', 'aiTrack', 'awsTrack', 'dynamicsPhase9', 'weakPoints'];
+  for (const key of required) {
+    if (!(key in data)) {
+      return `Missing required top-level key: "${key}"`;
+    }
+  }
+  if (!Array.isArray(data.phases) || !Array.isArray(data.weakPoints)) {
+    return '"phases" and "weakPoints" must be arrays.';
+  }
+  return null;
+}
+
+export function generateWeakPointsMarkdown(state) {
+  const today = new Date().toISOString().slice(0, 10);
+  const weakPoints = state.weakPoints || [];
+  const due = weakPoints
+    .filter((w) => w.confidence < 3 && (!w.nextReview || w.nextReview <= today))
+    .sort((a, b) => (a.nextReview || '').localeCompare(b.nextReview || ''));
+
+  const buildGaps = [];
+  for (const sec of state.aiTrack?.sections || []) {
+    for (const item of sec.items || []) {
+      if (item.status === 'built_gap') {
+        buildGaps.push({ section: sec.title, title: item.title, metricProof: item.metricProof || '—' });
+      }
+    }
+  }
+  for (const phase of state.phases || []) {
+    for (const week of phase.weeks || []) {
+      for (const topic of week.topics || []) {
+        if (topic.status === 'built_gap') {
+          buildGaps.push({ section: `Week ${week.week} — ${week.title}`, title: topic.title, metricProof: '—' });
+        }
+      }
+    }
+  }
+
+  const backendDone = (state.dynamicsPhase9?.backendPrereqs || []).filter((p) => p.done).length;
+  const backendTotal = (state.dynamicsPhase9?.backendPrereqs || []).length;
+  const awsDone = (state.dynamicsPhase9?.awsPrereqs || []).filter((p) => p.done).length;
+  const awsTotal = (state.dynamicsPhase9?.awsPrereqs || []).length;
+
+  const lines = [
+    '# 🎯 Weak Points, Spaced Review & Build Gap Tracker',
+    '',
+    `**Back to:** [README.md](../README.md) · [PROGRESS_TRACKER.md](PROGRESS_TRACKER.md) · [PORTFOLIO_TRACKER.md](PORTFOLIO_TRACKER.md)  `,
+    `**Generated from:** \`dashboard/data/learning-state.json\` on \`${today}\`  `,
+    `**Phase 9 Unlock Readiness:** Backend \`${backendDone}/${backendTotal}\` · AWS \`${awsDone}/${awsTotal}\` (\`${backendDone + awsDone}/${backendTotal + awsTotal}\` total)`,
+    '',
+    '---',
+    '',
+    `## 🔥 Due for Spaced Review (${due.length})`,
+    '',
+  ];
+
+  if (due.length === 0) {
+    lines.push('_No weak points currently due for review._', '');
+  } else {
+    lines.push('| Topic | Track | Confidence | Next Review | Exact Gap | 1-Line Rule |');
+    lines.push('| :--- | :--- | :---: | :---: | :--- | :--- |');
+    for (const w of due) {
+      lines.push(
+        `| ${w.topic} | ${w.track} | ${w.confidence}/3 | ${w.nextReview || 'Today'} | ${w.gap || '—'} | ${w.rule || '—'} |`
+      );
+    }
+    lines.push('');
+  }
+
+  lines.push(`## 🔨 Build Gap Queue — Concept Learned, Not Built/Measured Yet (${buildGaps.length})`, '');
+  if (buildGaps.length === 0) {
+    lines.push('_No build gaps open._', '');
+  } else {
+    lines.push('| Area | Concept | Measured Proof |');
+    lines.push('| :--- | :--- | :--- |');
+    for (const g of buildGaps) {
+      lines.push(`| ${g.section} | ${g.title} | ${g.metricProof} |`);
+    }
+    lines.push('');
+  }
+
+  lines.push(`## 📋 All Tracked Weak Points (${weakPoints.length})`, '');
+  if (weakPoints.length === 0) {
+    lines.push('_No weak points logged yet._', '');
+  } else {
+    lines.push('| Topic | Track | Status | Confidence | Reviews | Next Review | 1-Line Rule |');
+    lines.push('| :--- | :--- | :---: | :---: | :---: | :---: | :--- |');
+    for (const w of weakPoints) {
+      const label = w.confidence >= 3 ? '🟢 Solid' : w.confidence === 2 ? '🟡 Explainable' : '🔴 Shaky';
+      lines.push(
+        `| ${w.topic} | ${w.track} | ${label} | ${w.confidence}/3 | ${w.reviewCount || 0} | ${w.nextReview || '—'} | ${w.rule || '—'} |`
+      );
+    }
+    lines.push('');
+  }
+
+  const sessions = (state.studySessions || []).slice(-10).reverse();
+  lines.push('## ⏱️ Recent Logged Study Sessions', '');
+  if (sessions.length === 0) {
+    lines.push('_No sessions logged yet._', '');
+  } else {
+    lines.push('| Date | Track | Hours | Topic | Notes |');
+    lines.push('| :---: | :--- | :---: | :--- | :--- |');
+    for (const s of sessions) {
+      lines.push(`| ${s.date} | ${s.track} | ${s.hours}h | ${s.topic} | ${s.notes || '—'} |`);
+    }
+    lines.push('');
+  }
+
+  return lines.join('\n');
+}
+
+function atomicWrite(filePath, content) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+  fs.writeFileSync(tmpPath, content, 'utf-8');
+  fs.renameSync(tmpPath, filePath);
+}
+
+function sanitizeObsidianFilename(title) {
+  return String(title || 'Untitled Weak Point')
+    .replace(/[\/\\:*?"<>|]/g, '-')
+    .replace(/\.\./g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 120);
+}
+
+function yamlEscape(val) {
+  return JSON.stringify(String(val ?? ''));
+}
+
+export function syncWeakPointsToObsidian(state, targetDir) {
+  const resolvedDir = path.resolve(targetDir);
+  if (!fs.existsSync(resolvedDir)) {
+    throw new Error(`Obsidian Weak Points directory not found: ${resolvedDir}`);
+  }
+  const today = new Date().toISOString().slice(0, 10);
+  let syncedCount = 0;
+
+  for (const w of state.weakPoints || []) {
+    const filename = `${sanitizeObsidianFilename(w.topic)}.md`;
+    const filePath = path.resolve(resolvedDir, filename);
+    if (!filePath.startsWith(resolvedDir + path.sep)) continue;
+
+    const note = [
+      '---',
+      `title: ${yamlEscape(w.topic)}`,
+      `track: ${yamlEscape(w.track || 'Core Roadmap')}`,
+      `status: ${yamlEscape(w.status || 'weak-point')}`,
+      `confidence: ${Number(w.confidence || 1)}`,
+      `next_review: ${w.nextReview || today}`,
+      `rule: ${yamlEscape(w.rule || '')}`,
+      `updated: ${today}`,
+      'tags: [programme, weak-point]',
+      '---',
+      '',
+      '← [[Learning Dashboard|Learning Dashboard]] · [[Programme Tracker.base|Tracker Base]]',
+      '',
+      '## Exact Gap',
+      w.gap || 'Logged from Learning OS dashboard.',
+      '',
+      '## 1-Line Rule',
+      `> ${w.rule || ''}`,
+      '',
+    ].join('\n');
+
+    atomicWrite(filePath, note);
+    syncedCount++;
+  }
+  return syncedCount;
+}
+
+export function createDashboardServer({
+  staticDir = __dirname,
+  statePath = DEFAULT_STATE_PATH,
+  weakPointsMdPath = DEFAULT_WEAK_POINTS_MD,
+  obsidianWeakPointsDir = DEFAULT_OBSIDIAN_WP_DIR,
+} = {}) {
+  return http.createServer(async (req, res) => {
+    try {
+      const url = new URL(req.url || '/', 'http://127.0.0.1');
+      const pathname = decodeURIComponent(url.pathname);
+
+      // API routes
+      if (pathname === '/api/health' && req.method === 'GET') {
+        return sendJson(res, 200, {
+          ok: true,
+          mode: 'repo-backed',
+          stateFile: path.relative(REPO_ROOT, statePath),
+          timestamp: new Date().toISOString(),
+        });
+      }
+
+      if (pathname === '/api/state' && req.method === 'GET') {
+        if (!fs.existsSync(statePath)) {
+          return sendJson(res, 404, { ok: false, error: 'State file not found.' });
+        }
+        const raw = fs.readFileSync(statePath, 'utf-8');
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store',
+        });
+        return res.end(raw);
+      }
+
+      if (pathname === '/api/state' && req.method === 'PUT') {
+        let rawBody;
+        try {
+          rawBody = await readRequestBody(req);
+        } catch (err) {
+          if (err.message === 'PAYLOAD_TOO_LARGE') {
+            return sendJson(res, 413, { ok: false, error: 'Payload exceeds 5 MB limit.' });
+          }
+          throw err;
+        }
+
+        let parsed;
+        try {
+          parsed = JSON.parse(rawBody);
+        } catch {
+          return sendJson(res, 400, { ok: false, error: 'Invalid JSON body.' });
+        }
+
+        const validationError = validateState(parsed);
+        if (validationError) {
+          return sendJson(res, 400, { ok: false, error: validationError });
+        }
+
+        const savedAt = new Date().toISOString();
+        parsed.meta = { ...(parsed.meta || {}), lastUpdated: savedAt };
+        atomicWrite(statePath, JSON.stringify(parsed, null, 2) + '\n');
+        return sendJson(res, 200, { ok: true, savedAt });
+      }
+
+      if (pathname === '/api/export-markdown' && req.method === 'POST') {
+        const raw = fs.readFileSync(statePath, 'utf-8');
+        const state = JSON.parse(raw);
+        const md = generateWeakPointsMarkdown(state);
+        atomicWrite(weakPointsMdPath, md);
+        return sendJson(res, 200, {
+          ok: true,
+          exportedFile: path.relative(REPO_ROOT, weakPointsMdPath),
+          exportedAt: new Date().toISOString(),
+        });
+      }
+
+      if (pathname === '/api/sync-obsidian' && req.method === 'POST') {
+        const raw = fs.readFileSync(statePath, 'utf-8');
+        const state = JSON.parse(raw);
+        const md = generateWeakPointsMarkdown(state);
+        atomicWrite(weakPointsMdPath, md);
+        try {
+          const syncedCount = syncWeakPointsToObsidian(state, obsidianWeakPointsDir);
+          return sendJson(res, 200, {
+            ok: true,
+            syncedCount,
+            exportedFile: path.relative(REPO_ROOT, weakPointsMdPath),
+            syncedAt: new Date().toISOString(),
+          });
+        } catch (err) {
+          return sendJson(res, 400, {
+            ok: false,
+            error: err.message,
+            exportedFile: path.relative(REPO_ROOT, weakPointsMdPath),
+          });
+        }
+      }
+
+      // Static file serving
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        return sendJson(res, 405, { ok: false, error: 'Method not allowed.' });
+      }
+
+      const relPath = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+      const resolved = path.resolve(staticDir, relPath);
+      if (!resolved.startsWith(staticDir + path.sep) && resolved !== staticDir) {
+        res.writeHead(403);
+        return res.end('Forbidden');
+      }
+
+      if (!fs.existsSync(resolved) || fs.statSync(resolved).isDirectory()) {
+        res.writeHead(404);
+        return res.end('Not Found');
+      }
+
+      const ext = path.extname(resolved).toLowerCase();
+      res.writeHead(200, {
+        'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+        'Cache-Control': 'no-cache',
+      });
+      if (req.method === 'HEAD') return res.end();
+      fs.createReadStream(resolved).pipe(res);
+    } catch (err) {
+      sendJson(res, 500, { ok: false, error: err.message || 'Internal server error' });
+    }
+  });
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  const port = Number(process.env.PORT || 4173);
+  const server = createDashboardServer();
+  server.listen(port, '127.0.0.1', () => {
+    console.log(`Engineering Learning Command Center running at http://localhost:${port}`);
+    console.log(`Saving state to: ${DEFAULT_STATE_PATH}`);
+  });
+}
