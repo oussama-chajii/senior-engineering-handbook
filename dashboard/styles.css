@@ -973,7 +973,10 @@ table.data-table tbody tr:hover { background: var(--bg-hover); }
   width: 14px;
   height: 14px;
   border-width: 2px;
+  border-color: rgba(148, 163, 184, 0.28);
+  border-top-color: currentColor;
   vertical-align: middle;
+  flex-shrink: 0;
 }
 .ai-progress-track {
   width: 100%;

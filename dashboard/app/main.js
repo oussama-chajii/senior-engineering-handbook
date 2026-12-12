@@ -114,6 +114,21 @@ function stopStudyLoadingTicker() {
   }
 }
 
+async function withBtnSpinner(btn, loadingText, fn) {
+  if (!btn || btn.disabled) return;
+  const origHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = loadingText
+    ? `<span class="ai-spinner ai-spinner-sm" aria-hidden="true"></span> ${esc(loadingText)}`
+    : `<span class="ai-spinner ai-spinner-sm" aria-hidden="true"></span>`;
+  try {
+    return await fn();
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = origHtml;
+  }
+}
+
 function openModal(title, html, triggerEl = null) {
   ui.lastModalTrigger = triggerEl || document.activeElement;
   el.modalTitle.textContent = title;
@@ -1462,26 +1477,26 @@ document.addEventListener('click', (e) => {
   }
 
   if (action === 'export-weekly-review') {
-    act.disabled = true;
     const m = store.getMetrics();
-    store
-      .exportWeeklyReview({
-        weekOf: m.weeklyWins.weekOf,
-        hoursThisWeek: m.weeklyWins.hoursThisWeek,
-        hoursLastWeek: m.weeklyWins.hoursLastWeek,
-        topicsDoneThisWeek: m.weeklyWins.topicsDoneThisWeek,
-        awsProgress: `${store.state.awsTrack.currentLecture}/${store.state.awsTrack.totalLectures} (${store.state.awsTrack.percent}%)`,
-        seniorReadiness: m.seniorReadiness,
-        skillRadar: m.skillRadar,
-        vocabMastered: m.vocabMasteredCount,
-        vocabTotal: m.weeklyWins.vocabTotal,
-        nextAction: `${m.recommendedNext.track} — ${m.recommendedNext.activeLabel}`,
-      })
-      .then((res) => toast(res.message || 'Saved weekly review to Obsidian'))
-      .catch((err) => toast(err.message || 'Could not export weekly review', { isError: true }))
-      .finally(() => {
-        act.disabled = false;
-      });
+    withBtnSpinner(act, 'Saving…', async () => {
+      try {
+        const res = await store.exportWeeklyReview({
+          weekOf: m.weeklyWins.weekOf,
+          hoursThisWeek: m.weeklyWins.hoursThisWeek,
+          hoursLastWeek: m.weeklyWins.hoursLastWeek,
+          topicsDoneThisWeek: m.weeklyWins.topicsDoneThisWeek,
+          awsProgress: `${store.state.awsTrack.currentLecture}/${store.state.awsTrack.totalLectures} (${store.state.awsTrack.percent}%)`,
+          seniorReadiness: m.seniorReadiness,
+          skillRadar: m.skillRadar,
+          vocabMastered: m.vocabMasteredCount,
+          vocabTotal: m.weeklyWins.vocabTotal,
+          nextAction: `${m.recommendedNext.track} — ${m.recommendedNext.activeLabel}`,
+        });
+        toast(res.message || 'Saved weekly review to Obsidian');
+      } catch (err) {
+        toast(err.message || 'Could not export weekly review', { isError: true });
+      }
+    });
     return;
   }
 
@@ -1683,29 +1698,29 @@ document.getElementById('sidebarBackdrop').addEventListener('click', () => {
 document.getElementById('modalClose').addEventListener('click', closeModal);
 document.getElementById('btnQuickLog').addEventListener('click', (e) => showLogSessionModal(e.currentTarget));
 
-document.getElementById('btnPushGithub')?.addEventListener('click', async (e) => {
-  const btn = e.currentTarget;
-  btn.disabled = true;
-  try {
-    const res = await store.pushGithub();
-    toast(res.message || 'Synced with GitHub');
-  } catch (err) {
-    toast(err.message || 'GitHub push failed', { isError: true });
-  } finally {
-    btn.disabled = false;
-  }
+document.getElementById('btnPushGithub')?.addEventListener('click', (e) => {
+  withBtnSpinner(e.currentTarget, '', async () => {
+    try {
+      const res = await store.pushGithub();
+      toast(res.message || 'Synced with GitHub');
+    } catch (err) {
+      toast(err.message || 'GitHub push failed', { isError: true });
+    }
+  });
 });
 
-document.getElementById('btnSyncObsidian').addEventListener('click', async () => {
-  try {
-    const res = await store.syncObsidian();
-    toast(`Synced ${res.syncedCount} weak points to Obsidian & ${res.exportedFile}`);
-  } catch (err) {
-    toast(err.message, { isError: true });
-  }
+document.getElementById('btnSyncObsidian').addEventListener('click', (e) => {
+  withBtnSpinner(e.currentTarget, '', async () => {
+    try {
+      const res = await store.syncObsidian();
+      toast(`Synced ${res.syncedCount} weak points to Obsidian & ${res.exportedFile}`);
+    } catch (err) {
+      toast(err.message, { isError: true });
+    }
+  });
 });
 
-document.getElementById('btnBackupJson').addEventListener('click', () => {
+document.getElementById('btnBackupJson')?.addEventListener('click', () => {
   if (!store.state) return;
   const blob = new Blob([JSON.stringify(store.state, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -1716,7 +1731,7 @@ document.getElementById('btnBackupJson').addEventListener('click', () => {
   toast('Downloaded JSON backup');
 });
 
-document.getElementById('inputRestoreJson').addEventListener('change', async (e) => {
+document.getElementById('inputRestoreJson')?.addEventListener('change', async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
   try {

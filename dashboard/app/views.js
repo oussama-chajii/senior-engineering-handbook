@@ -60,33 +60,7 @@ export function renderOverview(store) {
   const m = store.getMetrics();
   const currentCoreLabel = m.currentCoreTopic
     ? `Week ${m.currentCoreTopic.week.week}: ${m.currentCoreTopic.topic.title}`
-    : 'Pick your active topic in Roadmap';
-
-  const donut = renderDonutChart({
-    segments: [
-      { value: m.coreDone + m.aiDone, color: '#10b981' },
-      { value: m.coreGap + m.aiGap, color: '#f59e0b' },
-      { value: Math.max(1, m.coreTotal - m.coreDone - m.coreGap + (m.aiTotal - m.aiDone - m.aiGap)), color: 'rgba(148,163,184,0.2)' },
-    ],
-    centerValue: `${m.coreDone + m.aiDone}`,
-    centerLabel: 'Topics learned',
-  });
-
-  const dueRows = m.dueWeakPoints
-    .slice(0, 5)
-    .map(
-      (w) => `
-        <tr>
-          <td style="color:var(--text-primary);font-weight:500;">${esc(w.topic)}</td>
-          <td><span class="badge">${esc(w.track)}</span></td>
-          <td>${confidenceBadge(w.confidence)}</td>
-          <td class="mono">${esc(w.nextReview || 'Today')}</td>
-          <td style="max-width:320px;">${esc(w.rule)}</td>
-          <td><button class="btn btn-xs" data-action="review-wp" data-id="${esc(w.id)}">Review</button></td>
-        </tr>
-      `
-    )
-    .join('');
+    : 'Phase 1 complete';
 
   const driftBanner = m.dormantTracks.length
     ? `
@@ -94,13 +68,13 @@ export function renderOverview(store) {
         <div class="drift-notice-body">
           <span class="text-warning">${icon('alertCircle', 16)}</span>
           <div>
-            <strong>Track drift alert:</strong>
+            <strong>Needs attention:</strong>
             ${m.dormantTracks
-              .map((d) => `${esc(d.track)} (${d.daysAgo === null ? 'no logged session yet' : `${d.daysAgo}d ago`})`)
+              .map((d) => `${esc(d.track)} (${d.daysAgo === null ? 'not logged yet' : `${d.daysAgo}d ago`})`)
               .join(' · ')}
           </div>
         </div>
-        <button class="btn btn-xs" data-nav="roadmap">Open roadmap</button>
+        <button class="btn btn-xs" data-nav="roadmap">Roadmap</button>
       </section>
     `
     : '';
@@ -119,9 +93,7 @@ export function renderOverview(store) {
       <section class="drift-notice" style="background:var(--accent-soft);border-color:var(--accent-border);" role="status">
         <div class="drift-notice-body">
           ${icon('helpCircle', 16)}
-          <div>
-            <strong>Finished on Udemy:</strong> ${esc(pendingAwsQuiz.title)} — ready for a quick 3-question check?
-          </div>
+          <div><strong>Finished on Udemy:</strong> ${esc(pendingAwsQuiz.title)}</div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="btn btn-primary btn-xs" type="button" data-action="aws-lecture-quiz" data-topic="${esc(pendingAwsQuiz.title)}">${icon('sparkles', 12)} Take 3-Q quiz</button>
@@ -135,101 +107,85 @@ export function renderOverview(store) {
     <div class="page-header">
       <div>
         <h1 class="page-title">Overview</h1>
-        <p class="page-subtitle">${esc(s.meta.profile)} · Flexible target ${s.meta.weeklyMinHours}–${s.meta.weeklyMaxHours}h/wk · Streak: ${m.weeklyStreak} wk</p>
+        <p class="page-subtitle">Goal ${s.meta.weeklyMinHours}–${s.meta.weeklyMaxHours}h/wk · Streak ${m.weeklyStreak} wk</p>
       </div>
     </div>
 
     ${awsQuizBanner}
     ${driftBanner}
 
-    <!-- Flexible Rotation Focus Card -->
+    <!-- Next in Rotation -->
     <section class="focus-card">
       <div>
-        <div class="focus-kicker">${icon('target', 13)} Next in rotation · Core → AI → AWS</div>
+        <div class="focus-kicker">${icon('target', 13)} Next up · Core → AI → AWS</div>
         <div class="focus-title">${
           rec.resumeUrl
             ? `<a href="${esc(rec.resumeUrl)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:8px;">${esc(rec.track)} — ${esc(rec.activeLabel)} ${icon('externalLink', 15)}</a>`
             : `${esc(rec.track)} — ${esc(rec.activeLabel)}`
         }</div>
-        <div class="focus-sub">${
-          rec.track === 'AWS SAA'
-            ? `${esc(rec.reason)} · Watch the lecture on Udemy, then take a quick 3-question Gemini quiz here.`
-            : `${esc(rec.reason)} · Study right inside Learning OS with Gemini, or do a 15-min quiz.`
-        }</div>
+        <div class="focus-sub">${esc(rec.reason)}</div>
       </div>
       <div class="focus-actions">
         ${
           rec.track === 'AWS SAA'
             ? `${rec.resumeUrl ? `<a class="btn btn-primary btn-sm" href="${esc(rec.resumeUrl)}" target="_blank" rel="noopener">${icon('externalLink', 14)} Open on Udemy</a>` : ''}
-               <button class="btn btn-sm" type="button" data-action="aws-lecture-quiz" data-topic="${esc(pendingAwsQuiz?.title || s.awsTrack.nextLecture)}">${icon('helpCircle', 14)} Quiz lecture (3 Qs)</button>`
-            : `<button class="btn btn-primary btn-sm" type="button" data-action="open-study-room" data-topic="${esc(rec.activeLabel)}" data-track="${esc(rec.track)}" data-context="Flexible rotation study session" ${recCoreLink}>${icon('sparkles', 14)} Start AI lesson</button>`
+               <button class="btn btn-sm" type="button" data-action="aws-lecture-quiz" data-topic="${esc(pendingAwsQuiz?.title || s.awsTrack.nextLecture)}">${icon('helpCircle', 14)} Quiz (3 Qs)</button>`
+            : `<button class="btn btn-primary btn-sm" type="button" data-action="open-study-room" data-topic="${esc(rec.activeLabel)}" data-track="${esc(rec.track)}" data-context="Flexible rotation study session" ${recCoreLink}>${icon('sparkles', 14)} Start lesson</button>
+               <button class="btn btn-sm" data-action="open-light-quiz">${icon('helpCircle', 14)} Quick quiz</button>`
         }
-        <button class="btn btn-sm" data-action="open-light-quiz">${icon('helpCircle', 14)} 15-min light quiz</button>
-        <button class="btn btn-sm" data-nav="study">${icon('play', 14)} Timer</button>
       </div>
     </section>
 
-    <!-- 4 Clean KPI Cards (Monochrome Lucide Icons) -->
+    <!-- 4 Clickable KPI Cards -->
     <section class="grid-4">
-      <div class="card kpi-card">
+      <div class="card kpi-card" style="cursor:pointer;" data-nav="roadmap" data-sub="core">
         <div>
           <div class="kpi-label">Core roadmap</div>
-          <div class="kpi-value-row">
-            <span class="kpi-value">${m.corePercent}%</span>
-          </div>
-          <div class="kpi-meta">${m.coreDone} of ${m.coreTotal} topics learned</div>
+          <div class="kpi-value-row"><span class="kpi-value">${m.corePercent}%</span></div>
+          <div class="kpi-meta">${m.coreDone}/${m.coreTotal} topics</div>
         </div>
         <div class="kpi-icon-tile">${icon('checkCircle', 17)}</div>
       </div>
 
-      <div class="card kpi-card">
+      <div class="card kpi-card" style="cursor:pointer;" data-nav="weakpoints">
         <div>
           <div class="kpi-label">Weak points due</div>
-          <div class="kpi-value-row">
-            <span class="kpi-value ${m.dueWeakPoints.length ? 'text-danger' : 'text-success'}">${m.dueWeakPoints.length}</span>
-          </div>
+          <div class="kpi-value-row"><span class="kpi-value ${m.dueWeakPoints.length ? 'text-danger' : 'text-success'}">${m.dueWeakPoints.length}</span></div>
           <div class="kpi-meta">${m.shakyCount} shaky · ${m.explainableCount} explainable</div>
         </div>
         <div class="kpi-icon-tile">${icon('alertCircle', 17)}</div>
       </div>
 
-      <div class="card kpi-card">
+      <div class="card kpi-card" style="cursor:pointer;" data-nav="roadmap" data-sub="ai">
         <div>
           <div class="kpi-label">AI build gaps</div>
-          <div class="kpi-value-row">
-            <span class="kpi-value ${m.aiGap ? 'text-warning' : 'text-success'}">${m.aiGap}</span>
-          </div>
-          <div class="kpi-meta">${m.aiDone} of ${m.aiTotal} AI topics learned</div>
+          <div class="kpi-value-row"><span class="kpi-value ${m.aiGap ? 'text-warning' : 'text-success'}">${m.aiGap}</span></div>
+          <div class="kpi-meta">${m.aiDone}/${m.aiTotal} AI topics</div>
         </div>
         <div class="kpi-icon-tile">${icon('wrench', 17)}</div>
       </div>
 
-      <div class="card kpi-card">
+      <div class="card kpi-card" style="cursor:pointer;" data-nav="roadmap" data-sub="cloud">
         <div>
-          <div class="kpi-label">AWS &amp; Phase 9 gate</div>
-          <div class="kpi-value-row">
-            <span class="kpi-value">${m.awsPercent}%</span>
-          </div>
-          <div class="kpi-meta">Phase 9 unlock: ${m.dynDone} of ${m.dynTotal} prerequisites</div>
+          <div class="kpi-label">AWS SAA</div>
+          <div class="kpi-value-row"><span class="kpi-value">${m.awsPercent}%</span></div>
+          <div class="kpi-meta">${s.awsTrack.currentLecture}/${s.awsTrack.totalLectures} lectures</div>
         </div>
         <div class="kpi-icon-tile">${icon('cloud', 17)}</div>
       </div>
     </section>
 
-    <!-- Active Tracks + Mastery Distribution -->
+    <!-- Active Tracks + 5-Axis Skill Radar -->
     <section class="grid-7-5">
       <div class="card">
         <div class="card-header">
-          <div>
-            <h2 class="card-title">${icon('layers', 16)} Active tracks</h2>
-            <div class="card-subtitle">Click any track to jump straight into its checklist</div>
-          </div>
+          <h2 class="card-title">${icon('layers', 16)} Active tracks</h2>
         </div>
 
         <button class="track-row" type="button" data-nav="roadmap" data-sub="core">
           <span class="track-icon-box">${icon('code', 16)}</span>
           <span class="track-body">
-            <span class="track-title" style="display:block;">Core roadmap · Phase 1 (Weeks 1–6)</span>
+            <span class="track-title" style="display:block;">Core · Phase 1</span>
             <span class="track-sub" style="display:block;">${esc(currentCoreLabel)}</span>
           </span>
           <span class="track-right mono">${m.phaseStats[0].percent}% ${icon('chevronRight', 15)}</span>
@@ -238,8 +194,8 @@ export function renderOverview(store) {
         <button class="track-row" type="button" data-nav="roadmap" data-sub="ai">
           <span class="track-icon-box">${icon('cpu', 16)}</span>
           <span class="track-body">
-            <span class="track-title" style="display:block;">AI engineering · Section ${m.activeAiSection.number} (${esc(m.activeAiSection.title)})</span>
-            <span class="track-sub" style="display:block;">${m.aiDone} learned · ${m.aiGap} concepts waiting for code &amp; metrics</span>
+            <span class="track-title" style="display:block;">AI · Section ${m.activeAiSection.number} (${esc(m.activeAiSection.title)})</span>
+            <span class="track-sub" style="display:block;">${m.aiDone} learned · ${m.aiGap} build gaps</span>
           </span>
           <span class="track-right mono">${m.aiPercent}% ${icon('chevronRight', 15)}</span>
         </button>
@@ -247,8 +203,8 @@ export function renderOverview(store) {
         <div class="track-row" style="cursor:pointer;" data-nav="roadmap" data-sub="cloud">
           <span class="track-icon-box">${icon('cloud', 16)}</span>
           <span class="track-body">
-            <span class="track-title" style="display:block;">AWS SAA-C03 · Stage ${s.awsTrack.currentStage}</span>
-            <span class="track-sub" style="display:block;">Next: ${esc(s.awsTrack.nextLecture)} (${s.awsTrack.currentLecture} of ${s.awsTrack.totalLectures} lectures)</span>
+            <span class="track-title" style="display:block;">AWS SAA · Stage ${s.awsTrack.currentStage}</span>
+            <span class="track-sub" style="display:block;">${esc(s.awsTrack.nextLecture)}</span>
           </span>
           <span class="track-right mono" style="gap:8px;">
             ${
@@ -263,88 +219,45 @@ export function renderOverview(store) {
         <button class="track-row" type="button" data-nav="roadmap" data-sub="cloud">
           <span class="track-icon-box">${icon('lock', 16)}</span>
           <span class="track-body">
-            <span class="track-title" style="display:block;">Phase 9 · Dynamics 365 &amp; Dataverse</span>
-            <span class="track-sub" style="display:block;">Locked · Backend ${m.beDone}/${m.beTotal} · AWS ${m.awsDone}/${m.awsTotal}</span>
+            <span class="track-title" style="display:block;">Phase 9 · Dynamics 365</span>
+            <span class="track-sub" style="display:block;">Prereqs ${m.dynDone}/${m.dynTotal}</span>
           </span>
           <span class="track-right mono">${m.dynPercent}% ${icon('chevronRight', 15)}</span>
-        </button>
-
-        <button class="track-row" type="button" data-nav="portfolio">
-          <span class="track-icon-box">${icon('folderGit', 16)}</span>
-          <span class="track-body">
-            <span class="track-title" style="display:block;">Next portfolio repo · legacy-invoice-refactor</span>
-            <span class="track-sub" style="display:block;">Unlocks after Phase 1 (${m.phaseStats[0].total - m.phaseStats[0].done} topics remaining)</span>
-          </span>
-          <span class="track-right">${icon('chevronRight', 15)}</span>
         </button>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">Mastery breakdown</h2>
-          <span class="card-subtitle">Core + AI combined</span>
+          <h2 class="card-title">${icon('target', 16)} Skill radar</h2>
+          <span class="badge badge-accent mono">${m.seniorReadiness}%</span>
         </div>
-        ${donut}
-        <div class="inset-row">
-          <div>
-            <div style="font-weight:500;">Study hours this week</div>
-            <div class="text-muted" style="font-size:12px;">Target ${s.meta.weeklyMinHours}–${s.meta.weeklyMaxHours}h · ${m.totalHoursLogged}h total logged</div>
-          </div>
-          <span class="mono" style="font-weight:700;">${m.hoursThisWeek}h</span>
-        </div>
-        <div class="inset-row">
-          <div>
-            <div style="font-weight:500;">Theory vs. built gap</div>
-            <div class="text-muted" style="font-size:12px;">Concepts needing a working lab or metric</div>
-          </div>
-          <span class="badge badge-warning">${icon('wrench', 12)} ${m.coreGap + m.aiGap} open</span>
-        </div>
+        ${renderSkillRadarChart(m.skillRadar, 240)}
       </div>
     </section>
 
-    <!-- 5-Axis Senior Skill Radar + Weekly Wins & Pace -->
+    <!-- Consistency Heatmap + This Week & Pace -->
     <section class="grid-7-5">
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">${icon('target', 16)} 5-axis skill radar</h2>
-            <div class="card-subtitle">Honest view across your 5 Senior pillars (theory-only gaps count half)</div>
+            <h2 class="card-title">${icon('flame', 16)} Consistency</h2>
+            <div class="card-subtitle">${m.sessionCount} sessions · ${m.totalHoursLogged}h total</div>
           </div>
-          <span class="badge badge-accent mono">Readiness: ${m.seniorReadiness}%</span>
+          ${m.quizAccuracy !== null ? `<span class="badge badge-success mono">Quiz ${m.quizAccuracy}%</span>` : ''}
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:14px;align-items:center;">
-          ${renderSkillRadarChart(m.skillRadar, 260)}
-          <div style="display:flex;flex-direction:column;gap:8px;min-width:0;">
-            ${m.skillRadar
-              .map(
-                (ax) => `
-                <div class="inset-row" style="padding:8px 10px;">
-                  <div style="min-width:0;">
-                    <div style="font-weight:600;font-size:12.5px;">${esc(ax.label)}</div>
-                    <div class="text-muted" style="font-size:11.5px;">${esc(ax.detail)}</div>
-                  </div>
-                  <span class="mono" style="font-weight:700;font-size:12.5px;color:${ax.value >= 50 ? 'var(--success)' : ax.value >= 25 ? 'var(--accent)' : 'var(--text-secondary)'};">${ax.value}%</span>
-                </div>
-              `
-              )
-              .join('')}
-          </div>
-        </div>
+        ${renderActivityHeatmap(s.studySessions, 16)}
       </div>
 
       <div class="card">
         <div class="card-header">
-          <div>
-            <h2 class="card-title">${icon('flame', 16)} This week&rsquo;s wins &amp; pace</h2>
-            <div class="card-subtitle">Week of ${esc(m.weeklyWins.weekOf)} vs. last week</div>
-          </div>
-          <button class="btn btn-xs" data-action="export-weekly-review" title="Save this week's automatic summary to Obsidian">${icon('bookOpen', 12)} Save to Obsidian</button>
+          <h2 class="card-title">This week &amp; pace</h2>
+          <button class="btn btn-xs" data-action="export-weekly-review" title="Save weekly summary to Obsidian">${icon('bookOpen', 12)} Save to Obsidian</button>
         </div>
 
         <div class="inset-row">
           <div>
-            <div style="font-weight:500;">Study hours vs. last week</div>
-            <div class="text-muted" style="font-size:12px;">${m.weeklyWins.sessionsThisWeek} session(s) this week · ${m.weeklyWins.hoursLastWeek}h last week</div>
+            <div style="font-weight:500;">Study hours</div>
+            <div class="text-muted" style="font-size:12px;">${m.weeklyWins.hoursThisWeek}h this week · ${m.weeklyWins.hoursLastWeek}h last week</div>
           </div>
           <span class="badge ${m.weeklyWins.hoursDelta >= 0 ? 'badge-success' : 'badge-warning'} mono">
             ${m.weeklyWins.hoursDelta >= 0 ? '+' : ''}${m.weeklyWins.hoursDelta}h
@@ -353,80 +266,18 @@ export function renderOverview(store) {
 
         <div class="inset-row">
           <div>
-            <div style="font-weight:500;">Core topics finished this week</div>
-            <div class="text-muted" style="font-size:12px;">AWS progress: ${m.weeklyWins.awsLecturesTotal}/${s.awsTrack.totalLectures} lectures (Stage ${s.awsTrack.currentStage})</div>
-          </div>
-          <span class="mono" style="font-weight:700;">+${m.weeklyWins.topicsDoneThisWeek}</span>
-        </div>
-
-        <div class="inset-row">
-          <div>
-            <div style="font-weight:500;">Smart flashcards (Anki)</div>
-            <div class="text-muted" style="font-size:12px;">${m.vocabMasteredCount} of ${m.weeklyWins.vocabTotal} mastered (14d+ interval)</div>
+            <div style="font-weight:500;">Flashcards</div>
+            <div class="text-muted" style="font-size:12px;">${m.vocabMasteredCount}/${m.weeklyWins.vocabTotal} mastered</div>
           </div>
           <button class="btn btn-xs" data-action="open-vocab-flashcards">${m.vocabDueCount} due &rarr;</button>
         </div>
 
         <div class="inset-row" style="flex-direction:column;align-items:stretch;gap:4px;">
-          <div style="font-weight:600;font-size:12.5px;">Estimated finish-line pace</div>
-          <div class="text-secondary" style="font-size:12px;">
-            &bull; Phase 1 Core: ${m.weeklyWins.phase1Remaining > 0 ? `<strong>${m.weeklyWins.phase1Remaining} topics left</strong> (~${m.weeklyWins.phase1EtaWeeks} wks at flexible pace)` : '<span class="text-success">Completed!</span>'}
-          </div>
-          <div class="text-secondary" style="font-size:12px;">
-            &bull; AWS Stage 3: ${m.weeklyWins.awsStage3Remaining > 0 ? `<strong>${m.weeklyWins.awsStage3Remaining} lectures left</strong> (~${m.weeklyWins.awsStage3EtaWeeks} wks at ~12/wk)` : '<span class="text-success">Stage 3 reached!</span>'}
-          </div>
+          <div style="font-weight:500;font-size:12.5px;">Estimated pace</div>
+          <div class="text-secondary" style="font-size:12px;">Phase 1: ${m.weeklyWins.phase1Remaining > 0 ? `${m.weeklyWins.phase1Remaining} topics (~${m.weeklyWins.phase1EtaWeeks} wks)` : 'Done'}</div>
+          <div class="text-secondary" style="font-size:12px;">AWS Stage 3: ${m.weeklyWins.awsStage3Remaining > 0 ? `${m.weeklyWins.awsStage3Remaining} lectures (~${m.weeklyWins.awsStage3EtaWeeks} wks)` : 'Reached'}</div>
         </div>
       </div>
-    </section>
-
-    <!-- Due Weak Points Table -->
-    <section class="card">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title">${icon('alertCircle', 16)} Due for spaced review</h2>
-          <div class="card-subtitle">Explain each rule aloud without notes before checking the answer</div>
-        </div>
-        <div class="filter-bar">
-          <button class="btn btn-sm" data-action="open-add-wp">${icon('plus', 14)} Add weak point</button>
-          <button class="btn btn-primary btn-sm" data-nav="weakpoints">Open flashcard deck</button>
-        </div>
-      </div>
-      ${
-        dueRows
-          ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Topic</th><th>Track</th><th>Confidence</th><th>Due date</th><th>Rule to recall</th><th></th></tr></thead><tbody>${dueRows}</tbody></table></div>`
-          : `<div class="empty-state">${icon('checkCircle', 28)}<h3>All caught up</h3><p>No weak points are due today. Keep advancing your active track.</p></div>`
-      }
-    </section>
-
-    <!-- 16-Week Study Consistency Heatmap + Weekly Hours -->
-    <section class="grid-7-5">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">${icon('flame', 16)} 16-week consistency heatmap</h2>
-            <div class="card-subtitle">${m.sessionCount} sessions · ${m.totalHoursLogged}h total logged · Streak: ${m.weeklyStreak} week(s)</div>
-          </div>
-          ${m.quizAccuracy !== null ? `<span class="badge badge-success">Quiz accuracy: ${m.quizAccuracy}%</span>` : `<span class="badge">${m.quizCount} quiz Qs ready</span>`}
-        </div>
-        ${renderActivityHeatmap(s.studySessions, 16)}
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Weekly study hours</h2>
-          <span class="card-subtitle">Goal ${s.meta.weeklyMinHours}–${s.meta.weeklyMaxHours}h / week</span>
-        </div>
-        ${renderWeeklyHoursChart(s.studySessions, s.meta.weeklyMinHours, s.meta.weeklyMaxHours)}
-      </div>
-    </section>
-
-    <!-- Phase Progress -->
-    <section class="card">
-      <div class="card-header">
-        <h2 class="card-title">Phase progress (Phases 1–8)</h2>
-        <span class="card-subtitle">Green = learned · Amber = build gap</span>
-      </div>
-      ${renderPhaseBars(m.phaseStats)}
     </section>
   `;
 }
@@ -442,14 +293,13 @@ export function renderRoadmap(store, ui) {
     <div class="page-header">
       <div>
         <h1 class="page-title">Roadmap</h1>
-        <p class="page-subtitle">All curriculum tracks in one place — click any status pill to cycle To learn, Build gap, or Learned</p>
       </div>
       <div class="segmented-tabs" role="tablist" aria-label="Roadmap tracks">
         <button class="seg-tab ${sub === 'core' ? 'active' : ''}" role="tab" aria-selected="${sub === 'core'}" data-roadmap-sub="core">
-          ${icon('code', 14)} Core (40w)
+          ${icon('code', 14)} Core
         </button>
         <button class="seg-tab ${sub === 'ai' ? 'active' : ''}" role="tab" aria-selected="${sub === 'ai'}" data-roadmap-sub="ai">
-          ${icon('cpu', 14)} AI &amp; build gaps (${m.aiGap})
+          ${icon('cpu', 14)} AI (${m.aiGap})
         </button>
         <button class="seg-tab ${sub === 'cloud' ? 'active' : ''}" role="tab" aria-selected="${sub === 'cloud'}" data-roadmap-sub="cloud">
           ${icon('cloud', 14)} AWS &amp; Phase 9
@@ -807,8 +657,7 @@ export function renderWeakPoints(store, ui) {
   const header = `
     <div class="page-header">
       <div>
-        <h1 class="page-title">Weak points &amp; practice quiz</h1>
-        <p class="page-subtitle">Drill spaced-recall flashcards or run real code/architecture quizzes (wrong answers auto-log to Weak points)</p>
+        <h1 class="page-title">Weak points &amp; quiz</h1>
       </div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
         <div class="segmented-tabs" role="tablist" aria-label="Weak points mode">
@@ -869,8 +718,8 @@ export function renderWeakPoints(store, ui) {
               }
               ${
                 ui.wpAiLoading
-                  ? `<div style="text-align:left;max-width:680px;margin:12px auto 0;padding:12px 14px;border-radius:var(--radius-sm);background:var(--bg-card);border:1px solid var(--border-default);color:var(--text-secondary);font-size:13px;">
-                       ${icon('sparkles', 13)} Asking Gemini CLI&hellip;
+                  ? `<div style="text-align:left;max-width:680px;margin:12px auto 0;padding:12px 14px;border-radius:var(--radius-sm);background:var(--bg-card);border:1px solid var(--border-default);color:var(--text-secondary);font-size:13px;display:flex;align-items:center;gap:8px;">
+                       <span class="ai-spinner ai-spinner-sm" aria-hidden="true"></span> Asking Gemini CLI&hellip;
                      </div>`
                   : ui.wpAiGrade
                   ? `<div style="text-align:left;max-width:680px;margin:12px auto 0;padding:14px 16px;border-radius:var(--radius-sm);background:var(--bg-card);border:1px solid ${ui.wpAiGrade.verdict === 'Correct' ? 'var(--success-border)' : ui.wpAiGrade.verdict === 'Almost' ? 'var(--warning-border)' : 'var(--danger-border)'};">
@@ -912,7 +761,7 @@ export function renderWeakPoints(store, ui) {
                 <textarea class="textarea" id="wpAnswerInput" rows="2" style="min-height:68px;" placeholder="Type your recall answer in simple English or German (optional)...">${esc(ui.wpAnswer || '')}</textarea>
               </div>
               <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
-                <button class="btn btn-primary btn-sm" type="button" data-action="wp-ai-grade" data-id="${activeCard.id}" ${ui.wpAiLoading ? 'disabled' : ''}>${icon('sparkles', 13)} ${ui.wpAiLoading ? 'Checking…' : 'Check with Gemini'}</button>
+                <button class="btn btn-primary btn-sm" type="button" data-action="wp-ai-grade" data-id="${activeCard.id}" ${ui.wpAiLoading ? 'disabled' : ''}>${ui.wpAiLoading ? '<span class="ai-spinner ai-spinner-sm" aria-hidden="true"></span> Checking…' : `${icon('sparkles', 13)} Check with Gemini`}</button>
                 <button class="btn btn-sm" type="button" data-action="reveal-flashcard">Reveal rule</button>
                 <button class="btn btn-sm" type="button" data-action="wp-ai-explain" data-id="${activeCard.id}" ${ui.wpAiLoading ? 'disabled' : ''}>${icon('bookOpen', 13)} Explain simpler</button>
               </div>
@@ -961,15 +810,15 @@ export function renderWeakPoints(store, ui) {
 
     <section class="card">
       <div class="card-header">
-        <h2 class="card-title">${icon('target', 16)} Flashcard drill</h2>
-        <span class="card-subtitle">${m.dueWeakPoints.length} due today</span>
+        <h2 class="card-title">${icon('target', 16)} Spaced recall</h2>
+        <span class="card-subtitle">${m.dueWeakPoints.length} due</span>
       </div>
       ${flashcardHtml}
     </section>
 
     <section class="card">
       <div class="card-header">
-        <h2 class="card-title">Review queue (${filtered.length})</h2>
+        <h2 class="card-title">Weak points (${filtered.length})</h2>
         <div class="filter-bar">
           ${[
             ['all', `All (${s.weakPoints.length})`],
@@ -984,19 +833,9 @@ export function renderWeakPoints(store, ui) {
       </div>
       ${
         rows
-          ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Topic</th><th>Track</th><th>Confidence</th><th>Next review</th><th>Rule to remember</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+          ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Topic</th><th>Track</th><th>Status</th><th>Due</th><th>Rule</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
           : `<div class="empty-state"><p>No items match this filter.</p></div>`
       }
-    </section>
-
-    <section class="card">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title">${icon('bookOpen', 16)} Hot-seat interview Q&amp;A</h2>
-          <div class="card-subtitle">Answer out loud before revealing</div>
-        </div>
-      </div>
-      ${hotSeatHtml}
     </section>
   `;
 }
@@ -1033,7 +872,7 @@ function renderPracticeQuiz(store, ui) {
           <div class="filter-bar">${trackPills}</div>
           <div class="filter-bar">
             <button class="pill-tab ${ui.quizOnlyUnseen ? 'active' : ''}" data-action="quiz-toggle-unseen">Only missed / unseen</button>
-            <button class="btn btn-primary btn-xs" type="button" data-action="ai-generate-quiz" ${ui.quizGenerating ? 'disabled' : ''}>${icon('sparkles', 12)} ${ui.quizGenerating ? 'Generating 5 Qs…' : 'Generate 5 AI Qs'}</button>
+            <button class="btn btn-primary btn-xs" type="button" data-action="ai-generate-quiz" ${ui.quizGenerating ? 'disabled' : ''}>${ui.quizGenerating ? '<span class="ai-spinner ai-spinner-sm" aria-hidden="true"></span> Generating…' : `${icon('sparkles', 12)} Generate 5 AI Qs`}</button>
           </div>
         </div>
         <div class="empty-state">
@@ -1092,7 +931,7 @@ function renderPracticeQuiz(store, ui) {
           <span class="badge mono">Q ${idx + 1} / ${pool.length}</span>
           ${m.quizAccuracy !== null ? `<span class="badge badge-success mono">${m.quizAccuracy}% accuracy</span>` : ''}
           <button class="btn btn-xs" data-action="quiz-shuffle" title="Shuffle question order">${icon('shuffle', 12)} Shuffle</button>
-          <button class="btn btn-primary btn-xs" type="button" data-action="ai-generate-quiz" ${ui.quizGenerating ? 'disabled' : ''} title="Generate 5 brand-new questions from your weak points and recent topics using Gemini CLI">${icon('sparkles', 12)} ${ui.quizGenerating ? 'Generating 5 Qs…' : 'Generate 5 AI Qs'}</button>
+          <button class="btn btn-primary btn-xs" type="button" data-action="ai-generate-quiz" ${ui.quizGenerating ? 'disabled' : ''} title="Generate 5 brand-new questions from your weak points and recent topics using Gemini CLI">${ui.quizGenerating ? '<span class="ai-spinner ai-spinner-sm" aria-hidden="true"></span> Generating…' : `${icon('sparkles', 12)} Generate 5 AI Qs`}</button>
         </div>
       </div>
 
@@ -1218,12 +1057,11 @@ export function renderPortfolioView(store, ui) {
   return `
     <div class="page-header">
       <div>
-        <h1 class="page-title">GitHub portfolio &amp; CV evidence</h1>
-        <p class="page-subtitle">Finish a phase, build one public showcase repo, and replace every CV placeholder with measured proof</p>
+        <h1 class="page-title">Portfolio &amp; CV</h1>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <button class="btn btn-primary btn-sm" data-action="check-github-ci" ${ui.githubCiLoading ? 'disabled' : ''}>
-          ${icon('refreshCw', 13)} ${ui.githubCiLoading ? 'Checking CI…' : 'Check live CI'}
+          ${ui.githubCiLoading ? '<span class="ai-spinner ai-spinner-sm" aria-hidden="true"></span> Checking CI…' : `${icon('refreshCw', 13)} Check live CI`}
         </button>
         <a class="btn btn-sm" href="https://github.com/oussama-chajii" target="_blank" rel="noopener">
           github.com/oussama-chajii ${icon('externalLink', 13)}
@@ -1392,8 +1230,8 @@ export function renderStudyView(store, ui) {
               }
               ${
                 ui.vocabAiLoading
-                  ? `<div style="margin-bottom:12px;padding:12px 14px;border-radius:var(--radius-sm);background:var(--bg-card);border:1px solid var(--border-default);color:var(--text-secondary);font-size:13px;">
-                       ${icon('sparkles', 14)} Checking your answer with Gemini CLI&hellip;
+                  ? `<div style="margin-bottom:12px;padding:12px 14px;border-radius:var(--radius-sm);background:var(--bg-card);border:1px solid var(--border-default);color:var(--text-secondary);font-size:13px;display:flex;align-items:center;gap:8px;">
+                       <span class="ai-spinner ai-spinner-sm" aria-hidden="true"></span> Checking your answer with Gemini CLI&hellip;
                      </div>`
                   : ui.vocabAiResult
                   ? `<div style="margin-bottom:12px;padding:14px 16px;border-radius:var(--radius-sm);background:var(--bg-card);border:1px solid ${ui.vocabAiResult.verdict === 'Correct' ? 'var(--success-border)' : ui.vocabAiResult.verdict === 'Almost' ? 'var(--warning-border)' : 'var(--danger-border)'};">
@@ -1440,7 +1278,7 @@ export function renderStudyView(store, ui) {
                 <textarea class="textarea" id="vocabAnswerInput" rows="2" style="min-height:68px;" placeholder="Type your 1-sentence answer here (optional — or say it out loud)..." data-action="vocab-answer-input">${esc(ui.vocabCardAnswer || '')}</textarea>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                <button class="btn btn-primary btn-sm" type="button" data-action="vocab-ai-grade" data-idx="${activeVocabCard._idx}" ${ui.vocabAiLoading ? 'disabled' : ''}>${icon('sparkles', 14)} ${ui.vocabAiLoading ? 'Checking with Gemini…' : 'Check with Gemini'}</button>
+                <button class="btn btn-primary btn-sm" type="button" data-action="vocab-ai-grade" data-idx="${activeVocabCard._idx}" ${ui.vocabAiLoading ? 'disabled' : ''}>${ui.vocabAiLoading ? '<span class="ai-spinner ai-spinner-sm" aria-hidden="true"></span> Checking…' : `${icon('sparkles', 14)} Check with Gemini`}</button>
                 <button class="btn btn-sm" type="button" data-action="vocab-reveal">${icon('bookOpen', 14)} Show answer</button>
               </div>
             `
@@ -1519,72 +1357,19 @@ export function renderStudyView(store, ui) {
   return `
     <div class="page-header">
       <div>
-        <h1 class="page-title">Study timer, micro-labs &amp; vocabulary</h1>
-        <p class="page-subtitle">Run your 2-hour loop, complete 45-minute hands-on micro-labs, log sessions, and review vocabulary</p>
+        <h1 class="page-title">Flashcards &amp; labs</h1>
       </div>
     </div>
-
-    <section class="grid-7-5">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">${icon('clock', 16)} 2-hour study loop timer</h2>
-            <div class="card-subtitle">${esc(stage.hint)}</div>
-          </div>
-          <span class="badge badge-accent">${esc(stage.label)}</span>
-        </div>
-        <div class="timer-stages">${stageChips}</div>
-        <div class="timer-display" id="timerDisplay">${mins}:${secs}</div>
-        <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-primary" data-action="timer-toggle">
-            ${ui.timerRunning ? `${icon('pause', 14)} Pause` : `${icon('play', 14)} Start stage`}
-          </button>
-          <button class="btn" data-action="timer-reset">${icon('rotateCcw', 14)} Reset</button>
-          <button class="btn" data-action="open-log-session">${icon('plus', 14)} Log session</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Friday 10-min review</h2>
-          <button class="btn btn-xs" data-action="open-weekly-review">${icon('plus', 12)} Add review</button>
-        </div>
-        ${reviewsHtml || '<div class="empty-state"><p>No weekly reviews logged yet.</p></div>'}
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title">${icon('terminal', 16)} 45-minute micro-labs (${(s.microLabs || []).filter((l) => l.status === 'done').length}/${(s.microLabs || []).length} verified)</h2>
-          <div class="card-subtitle">Short hands-on drills to turn passive reading into runnable code under exercises/</div>
-        </div>
-      </div>
-      ${labsHtml}
-    </section>
-
-    <section class="card">
-      <div class="card-header">
-        <h2 class="card-title">Study sessions (${s.studySessions.length})</h2>
-        <button class="btn btn-sm" data-action="open-log-session">${icon('plus', 14)} Log session</button>
-      </div>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead><tr><th>Date</th><th>Track</th><th>Hours</th><th>Topic</th><th>Notes</th></tr></thead>
-          <tbody>${sessionRows}</tbody>
-        </table>
-      </div>
-    </section>
 
     <section class="card" id="vocabSection">
       <div class="card-header">
         <div>
-          <h2 class="card-title">${icon('bookOpen', 16)} Technical vocabulary &amp; smart flashcards (${vocabFiltered.length})</h2>
-          <div class="card-subtitle">${vocabDuePool.length} due today &middot; ${vocabMastered} mastered (14d+) &middot; Plain-language meanings, analogies &amp; meeting phrases</div>
+          <h2 class="card-title">${icon('bookOpen', 16)} Smart flashcards (${vocabDuePool.length} due)</h2>
+          <div class="card-subtitle">${vocabMastered}/${vocabAll.length} mastered</div>
         </div>
         <div class="filter-bar">
           <div class="segmented-tabs">
-            <button type="button" class="seg-tab ${ui.vocabView === 'cards' ? 'active' : ''}" data-action="vocab-mode" data-mode="cards">Flashcards (${vocabDuePool.length} due)</button>
+            <button type="button" class="seg-tab ${ui.vocabView === 'cards' ? 'active' : ''}" data-action="vocab-mode" data-mode="cards">Flashcards (${vocabDuePool.length})</button>
             <button type="button" class="seg-tab ${ui.vocabView === 'table' ? 'active' : ''}" data-action="vocab-mode" data-mode="table">Table (${vocabFiltered.length})</button>
           </div>
           <select class="select" style="width:auto;min-width:150px;padding:6px 10px;font-size:12.5px;" data-action="vocab-cat-select" aria-label="Filter vocabulary category">
@@ -1605,6 +1390,26 @@ export function renderStudyView(store, ui) {
                </table>
              </div>`
       }
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">${icon('terminal', 16)} Micro-labs (${(s.microLabs || []).filter((l) => l.status === 'done').length}/${(s.microLabs || []).length})</h2>
+      </div>
+      ${labsHtml}
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Study sessions (${s.studySessions.length})</h2>
+        <button class="btn btn-sm" data-action="open-log-session">${icon('plus', 14)} Log session</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Date</th><th>Track</th><th>Hours</th><th>Topic</th><th>Notes</th></tr></thead>
+          <tbody>${sessionRows}</tbody>
+        </table>
+      </div>
     </section>
   `;
 }
@@ -1759,11 +1564,9 @@ export function renderStudyRoom(store, ui) {
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
           <button class="btn btn-xs" type="button" data-action="close-study-room">&larr; Back</button>
           <span class="badge badge-accent">${esc(room.track || 'Study Room')}</span>
-          <span class="badge">${room.mode === 'lab' ? 'Hands-on Lab' : 'Easy-English Lesson'}</span>
-          ${room.cached ? '<span class="badge badge-success">Saved locally &middot; 0 tokens</span>' : '<span class="badge">Auto-saved</span>'}
+          ${room.cached ? '<span class="badge badge-success">Cached · 0 tokens</span>' : ''}
         </div>
         <h1 class="page-title">${esc(lesson.title)}</h1>
-        <p class="page-subtitle">${esc(room.context || 'Learn, ask questions, pass the quiz, and save everything in 1 click.')}</p>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <select class="select" id="studyRoomModel" data-action="study-model-select" style="width:auto;padding:6px 10px;font-size:12.5px;" aria-label="Gemini model">
