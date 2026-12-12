@@ -127,7 +127,76 @@ try {
   const labData2 = await labRes2.json();
   assert.equal(labData2.files['lab-w4-strategy'].exists, true);
 
-  console.log('PASS: All 8 dashboard server, persistence, lab-file & Obsidian sync assertions succeeded.');
+  // 8. POST /api/udemy-sync updates AWS + CORS preflight
+  const optRes = await fetch(`${base}/api/udemy-sync`, {
+    method: 'OPTIONS',
+    headers: { Origin: 'moz-extension://test-uuid' },
+  });
+  assert.equal(optRes.status, 204);
+  assert.equal(optRes.headers.get('access-control-allow-origin'), 'moz-extension://test-uuid');
+
+  const udemyAwsRes = await fetch(`${base}/api/udemy-sync`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: 'moz-extension://test-uuid' },
+    body: JSON.stringify({
+      course: 'aws',
+      currentLecture: 60,
+      totalLectures: 397,
+      nextLecture: 'Lecture 61: EBS Snapshots',
+      resumeUrl: 'https://www.udemy.com/course/aws-certified-solutions-architect-associate-saa-c03/learn/lecture/999',
+      logHours: 1,
+    }),
+  });
+  assert.equal(udemyAwsRes.status, 200);
+  const afterUdemy = JSON.parse(fs.readFileSync(tmpStatePath, 'utf-8'));
+  assert.equal(afterUdemy.awsTrack.currentLecture, 60);
+  assert.equal(afterUdemy.awsTrack.percent, 15);
+  assert.equal(afterUdemy.awsTrack.nextLecture, 'Lecture 61: EBS Snapshots');
+  assert.equal(afterUdemy.awsTrack.currentStage, 3);
+
+  // 9. Auto-sync with justCompleted increments safely without needing totalLectures
+  const autoCompleteRes = await fetch(`${base}/api/udemy-sync`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: 'moz-extension://test-uuid' },
+    body: JSON.stringify({
+      course: 'aws',
+      auto: true,
+      justCompleted: true,
+      nextLecture: '62. EBS Multi-Attach',
+      resumeUrl: 'https://www.udemy.com/course/aws-certified-solutions-architect-associate-saa-c03/learn/lecture/1000',
+    }),
+  });
+  assert.equal(autoCompleteRes.status, 200);
+  const afterAuto = JSON.parse(fs.readFileSync(tmpStatePath, 'utf-8'));
+  assert.equal(afterAuto.awsTrack.currentLecture, 61);
+  assert.equal(afterAuto.awsTrack.totalLectures, 397);
+  assert.equal(afterAuto.awsTrack.nextLecture, '62. EBS Multi-Attach');
+
+  // 10. Auto-sync revert (unchecking a lecture sends delta: -1) moves progress back
+  const autoRevertRes = await fetch(`${base}/api/udemy-sync`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: 'moz-extension://test-uuid' },
+    body: JSON.stringify({
+      course: 'aws',
+      auto: true,
+      delta: -1,
+      nextLecture: '61. EBS Snapshots',
+      resumeUrl: 'https://www.udemy.com/course/aws-certified-solutions-architect-associate-saa-c03/learn/lecture/999',
+    }),
+  });
+  assert.equal(autoRevertRes.status, 200);
+  const afterRevert = JSON.parse(fs.readFileSync(tmpStatePath, 'utf-8'));
+  assert.equal(afterRevert.awsTrack.currentLecture, 60);
+  assert.equal(afterRevert.awsTrack.nextLecture, '61. EBS Snapshots');
+
+  const badCourseRes = await fetch(`${base}/api/udemy-sync`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ course: 'unknown' }),
+  });
+  assert.equal(badCourseRes.status, 400);
+
+  console.log('PASS: All 11 dashboard server, persistence, lab-file, Obsidian & Udemy sync assertions succeeded.');
 } finally {
   server.close();
   fs.rmSync(tmpDir, { recursive: true, force: true });

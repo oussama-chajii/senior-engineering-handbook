@@ -49,7 +49,7 @@
         "note": "Rest & consolidation"
       }
     },
-    "lastUpdated": "2026-12-12T19:37:39.933Z"
+    "lastUpdated": "2026-12-12T20:48:02.002Z"
   },
   "phases": [
     {
@@ -2104,12 +2104,12 @@
     ]
   },
   "awsTrack": {
-    "courseTitle": "Ultimate AWS Certified Solutions Architect Associate 2026 (SAA-C03)",
+    "courseTitle": "Ultimate AWS Certified Solutions Architect Associate 2027 (SAA-C03)",
     "percent": 12,
-    "currentLecture": 48,
-    "totalLectures": 397,
-    "nextLecture": "Lecture 49: EC2 Placement Groups",
-    "currentStage": 2,
+    "currentLecture": 52,
+    "totalLectures": 428,
+    "nextLecture": "51. Elastic Network Interfaces (ENI) - Overview",
+    "currentStage": 3,
     "examWeights": [
       {
         "domain": "Design Secure Architectures",
@@ -2139,13 +2139,13 @@
         "stage": 2,
         "focus": "IAM, CLI, EC2 and purchasing",
         "coreWeeks": "22, 25, 27",
-        "status": "in_progress"
+        "status": "done"
       },
       {
         "stage": 3,
         "focus": "ENIs, placement, EBS, EFS, AMIs",
         "coreWeeks": "27, 28",
-        "status": "todo"
+        "status": "in_progress"
       },
       {
         "stage": 4,
@@ -2213,7 +2213,8 @@
         "coreWeeks": "30, 31, 38–40",
         "status": "todo"
       }
-    ]
+    ],
+    "resumeUrl": "https://www.udemy.com/course/aws-certified-solutions-architect-associate-saa-c03/learn/lecture/18077955#overview"
   },
   "dynamicsPhase9": {
     "backendPrereqs": [
@@ -2367,7 +2368,8 @@
     "laravel": {
       "percent": 13,
       "status": "Active Saturday block",
-      "nextStep": "Finish Project 1 — Task List, then optional"
+      "nextStep": "Finish Project 1 — Task List, then optional",
+      "resumeUrl": "https://www.udemy.com/course/laravel-beginner-fundamentals/learn/lecture/37062052?start=0#overview"
     },
     "wordpress": {
       "percent": 3,

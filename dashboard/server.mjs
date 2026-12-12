@@ -25,6 +25,20 @@ const MIME_TYPES = {
 
 const MAX_BODY_BYTES = 5 * 1024 * 1024;
 
+function setCorsHeaders(req, res) {
+  const origin = req.headers.origin || '';
+  if (
+    origin.startsWith('moz-extension://') ||
+    origin.startsWith('http://localhost:') ||
+    origin.startsWith('http://127.0.0.1:')
+  ) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  }
+}
+
 function sendJson(res, status, payload) {
   const body = JSON.stringify(payload, null, 2);
   res.writeHead(status, {
@@ -309,6 +323,12 @@ export function createDashboardServer({
     try {
       const url = new URL(req.url || '/', 'http://127.0.0.1');
       const pathname = decodeURIComponent(url.pathname);
+      setCorsHeaders(req, res);
+
+      if (req.method === 'OPTIONS' && pathname.startsWith('/api/')) {
+        res.writeHead(204);
+        return res.end();
+      }
 
       // API routes
       if (pathname === '/api/health' && req.method === 'GET') {
@@ -334,6 +354,115 @@ export function createDashboardServer({
         const state = JSON.parse(raw);
         const result = await fetchPublicGithubCi(state);
         return sendJson(res, 200, result);
+      }
+
+      if (pathname === '/api/udemy-sync' && req.method === 'POST') {
+        const rawBody = await readRequestBody(req);
+        let body;
+        try {
+          body = JSON.parse(rawBody);
+        } catch {
+          return sendJson(res, 400, { ok: false, error: 'Invalid JSON body.' });
+        }
+
+        const course = String(body.course || '').toLowerCase();
+        if (!['aws', 'laravel', 'wordpress'].includes(course)) {
+          return sendJson(res, 400, { ok: false, error: 'course must be "aws", "laravel", or "wordpress".' });
+        }
+
+        const state = JSON.parse(fs.readFileSync(statePath, 'utf-8'));
+        const today = new Date().toISOString().slice(0, 10);
+        const safeUrl =
+          typeof body.resumeUrl === 'string' && body.resumeUrl.startsWith('https://www.udemy.com/')
+            ? body.resumeUrl
+            : null;
+
+        let summary = '';
+        if (course === 'aws') {
+          const isAuto = Boolean(body.auto) && !body.manual;
+          const totalNum = Number(body.totalLectures);
+          if (Number.isFinite(totalNum) && totalNum > 0 && (!isAuto || totalNum >= 100)) {
+            state.awsTrack.totalLectures = Math.round(totalNum);
+          }
+
+          const hasCurrent = body.currentLecture !== undefined && body.currentLecture !== null && body.currentLecture !== '';
+          const lecNum = Number(body.currentLecture);
+          const deltaNum = Number(body.delta);
+          const delta = Number.isFinite(deltaNum) && deltaNum !== 0
+            ? Math.round(deltaNum)
+            : body.justCompleted
+              ? 1
+              : 0;
+
+          if (hasCurrent && Number.isFinite(lecNum) && lecNum >= 0) {
+            const clamped = Math.min(state.awsTrack.totalLectures, Math.round(lecNum));
+            state.awsTrack.currentLecture = clamped;
+            state.awsTrack.percent = Math.round((state.awsTrack.currentLecture / state.awsTrack.totalLectures) * 100);
+          } else if (delta !== 0) {
+            state.awsTrack.currentLecture = Math.max(
+              0,
+              Math.min(state.awsTrack.totalLectures, Number(state.awsTrack.currentLecture || 0) + delta)
+            );
+            state.awsTrack.percent = Math.round((state.awsTrack.currentLecture / state.awsTrack.totalLectures) * 100);
+          } else if (body.percent !== undefined && body.percent !== null && Number.isFinite(Number(body.percent))) {
+            state.awsTrack.percent = Math.max(0, Math.min(100, Math.round(Number(body.percent))));
+          }
+
+          if (typeof body.nextLecture === 'string' && body.nextLecture.trim()) {
+            state.awsTrack.nextLecture = body.nextLecture.trim();
+          }
+          if (safeUrl) {
+            state.awsTrack.resumeUrl = safeUrl;
+          }
+
+          // Auto-sync Stage 2 <-> Stage 3 boundary (Lecture 49+ = Placement Groups / ENI / EBS / EFS)
+          if (state.awsTrack.currentLecture >= 49 && Number(state.awsTrack.currentStage || 0) < 3) {
+            state.awsTrack.currentStage = 3;
+            for (const st of state.awsTrack.stages || []) {
+              if (st.stage <= 2) st.status = 'done';
+              if (st.stage === 3 && st.status === 'todo') st.status = 'in_progress';
+            }
+          } else if (state.awsTrack.currentLecture < 49 && Number(state.awsTrack.currentStage || 0) === 3) {
+            state.awsTrack.currentStage = 2;
+            for (const st of state.awsTrack.stages || []) {
+              if (st.stage === 2) st.status = 'in_progress';
+              if (st.stage === 3) st.status = 'todo';
+            }
+          }
+
+          summary = `AWS SAA -> ${state.awsTrack.percent}% (${state.awsTrack.currentLecture}/${state.awsTrack.totalLectures})`;
+        } else {
+          const track = state.secondaryTracks[course];
+          if (Number.isFinite(Number(body.percent))) {
+            track.percent = Math.max(0, Math.min(100, Math.round(Number(body.percent))));
+          }
+          if (typeof body.nextLecture === 'string' && body.nextLecture.trim()) {
+            track.nextStep = body.nextLecture.trim();
+          }
+          if (safeUrl) track.resumeUrl = safeUrl;
+          summary = `${course} -> ${track.percent}%`;
+        }
+
+        const logHours = Number(body.logHours || 0);
+        if (Number.isFinite(logHours) && logHours > 0 && logHours <= 12) {
+          state.studySessions = state.studySessions || [];
+          state.studySessions.push({
+            id: `ss-udemy-${Date.now()}`,
+            date: today,
+            track: course === 'aws' ? 'AWS SAA' : course === 'laravel' ? 'Laravel' : 'WordPress',
+            hours: logHours,
+            topic:
+              typeof body.nextLecture === 'string' && body.nextLecture.trim()
+                ? body.nextLecture.trim()
+                : `Udemy ${course.toUpperCase()} progress (${summary})`,
+            notes: 'Synced from Firefox Udemy extension.',
+          });
+        }
+
+        const savedAt = new Date().toISOString();
+        state.meta = { ...(state.meta || {}), lastUpdated: savedAt };
+        atomicWrite(statePath, JSON.stringify(state, null, 2) + '\n');
+        return sendJson(res, 200, { ok: true, summary, savedAt });
       }
 
       if (pathname === '/api/state' && req.method === 'GET') {
