@@ -49,7 +49,7 @@
         "note": "Rest & consolidation"
       }
     },
-    "lastUpdated": "2026-12-12T22:34:28.802Z"
+    "lastUpdated": "2026-12-12T22:36:27.850Z"
   },
   "phases": [
     {
@@ -2741,6 +2741,30 @@
       "nextReview": "2026-12-14",
       "reviewCount": 0,
       "history": []
+    },
+    {
+      "id": "wp-lesson-1797114943865",
+      "topic": "Flexible Code with Design Patterns — Your app needs to support both MySQL and MongoDB for saving ",
+      "track": "Core Roadmap",
+      "confidence": 1,
+      "status": "weak-point",
+      "nextReview": "2026-12-13",
+      "gap": "Missed in Study Room quiz: Your app needs to support both MySQL and MongoDB for saving logs. Which pattern helps you switch between them?",
+      "rule": "Strategy swaps the 'How' of a task.",
+      "reviewCount": 0,
+      "history": []
+    },
+    {
+      "id": "wp-lesson-1797114979450",
+      "topic": "Flexible Code with Design Patterns — Where should the 'if' logic that decides which AI client to ",
+      "track": "Core Roadmap",
+      "confidence": 1,
+      "status": "weak-point",
+      "nextReview": "2026-12-13",
+      "gap": "Missed in Study Room quiz: Where should the 'if' logic that decides which AI client to create live?",
+      "rule": "Keep 'new' logic inside Factories.",
+      "reviewCount": 0,
+      "history": []
     }
   ],
   "studySessions": [
@@ -2807,6 +2831,14 @@
       "hours": 1.5,
       "topic": "Week 4: Strategy, Factory, Adapter & Decorator (Symfony #[AutowireIterator])",
       "notes": "Completed lesson + 4-question quiz in easy English; clarified Adapter vs Decorator and rethrowing exceptions (throw $e) in logging decorators."
+    },
+    {
+      "id": "ss-room-1797114983640",
+      "date": "2026-12-12",
+      "track": "Core Roadmap",
+      "hours": 1,
+      "topic": "Flexible Code with Design Patterns",
+      "notes": "Completed interactive Gemini Study Room session inside Learning OS."
     }
   ],
   "weeklyReviews": [
@@ -3155,6 +3187,30 @@
       "nextReview": "2026-12-26",
       "lastReviewed": "2026-12-12",
       "reps": 1
+    },
+    {
+      "category": "Architecture",
+      "term": "Interface",
+      "meaning": "A contract that defines what methods a class must have.",
+      "analogy": "A power socket standard (Type C).",
+      "phrase": "We need an interface here to keep our strategies consistent.",
+      "learnedDate": "2026-12-12"
+    },
+    {
+      "category": "Creation",
+      "term": "Concrete Class",
+      "meaning": "A real class that implements an interface.",
+      "analogy": "A specific brand of phone charger.",
+      "phrase": "Let's inject the interface, not the concrete class.",
+      "learnedDate": "2026-12-12"
+    },
+    {
+      "category": "Composition",
+      "term": "Wrapping",
+      "meaning": "Putting one object inside another to add features.",
+      "analogy": "Putting a letter inside an envelope.",
+      "phrase": "I'll wrap the API client in a Decorator for error handling.",
+      "learnedDate": "2026-12-12"
     }
   ],
   "hotSeatQa": [
