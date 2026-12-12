@@ -1,0 +1,1210 @@
+import { renderDonutChart, renderWeeklyHoursChart, renderPhaseBars, renderActivityHeatmap } from './charts.js';
+import { icon } from './icons.js';
+import { addDaysIso } from './store.js';
+
+export function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export const NEXT_STATUS = {
+  todo: 'built_gap',
+  built_gap: 'done',
+  done: 'todo',
+};
+
+function statusButtonContent(status) {
+  if (status === 'done') return `${icon('checkCircle', 13)} Learned`;
+  if (status === 'built_gap') return `${icon('wrench', 13)} Build gap`;
+  return `${icon('circle', 13)} To learn`;
+}
+
+function confidenceBadge(c) {
+  if (c >= 3) return `<span class="badge badge-success">${icon('checkCircle', 12)} Solid</span>`;
+  if (c === 2) return `<span class="badge badge-warning">${icon('alertCircle', 12)} Explainable</span>`;
+  return `<span class="badge badge-danger">${icon('alertCircle', 12)} Shaky</span>`;
+}
+
+/* ===========================
+   VIEW 1: OVERVIEW
+   =========================== */
+export function renderOverview(store) {
+  const s = store.state;
+  const m = store.getMetrics();
+  const currentCoreLabel = m.currentCoreTopic
+    ? `Week ${m.currentCoreTopic.week.week}: ${m.currentCoreTopic.topic.title}`
+    : 'Pick your active topic in Roadmap';
+
+  const donut = renderDonutChart({
+    segments: [
+      { value: m.coreDone + m.aiDone, color: '#10b981' },
+      { value: m.coreGap + m.aiGap, color: '#f59e0b' },
+      { value: Math.max(1, m.coreTotal - m.coreDone - m.coreGap + (m.aiTotal - m.aiDone - m.aiGap)), color: 'rgba(148,163,184,0.2)' },
+    ],
+    centerValue: `${m.coreDone + m.aiDone}`,
+    centerLabel: 'Topics learned',
+  });
+
+  const dueRows = m.dueWeakPoints
+    .slice(0, 5)
+    .map(
+      (w) => `
+        <tr>
+          <td style="color:var(--text-primary);font-weight:500;">${esc(w.topic)}</td>
+          <td><span class="badge">${esc(w.track)}</span></td>
+          <td>${confidenceBadge(w.confidence)}</td>
+          <td class="mono">${esc(w.nextReview || 'Today')}</td>
+          <td style="max-width:320px;">${esc(w.rule)}</td>
+          <td><button class="btn btn-xs" data-action="review-wp" data-id="${esc(w.id)}">Review</button></td>
+        </tr>
+      `
+    )
+    .join('');
+
+  const driftBanner = m.dormantTracks.length
+    ? `
+      <section class="drift-notice" role="status">
+        <div class="drift-notice-body">
+          <span class="text-warning">${icon('alertCircle', 16)}</span>
+          <div>
+            <strong>Track drift alert:</strong>
+            ${m.dormantTracks
+              .map((d) => `${esc(d.track)} (${d.daysAgo === null ? 'no logged session yet' : `${d.daysAgo}d ago`})`)
+              .join(' · ')}
+          </div>
+        </div>
+        <button class="btn btn-xs" data-nav="roadmap">Open roadmap</button>
+      </section>
+    `
+    : '';
+
+  const rec = m.recommendedNext;
+  const todayPrompt = `Use engineering-programme-tutor: Start a flexible 60-90 min study session on ${rec.track} (${rec.activeLabel}). Begin with 2 cold-recall questions from my due weak points, then teach with a real-life analogy, Before/After code, and a 4-question quiz.`;
+
+  return `
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Overview</h1>
+        <p class="page-subtitle">${esc(s.meta.profile)} · Flexible target ${s.meta.weeklyMinHours}–${s.meta.weeklyMaxHours}h/wk · Streak: ${m.weeklyStreak} wk</p>
+      </div>
+    </div>
+
+    ${driftBanner}
+
+    <!-- Flexible Rotation Focus Card -->
+    <section class="focus-card">
+      <div>
+        <div class="focus-kicker">${icon('target', 13)} Next in rotation · Core → AI → AWS</div>
+        <div class="focus-title">${esc(rec.track)} — ${esc(rec.activeLabel)}</div>
+        <div class="focus-sub">${esc(rec.reason)} · Tired workday? Do a 15-min quiz. Energy available? Run a 60–90m deep session.</div>
+      </div>
+      <div class="focus-actions">
+        <button class="btn btn-primary btn-sm" data-action="copy-tutor-prompt" data-prompt="${esc(todayPrompt)}">${icon('sparkles', 14)} 60–90m deep session</button>
+        <button class="btn btn-sm" data-action="open-light-quiz">${icon('helpCircle', 14)} 15-min light quiz</button>
+        <button class="btn btn-sm" data-nav="study">${icon('play', 14)} Timer</button>
+      </div>
+    </section>
+
+    <!-- 4 Clean KPI Cards (Monochrome Lucide Icons) -->
+    <section class="grid-4">
+      <div class="card kpi-card">
+        <div>
+          <div class="kpi-label">Core roadmap</div>
+          <div class="kpi-value-row">
+            <span class="kpi-value">${m.corePercent}%</span>
+          </div>
+          <div class="kpi-meta">${m.coreDone} of ${m.coreTotal} topics learned</div>
+        </div>
+        <div class="kpi-icon-tile">${icon('checkCircle', 17)}</div>
+      </div>
+
+      <div class="card kpi-card">
+        <div>
+          <div class="kpi-label">Weak points due</div>
+          <div class="kpi-value-row">
+            <span class="kpi-value ${m.dueWeakPoints.length ? 'text-danger' : 'text-success'}">${m.dueWeakPoints.length}</span>
+          </div>
+          <div class="kpi-meta">${m.shakyCount} shaky · ${m.explainableCount} explainable</div>
+        </div>
+        <div class="kpi-icon-tile">${icon('alertCircle', 17)}</div>
+      </div>
+
+      <div class="card kpi-card">
+        <div>
+          <div class="kpi-label">AI build gaps</div>
+          <div class="kpi-value-row">
+            <span class="kpi-value ${m.aiGap ? 'text-warning' : 'text-success'}">${m.aiGap}</span>
+          </div>
+          <div class="kpi-meta">${m.aiDone} of ${m.aiTotal} AI topics learned</div>
+        </div>
+        <div class="kpi-icon-tile">${icon('wrench', 17)}</div>
+      </div>
+
+      <div class="card kpi-card">
+        <div>
+          <div class="kpi-label">AWS &amp; Phase 9 gate</div>
+          <div class="kpi-value-row">
+            <span class="kpi-value">${m.awsPercent}%</span>
+          </div>
+          <div class="kpi-meta">Phase 9 unlock: ${m.dynDone} of ${m.dynTotal} prerequisites</div>
+        </div>
+        <div class="kpi-icon-tile">${icon('cloud', 17)}</div>
+      </div>
+    </section>
+
+    <!-- Active Tracks + Mastery Distribution -->
+    <section class="grid-7-5">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">${icon('layers', 16)} Active tracks</h2>
+            <div class="card-subtitle">Click any track to jump straight into its checklist</div>
+          </div>
+        </div>
+
+        <button class="track-row" type="button" data-nav="roadmap" data-sub="core">
+          <span class="track-icon-box">${icon('code', 16)}</span>
+          <span class="track-body">
+            <span class="track-title" style="display:block;">Core roadmap · Phase 1 (Weeks 1–6)</span>
+            <span class="track-sub" style="display:block;">${esc(currentCoreLabel)}</span>
+          </span>
+          <span class="track-right mono">${m.phaseStats[0].percent}% ${icon('chevronRight', 15)}</span>
+        </button>
+
+        <button class="track-row" type="button" data-nav="roadmap" data-sub="ai">
+          <span class="track-icon-box">${icon('cpu', 16)}</span>
+          <span class="track-body">
+            <span class="track-title" style="display:block;">AI engineering · Section ${s.aiTrack.currentSection} (AI for SEO)</span>
+            <span class="track-sub" style="display:block;">${m.aiDone} learned · ${m.aiGap} concepts waiting for code &amp; metrics</span>
+          </span>
+          <span class="track-right mono">${m.aiPercent}% ${icon('chevronRight', 15)}</span>
+        </button>
+
+        <button class="track-row" type="button" data-nav="roadmap" data-sub="cloud">
+          <span class="track-icon-box">${icon('cloud', 16)}</span>
+          <span class="track-body">
+            <span class="track-title" style="display:block;">AWS SAA-C03 · Stage ${s.awsTrack.currentStage}</span>
+            <span class="track-sub" style="display:block;">Next: ${esc(s.awsTrack.nextLecture)} (${s.awsTrack.currentLecture} of ${s.awsTrack.totalLectures} lectures)</span>
+          </span>
+          <span class="track-right mono">${m.awsPercent}% ${icon('chevronRight', 15)}</span>
+        </button>
+
+        <button class="track-row" type="button" data-nav="roadmap" data-sub="cloud">
+          <span class="track-icon-box">${icon('lock', 16)}</span>
+          <span class="track-body">
+            <span class="track-title" style="display:block;">Phase 9 · Dynamics 365 &amp; Dataverse</span>
+            <span class="track-sub" style="display:block;">Locked · Backend ${m.beDone}/${m.beTotal} · AWS ${m.awsDone}/${m.awsTotal}</span>
+          </span>
+          <span class="track-right mono">${m.dynPercent}% ${icon('chevronRight', 15)}</span>
+        </button>
+
+        <button class="track-row" type="button" data-nav="portfolio">
+          <span class="track-icon-box">${icon('folderGit', 16)}</span>
+          <span class="track-body">
+            <span class="track-title" style="display:block;">Next portfolio repo · legacy-invoice-refactor</span>
+            <span class="track-sub" style="display:block;">Unlocks after Phase 1 (${m.phaseStats[0].total - m.phaseStats[0].done} topics remaining)</span>
+          </span>
+          <span class="track-right">${icon('chevronRight', 15)}</span>
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Mastery breakdown</h2>
+          <span class="card-subtitle">Core + AI combined</span>
+        </div>
+        ${donut}
+        <div class="inset-row">
+          <div>
+            <div style="font-weight:500;">Study hours this week</div>
+            <div class="text-muted" style="font-size:12px;">Target ${s.meta.weeklyMinHours}–${s.meta.weeklyMaxHours}h · ${m.totalHoursLogged}h total logged</div>
+          </div>
+          <span class="mono" style="font-weight:700;">${m.hoursThisWeek}h</span>
+        </div>
+        <div class="inset-row">
+          <div>
+            <div style="font-weight:500;">Theory vs. built gap</div>
+            <div class="text-muted" style="font-size:12px;">Concepts needing a working lab or metric</div>
+          </div>
+          <span class="badge badge-warning">${icon('wrench', 12)} ${m.coreGap + m.aiGap} open</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Due Weak Points Table -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">${icon('alertCircle', 16)} Due for spaced review</h2>
+          <div class="card-subtitle">Explain each rule aloud without notes before checking the answer</div>
+        </div>
+        <div class="filter-bar">
+          <button class="btn btn-sm" data-action="open-add-wp">${icon('plus', 14)} Add weak point</button>
+          <button class="btn btn-primary btn-sm" data-nav="weakpoints">Open flashcard deck</button>
+        </div>
+      </div>
+      ${
+        dueRows
+          ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Topic</th><th>Track</th><th>Confidence</th><th>Due date</th><th>Rule to recall</th><th></th></tr></thead><tbody>${dueRows}</tbody></table></div>`
+          : `<div class="empty-state">${icon('checkCircle', 28)}<h3>All caught up</h3><p>No weak points are due today. Keep advancing your active track.</p></div>`
+      }
+    </section>
+
+    <!-- 16-Week Study Consistency Heatmap + Weekly Hours -->
+    <section class="grid-7-5">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">${icon('flame', 16)} 16-week consistency heatmap</h2>
+            <div class="card-subtitle">${m.sessionCount} sessions · ${m.totalHoursLogged}h total logged · Streak: ${m.weeklyStreak} week(s)</div>
+          </div>
+          ${m.quizAccuracy !== null ? `<span class="badge badge-success">Quiz accuracy: ${m.quizAccuracy}%</span>` : `<span class="badge">${m.quizCount} quiz Qs ready</span>`}
+        </div>
+        ${renderActivityHeatmap(s.studySessions, 16)}
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Weekly study hours</h2>
+          <span class="card-subtitle">Goal ${s.meta.weeklyMinHours}–${s.meta.weeklyMaxHours}h / week</span>
+        </div>
+        ${renderWeeklyHoursChart(s.studySessions, s.meta.weeklyMinHours, s.meta.weeklyMaxHours)}
+      </div>
+    </section>
+
+    <!-- Phase Progress -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Phase progress (Phases 1–8)</h2>
+        <span class="card-subtitle">Green = learned · Amber = build gap</span>
+      </div>
+      ${renderPhaseBars(m.phaseStats)}
+    </section>
+  `;
+}
+
+/* ===========================
+   VIEW 2: UNIFIED ROADMAP (Core | AI | AWS & Phase 9)
+   =========================== */
+export function renderRoadmap(store, ui) {
+  const m = store.getMetrics();
+  const sub = ui.roadmapSub || 'core';
+
+  const header = `
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Roadmap</h1>
+        <p class="page-subtitle">All curriculum tracks in one place — click any status pill to cycle To learn, Build gap, or Learned</p>
+      </div>
+      <div class="segmented-tabs" role="tablist" aria-label="Roadmap tracks">
+        <button class="seg-tab ${sub === 'core' ? 'active' : ''}" role="tab" aria-selected="${sub === 'core'}" data-roadmap-sub="core">
+          ${icon('code', 14)} Core (40w)
+        </button>
+        <button class="seg-tab ${sub === 'ai' ? 'active' : ''}" role="tab" aria-selected="${sub === 'ai'}" data-roadmap-sub="ai">
+          ${icon('cpu', 14)} AI &amp; build gaps (${m.aiGap})
+        </button>
+        <button class="seg-tab ${sub === 'cloud' ? 'active' : ''}" role="tab" aria-selected="${sub === 'cloud'}" data-roadmap-sub="cloud">
+          ${icon('cloud', 14)} AWS &amp; Phase 9
+        </button>
+      </div>
+    </div>
+  `;
+
+  if (sub === 'ai') return header + renderRoadmapAi(store, ui);
+  if (sub === 'cloud') return header + renderRoadmapCloud(store);
+  return header + renderRoadmapCore(store, ui);
+}
+
+function renderRoadmapCore(store, ui) {
+  const s = store.state;
+  const q = ui.search.trim().toLowerCase();
+  const statusFilter = ui.roadmapStatus || 'all';
+
+  const statusPills = [
+    ['all', 'All topics'],
+    ['done', 'Learned'],
+    ['built_gap', 'Build gap'],
+    ['todo', 'To learn'],
+    ['new', 'Nov 2026 additions'],
+  ]
+    .map(([key, label]) => `<button class="pill-tab ${statusFilter === key ? 'active' : ''}" data-roadmap-status="${key}">${label}</button>`)
+    .join('');
+
+  const accordions = s.phases
+    .map((p) => {
+      let total = 0;
+      let done = 0;
+      const weeksHtml = p.weeks
+        .map((w) => {
+          for (const t of w.topics) {
+            total++;
+            if (t.status === 'done') done++;
+          }
+          const matching = w.topics.filter((t) => {
+            if (statusFilter === 'new' && !t.isNew) return false;
+            if (['done', 'built_gap', 'todo'].includes(statusFilter) && t.status !== statusFilter) return false;
+            if (q && !`${t.title} ${w.title} ${p.title} ${t.notes?.what || ''}`.toLowerCase().includes(q)) return false;
+            return true;
+          });
+          if (!matching.length) return '';
+
+          const topicsHtml = matching
+            .map((t) => {
+              const hasNotes = Boolean(t.notes?.what || t.notes?.why || t.notes?.whenNot || t.notes?.example);
+              return `
+                <div class="topic-row ${t.isCurrent ? 'is-current' : ''}">
+                  <button class="status-cycle-btn s-${t.status}" data-action="cycle-core-status" data-phase="${p.id}" data-week="${w.week}" data-topic="${t.id}" title="Click to change status">
+                    ${statusButtonContent(t.status)}
+                  </button>
+                  <div class="topic-title">
+                    ${t.isCurrent ? `<span class="badge badge-accent" style="margin-right:6px;">Active</span>` : ''}
+                    ${t.isNew ? `<span class="badge" style="margin-right:6px;">New</span>` : ''}
+                    ${esc(t.title)}
+                    ${t.completedDate ? `<span class="mono text-muted" style="font-size:11.5px;margin-left:6px;">${esc(t.completedDate)}</span>` : ''}
+                  </div>
+                  <div class="topic-actions">
+                    <button class="btn btn-xs" data-action="copy-tutor-prompt" data-prompt="${esc(`Use engineering-programme-tutor: Teach me Phase ${p.number} Week ${w.week} — ${t.title}. Give me a real-life analogy, Before/After code connected to AI Application Assistant, and a 4-question mastery quiz.`)}" title="Copy Antigravity tutor prompt">
+                      ${icon('sparkles', 12)} Tutor
+                    </button>
+                    <button class="btn btn-xs" data-action="edit-topic-note" data-phase="${p.id}" data-week="${w.week}" data-topic="${t.id}">
+                      ${icon('fileText', 12)} ${hasNotes ? 'Note' : 'Add note'}
+                    </button>
+                    ${
+                      t.isCurrent
+                        ? ''
+                        : `<button class="btn btn-ghost btn-xs" data-action="set-current-core" data-phase="${p.id}" data-week="${w.week}" data-topic="${t.id}">Set active</button>`
+                    }
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+
+          return `
+            <div class="week-block">
+              <div class="week-header">
+                <strong>Week ${w.week} · ${esc(w.title)}</strong>
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);cursor:pointer;">
+                  <input type="checkbox" ${w.capstoneDone ? 'checked' : ''} data-action="toggle-capstone-week" data-phase="${p.id}" data-week="${w.week}" />
+                  Capstone proof: ${esc(w.capstoneProof)}
+                </label>
+              </div>
+              ${topicsHtml}
+            </div>
+          `;
+        })
+        .join('');
+
+      if (!weeksHtml) return '';
+      const isOpen = Boolean(q || statusFilter !== 'all' || ui.openPhases.has(p.id));
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      return `
+        <section class="phase-accordion">
+          <button class="phase-summary" type="button" data-action="toggle-phase" data-phase="${p.id}" aria-expanded="${isOpen}">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <span class="text-muted">${isOpen ? icon('chevronDown', 16) : icon('chevronRight', 16)}</span>
+              <div>
+                <div style="font-weight:600;font-size:14.5px;color:var(--text-primary);">
+                  Phase ${p.number} · ${esc(p.title)} <span class="text-muted" style="font-weight:400;">(${esc(p.weeksLabel)})</span>
+                </div>
+                <div class="text-muted" style="font-size:12px;margin-top:2px;">${esc(p.goal)}</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+              ${p.optional ? '<span class="badge">Optional</span>' : ''}
+              <span class="mono text-secondary" style="font-size:12.5px;">${done}/${total} (${pct}%)</span>
+            </div>
+          </button>
+          ${isOpen ? `<div class="phase-body">${weeksHtml}</div>` : ''}
+        </section>
+      `;
+    })
+    .join('');
+
+  return `
+    <div class="filter-bar">${statusPills}</div>
+    ${accordions || `<div class="card empty-state">${icon('search', 24)}<h3>No matching topics</h3><p>Try clearing the filter or search query.</p></div>`}
+  `;
+}
+
+function renderRoadmapAi(store, ui) {
+  const s = store.state;
+  const m = store.getMetrics();
+  const q = ui.search.trim().toLowerCase();
+
+  const buildGapCards = m.aiBuildGaps
+    .map(
+      ({ section, item }) => `
+        <div class="inset-row" style="flex-wrap:wrap;">
+          <div style="flex:1;min-width:240px;">
+            <div style="font-weight:600;color:var(--text-primary);">${esc(item.title)}</div>
+            <div class="text-muted" style="font-size:12px;">Section ${section.number} · ${esc(section.title)}</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input class="input" style="width:220px;" placeholder="Measured proof (e.g. hit@3 62% -> 81%)" value="${esc(item.metricProof || '')}" data-action="ai-metric-input" data-section="${section.number}" data-item="${item.id}" />
+            <button class="btn btn-xs" data-action="copy-tutor-prompt" data-prompt="${esc(`Use engineering-programme-tutor: Help me close my AI Build Gap for "${item.title}" (Section ${section.number}). Give me a 45-minute runnable mini-lab with clear test assertions and how to measure real proof numbers.`)}" title="Copy Antigravity lab prompt">${icon('sparkles', 12)} Tutor lab</button>
+            <button class="btn btn-success btn-sm" data-action="graduate-ai-gap" data-section="${section.number}" data-item="${item.id}">${icon('check', 13)} Mark mastered</button>
+          </div>
+        </div>
+      `
+    )
+    .join('');
+
+  const sectionsHtml = s.aiTrack.sections
+    .map((sec) => {
+      const items = sec.items.filter((it) => !q || `${sec.title} ${it.title}`.toLowerCase().includes(q));
+      if (!items.length) return '';
+      return `
+        <div class="week-block">
+          <div class="week-header">
+            <strong>Section ${sec.number} · ${esc(sec.title)}</strong>
+            ${sec.number === s.aiTrack.currentSection ? '<span class="badge badge-accent">Active section</span>' : ''}
+          </div>
+          ${items
+            .map(
+              (it) => `
+              <div class="topic-row">
+                <button class="status-cycle-btn s-${it.status}" data-action="cycle-ai-status" data-section="${sec.number}" data-item="${it.id}">
+                  ${statusButtonContent(it.status)}
+                </button>
+                <div class="topic-title">
+                  ${esc(it.title)}
+                  ${it.metricProof ? `<span class="badge badge-success" style="margin-left:8px;">Proof: ${esc(it.metricProof)}</span>` : ''}
+                </div>
+              </div>
+            `
+            )
+            .join('')}
+        </div>
+      `;
+    })
+    .join('');
+
+  return `
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">${icon('wrench', 16)} Build gaps to prove (${m.aiGap})</h2>
+          <div class="card-subtitle">Concepts learned in theory — record a working measurement to graduate each one to Learned</div>
+        </div>
+        <span class="badge badge-success">${m.aiDone}/${m.aiTotal} AI learned (${m.aiPercent}%)</span>
+      </div>
+      ${buildGapCards || `<div class="empty-state">${icon('checkCircle', 24)}<h3>Zero build gaps</h3><p>Every AI concept you learned has been built and measured.</p></div>`}
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">11-section AI engineering checklist</h2>
+      </div>
+      ${sectionsHtml}
+    </section>
+  `;
+}
+
+function renderRoadmapCloud(store) {
+  const s = store.state;
+  const m = store.getMetrics();
+  const aws = s.awsTrack;
+
+  const stageRows = aws.stages
+    .map(
+      (st) => `
+        <tr>
+          <td class="mono">Stage ${st.stage}</td>
+          <td style="color:var(--text-primary);">${esc(st.focus)}</td>
+          <td class="mono">${esc(st.coreWeeks)}</td>
+          <td>
+            <button class="status-cycle-btn s-${st.status === 'in_progress' ? 'built_gap' : st.status}" data-action="cycle-aws-stage" data-stage="${st.stage}">
+              ${st.status === 'done' ? `${icon('checkCircle', 13)} Done` : st.status === 'in_progress' ? `${icon('play', 12)} Active` : `${icon('circle', 13)} Planned`}
+            </button>
+          </td>
+        </tr>
+      `
+    )
+    .join('');
+
+  const beChecks = s.dynamicsPhase9.backendPrereqs
+    .map(
+      (p) => `
+        <label style="display:flex;align-items:center;gap:8px;padding:5px 0;cursor:pointer;">
+          <input type="checkbox" ${p.done ? 'checked' : ''} data-action="toggle-dyn-prereq" data-group="backendPrereqs" data-id="${p.id}" />
+          <span class="${p.done ? 'text-success' : ''}">${esc(p.label)}</span>
+        </label>
+      `
+    )
+    .join('');
+
+  const awsChecks = s.dynamicsPhase9.awsPrereqs
+    .map(
+      (p) => `
+        <label style="display:flex;align-items:center;gap:8px;padding:5px 0;cursor:pointer;">
+          <input type="checkbox" ${p.done ? 'checked' : ''} data-action="toggle-dyn-prereq" data-group="awsPrereqs" data-id="${p.id}" />
+          <span class="${p.done ? 'text-success' : ''}">${esc(p.label)}</span>
+        </label>
+      `
+    )
+    .join('');
+
+  return `
+    <section class="grid-7-5">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">${icon('cloud', 16)} AWS SAA-C03 companion track</h2>
+            <div class="card-subtitle">${esc(aws.courseTitle)}</div>
+          </div>
+          <span class="badge badge-accent mono">${aws.percent}%</span>
+        </div>
+
+        <div class="form-row-2" style="margin-bottom:14px;">
+          <div class="form-group">
+            <label for="awsLecInput">Completed lectures (out of ${aws.totalLectures})</label>
+            <input id="awsLecInput" type="number" min="0" max="${aws.totalLectures}" class="input mono" value="${aws.currentLecture}" data-action="aws-lecture-change" />
+          </div>
+          <div class="form-group">
+            <label for="awsNextInput">Next lecture</label>
+            <input id="awsNextInput" type="text" class="input" value="${esc(aws.nextLecture)}" data-action="aws-next-change" />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Stage</th><th>Course focus</th><th>Core weeks</th><th>Status</th></tr></thead>
+            <tbody>${stageRows}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">${m.dynDone === m.dynTotal ? icon('unlock', 16) : icon('lock', 16)} Phase 9 · Dynamics 365 unlock gate</h2>
+              <div class="card-subtitle">${m.dynDone} of ${m.dynTotal} prerequisites complete (${m.dynPercent}%)</div>
+            </div>
+            <span class="badge ${m.dynDone === m.dynTotal ? 'badge-success' : 'badge-danger'}">
+              ${m.dynDone === m.dynTotal ? 'Unlocked' : 'Locked'}
+            </span>
+          </div>
+          <div class="progress-track" style="margin-bottom:14px;">
+            <div class="progress-fill" style="width:${m.dynPercent}%;background:var(--accent);"></div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <div class="text-muted" style="font-weight:600;font-size:11.5px;text-transform:uppercase;margin-bottom:6px;">Backend (${m.beDone}/${m.beTotal})</div>
+              ${beChecks}
+            </div>
+            <div>
+              <div class="text-muted" style="font-weight:600;font-size:11.5px;text-transform:uppercase;margin-bottom:6px;">AWS (${m.awsDone}/${m.awsTotal})</div>
+              ${awsChecks}
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Secondary Saturday blocks</h2></div>
+          <div class="inset-row">
+            <div>
+              <div style="font-weight:500;">Laravel</div>
+              <div class="text-muted" style="font-size:12px;">${esc(s.secondaryTracks.laravel.nextStep)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <input type="number" min="0" max="100" aria-label="Laravel percent" class="input mono" style="width:72px;" value="${s.secondaryTracks.laravel.percent}" data-action="sec-percent" data-key="laravel" />
+              <span class="mono text-muted">%</span>
+            </div>
+          </div>
+          <div class="inset-row">
+            <div>
+              <div style="font-weight:500;">WordPress (postponed)</div>
+              <div class="text-muted" style="font-size:12px;">${esc(s.secondaryTracks.wordpress.nextStep)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <input type="number" min="0" max="100" aria-label="WordPress percent" class="input mono" style="width:72px;" value="${s.secondaryTracks.wordpress.percent}" data-action="sec-percent" data-key="wordpress" />
+              <span class="mono text-muted">%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+/* ===========================
+   VIEW 3: WEAK POINTS & PRACTICE QUIZ
+   =========================== */
+export function renderWeakPoints(store, ui) {
+  const s = store.state;
+  const m = store.getMetrics();
+  const sub = ui.wpSub || 'recall';
+
+  const header = `
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Weak points &amp; practice quiz</h1>
+        <p class="page-subtitle">Drill spaced-recall flashcards or run real code/architecture quizzes (wrong answers auto-log to Weak points)</p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <div class="segmented-tabs" role="tablist" aria-label="Weak points mode">
+          <button class="seg-tab ${sub === 'recall' ? 'active' : ''}" role="tab" aria-selected="${sub === 'recall'}" data-wp-sub="recall">
+            ${icon('target', 14)} Spaced recall (${m.dueWeakPoints.length})
+          </button>
+          <button class="seg-tab ${sub === 'quiz' ? 'active' : ''}" role="tab" aria-selected="${sub === 'quiz'}" data-wp-sub="quiz">
+            ${icon('helpCircle', 14)} Practice quiz (${m.quizCount})
+          </button>
+        </div>
+        <button class="btn btn-primary btn-sm" data-action="open-add-wp">${icon('plus', 14)} Add weak point</button>
+      </div>
+    </div>
+  `;
+
+  if (sub === 'quiz') {
+    return header + renderPracticeQuiz(store, ui);
+  }
+
+  const q = ui.search.trim().toLowerCase();
+  const filter = ui.wpFilter || 'all';
+
+  const filtered = s.weakPoints.filter((w) => {
+    if (filter === 'due' && !(w.confidence < 3 && (!w.nextReview || w.nextReview <= m.today))) return false;
+    if (filter === 'shaky' && w.confidence !== 1) return false;
+    if (filter === 'explainable' && w.confidence !== 2) return false;
+    if (filter === 'solid' && w.confidence < 3) return false;
+    if (q && !`${w.topic} ${w.track} ${w.gap} ${w.rule}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const activeCard = ui.reviewWpId
+    ? s.weakPoints.find((w) => w.id === ui.reviewWpId)
+    : m.dueWeakPoints[0] || s.weakPoints[0];
+
+  const flashcardHtml = activeCard
+    ? `
+      <div class="flashcard-stage">
+        <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+          <span class="badge">${esc(activeCard.track)}</span>
+          ${confidenceBadge(activeCard.confidence)}
+          <span class="badge">Reviewed ${activeCard.reviewCount || 0}×</span>
+        </div>
+        <div class="flashcard-q">${esc(activeCard.topic)}</div>
+        <div class="text-secondary" style="font-size:13px;max-width:640px;margin:0 auto;">
+          ${esc(activeCard.gap)}
+        </div>
+        ${
+          ui.flashcardRevealed
+            ? `
+              <div class="flashcard-answer">
+                <div style="font-size:11.5px;text-transform:uppercase;color:var(--success);font-weight:600;margin-bottom:4px;">Rule to remember</div>
+                <div style="font-size:14px;color:var(--text-primary);">${esc(activeCard.rule)}</div>
+              </div>
+              <div style="display:flex;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap;">
+                <button class="btn btn-danger btn-sm" data-action="rate-wp" data-id="${activeCard.id}" data-grade="missed">Again (1d)</button>
+                <button class="btn btn-warning btn-sm" data-action="rate-wp" data-id="${activeCard.id}" data-grade="hard">Hard (3d)</button>
+                <button class="btn btn-sm" data-action="rate-wp" data-id="${activeCard.id}" data-grade="good">Good (10d)</button>
+                <button class="btn btn-success btn-sm" data-action="rate-wp" data-id="${activeCard.id}" data-grade="mastered">Mastered (30d)</button>
+                <button class="btn btn-sm" data-action="copy-tutor-prompt" data-prompt="${esc(`Use engineering-programme-tutor: Re-explain my weak point "${activeCard.topic}" (${activeCard.track}) with a brand-new real-life analogy and a short code contrast. My gap: ${activeCard.gap}. Then quiz me with 2 follow-up questions.`)}">${icon('sparkles', 13)} Drill with tutor</button>
+              </div>
+            `
+            : `
+              <div style="margin-top:18px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-primary" data-action="reveal-flashcard">Reveal rule</button>
+                <button class="btn" data-action="copy-tutor-prompt" data-prompt="${esc(`Use engineering-programme-tutor: Quiz me cold on "${activeCard.topic}" (${activeCard.track}) and explain it with a fresh real-life analogy if I miss anything.`)}">${icon('sparkles', 13)} Drill with tutor</button>
+              </div>
+            `
+        }
+      </div>
+    `
+    : `<div class="empty-state">${icon('checkCircle', 26)}<h3>No weak points logged</h3><p>Take a practice quiz or add a weak point manually.</p></div>`;
+
+  const rows = filtered
+    .map(
+      (w) => `
+        <tr>
+          <td style="color:var(--text-primary);font-weight:500;">${esc(w.topic)}</td>
+          <td><span class="badge">${esc(w.track)}</span></td>
+          <td>${confidenceBadge(w.confidence)}</td>
+          <td class="mono">${esc(w.nextReview || 'Today')}</td>
+          <td style="max-width:300px;">${esc(w.rule)}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-xs" data-action="review-wp" data-id="${w.id}">Practice</button>
+            <button class="icon-btn" data-action="delete-wp" data-id="${w.id}" aria-label="Delete weak point" title="Delete (with Undo)">${icon('trash', 15)}</button>
+          </td>
+        </tr>
+      `
+    )
+    .join('');
+
+  const hotSeatHtml = (s.hotSeatQa || [])
+    .map(
+      (qa, idx) => `
+        <div class="inset-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <span style="font-weight:500;color:var(--text-primary);">${esc(qa.q)}</span>
+            <button class="btn btn-xs" data-action="toggle-qa" data-idx="${idx}">
+              ${ui.openQa.has(idx) ? 'Hide' : 'Show answer'}
+            </button>
+          </div>
+          ${ui.openQa.has(idx) ? `<div style="color:var(--text-secondary);font-size:13px;border-top:1px solid var(--border-default);padding-top:8px;">${esc(qa.a)}</div>` : ''}
+        </div>
+      `
+    )
+    .join('');
+
+  return `
+    ${header}
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">${icon('target', 16)} Flashcard drill</h2>
+        <span class="card-subtitle">${m.dueWeakPoints.length} due today</span>
+      </div>
+      ${flashcardHtml}
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Review queue (${filtered.length})</h2>
+        <div class="filter-bar">
+          ${[
+            ['all', `All (${s.weakPoints.length})`],
+            ['due', `Due (${m.dueWeakPoints.length})`],
+            ['shaky', `Shaky (${m.shakyCount})`],
+            ['explainable', `Explainable (${m.explainableCount})`],
+            ['solid', `Solid (${m.solidCount})`],
+          ]
+            .map(([k, l]) => `<button class="pill-tab ${filter === k ? 'active' : ''}" data-wp-filter="${k}">${l}</button>`)
+            .join('')}
+        </div>
+      </div>
+      ${
+        rows
+          ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Topic</th><th>Track</th><th>Confidence</th><th>Next review</th><th>Rule to remember</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+          : `<div class="empty-state"><p>No items match this filter.</p></div>`
+      }
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">${icon('bookOpen', 16)} Hot-seat interview Q&amp;A</h2>
+          <div class="card-subtitle">Answer out loud before revealing</div>
+        </div>
+      </div>
+      ${hotSeatHtml}
+    </section>
+  `;
+}
+
+function renderPracticeQuiz(store, ui) {
+  const s = store.state;
+  const m = store.getMetrics();
+  const trackFilter = ui.quizTrack || 'all';
+  const pool = (s.quizzes || []).filter((q) => trackFilter === 'all' || q.track === trackFilter);
+  const idx = pool.length ? ui.quizIndex % pool.length : 0;
+  const current = pool[idx];
+
+  const trackPills = ['all', 'Core Roadmap', 'AI Engineering', 'AWS SAA']
+    .map((t) => `<button class="pill-tab ${trackFilter === t ? 'active' : ''}" data-quiz-track="${esc(t)}">${t === 'all' ? 'All tracks' : esc(t)}</button>`)
+    .join('');
+
+  if (!current) {
+    return `<div class="card empty-state"><p>No quiz questions for this track yet.</p></div>`;
+  }
+
+  const answered = ui.quizSelected !== null;
+  const isCorrect = answered && ui.quizSelected === current.correctIndex;
+  const letters = ['A', 'B', 'C', 'D'];
+
+  const optsHtml = current.options
+    .map((opt, i) => {
+      let cls = '';
+      if (answered) {
+        if (i === current.correctIndex) cls = 'is-correct';
+        else if (i === ui.quizSelected) cls = 'is-wrong';
+      }
+      return `
+        <button class="quiz-opt ${cls}" type="button" data-action="quiz-answer" data-qid="${esc(current.id)}" data-opt="${i}" ${answered ? 'disabled' : ''}>
+          <span class="quiz-opt-key">${letters[i]}</span>
+          <span>${esc(opt)}</span>
+        </button>
+      `;
+    })
+    .join('');
+
+  const feedbackHtml = answered
+    ? `
+      <div class="quiz-feedback ${isCorrect ? 'correct' : 'wrong'}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <strong class="${isCorrect ? 'text-success' : 'text-danger'}">
+            ${isCorrect ? 'Correct' : 'Missed — automatically logged to Weak points (due tomorrow)'}
+          </strong>
+          <button class="btn btn-primary btn-sm" data-action="quiz-next">Next question ${icon('arrowRight', 13)}</button>
+        </div>
+        <p style="margin:0 0 6px;font-size:13px;color:var(--text-primary);">${esc(current.explanation)}</p>
+        <div class="text-muted" style="font-size:12px;"><strong>Rule:</strong> ${esc(current.rule)}</div>
+      </div>
+    `
+    : '';
+
+  return `
+    <section class="card">
+      <div class="card-header">
+        <div class="filter-bar">${trackPills}</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="badge mono">Q ${idx + 1} / ${pool.length}</span>
+          ${m.quizAccuracy !== null ? `<span class="badge badge-success mono">${m.quizAccuracy}% accuracy</span>` : ''}
+          <button class="btn btn-xs" data-action="copy-tutor-prompt" data-prompt="${esc(`Use engineering-programme-tutor: Generate 5 fresh, harder PHP/Symfony/AI/AWS quiz questions tailored to my current progress and append them to dashboard/data/learning-state.json.`)}">${icon('sparkles', 12)} More Qs via tutor</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+        <span class="badge badge-accent">${esc(current.track)}</span>
+        <span class="badge">${esc(current.difficulty)}</span>
+        <span class="badge">${esc(current.topic)}</span>
+      </div>
+
+      <h2 style="margin:8px 0 6px;font-size:16px;font-weight:600;line-height:1.4;">${esc(current.question)}</h2>
+      ${current.codeSnippet ? `<pre class="quiz-code">${esc(current.codeSnippet)}</pre>` : ''}
+
+      <div class="quiz-options">${optsHtml}</div>
+      ${feedbackHtml}
+    </section>
+  `;
+}
+
+/* ===========================
+   VIEW 4: GITHUB PORTFOLIO
+   =========================== */
+export function renderPortfolioView(store) {
+  const s = store.state;
+  const m = store.getMetrics();
+  const phaseMap = Object.fromEntries(m.phaseStats.map((p) => [p.id, p]));
+
+  const pinCards = s.portfolio.pins
+    .map((pin) => {
+      const doneChecks = pin.checklist.filter((c) => c.done).length;
+      const pct = pin.checklist.length ? Math.round((doneChecks / pin.checklist.length) * 100) : 0;
+      let unlockHint = '';
+      if (pin.unlockPhase && phaseMap[pin.unlockPhase]) {
+        const ps = phaseMap[pin.unlockPhase];
+        unlockHint = `Phase ${ps.number}: ${ps.done}/${ps.total} done`;
+      }
+      const badgeCls =
+        pin.status === 'public' ? 'badge-success' : pin.status === 'temp_pin' ? 'badge-warning' : '';
+      const badgeTxt =
+        pin.status === 'public' ? 'Public' : pin.status === 'temp_pin' ? 'Temp pin' : 'Locked';
+
+      return `
+        <div class="card">
+          <div class="card-header" style="margin-bottom:8px;">
+            <div>
+              <div class="mono text-muted" style="font-size:11px;">Pin #${pin.pin}</div>
+              <h2 class="card-title" style="margin-top:2px;">
+                ${pin.url ? `<a href="${esc(pin.url)}" target="_blank" rel="noopener">${esc(pin.name)} ${icon('externalLink', 13)}</a>` : esc(pin.name)}
+              </h2>
+            </div>
+            <span class="badge ${badgeCls}">${badgeTxt}</span>
+          </div>
+          <p class="text-secondary" style="font-size:13px;margin:0 0 8px;">${esc(pin.proves)}</p>
+          <div class="text-muted" style="font-size:12px;margin-bottom:10px;">
+            ${esc(pin.source)}${unlockHint ? ` · <strong>${esc(unlockHint)}</strong>` : ''}
+          </div>
+          <div class="progress-track" style="margin-bottom:10px;">
+            <div class="progress-fill" style="width:${pct}%;background:var(--success);"></div>
+          </div>
+          ${pin.checklist
+            .map(
+              (c, i) => `
+              <label style="display:flex;align-items:flex-start;gap:8px;padding:5px 0;font-size:12.5px;cursor:pointer;">
+                <input type="checkbox" ${c.done ? 'checked' : ''} data-action="toggle-pin-check" data-pin="${pin.pin}" data-idx="${i}" style="margin-top:2px;" />
+                <span class="${c.done ? 'text-muted' : ''}" style="${c.done ? 'text-decoration:line-through;' : ''}">${esc(c.text)}</span>
+              </label>
+            `
+            )
+            .join('')}
+        </div>
+      `;
+    })
+    .join('');
+
+  const capDodHtml = s.portfolio.capstoneDod
+    .map(
+      (c) => `
+        <label style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-default);cursor:pointer;">
+          <input type="checkbox" ${c.done ? 'checked' : ''} data-action="toggle-cap-dod" data-id="${c.id}" />
+          <span class="${c.done ? 'text-success' : ''}">${esc(c.text)}</span>
+        </label>
+      `
+    )
+    .join('');
+
+  const cvRows = (s.cvEvidence || [])
+    .map(
+      (c) => `
+        <tr>
+          <td>
+            <div style="font-weight:500;color:var(--text-primary);">${esc(c.claim)}</div>
+            <div class="text-muted" style="font-size:11.5px;">${esc(c.builtIn)} · ${esc(c.proofArtifact)}</div>
+          </td>
+          <td style="min-width:250px;">
+            <input class="input" placeholder="${esc(c.metricLabel)}" value="${esc(c.metricValue || '')}" data-action="cv-metric-input" data-id="${esc(c.id)}" />
+          </td>
+          <td>
+            ${c.metricValue?.trim() ? `<span class="badge badge-success">${icon('checkCircle', 12)} Measured</span>` : `<span class="badge">Pending</span>`}
+          </td>
+        </tr>
+      `
+    )
+    .join('');
+
+  return `
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">GitHub portfolio &amp; CV evidence</h1>
+        <p class="page-subtitle">Finish a phase, build one public showcase repo, and replace every CV placeholder with measured proof</p>
+      </div>
+      <a class="btn btn-sm" href="https://github.com/oussama-chajii" target="_blank" rel="noopener">
+        github.com/oussama-chajii ${icon('externalLink', 13)}
+      </a>
+    </div>
+
+    <section class="grid-2">${pinCards}</section>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">${icon('award', 16)} Live EN / DE CV evidence builder (${m.cvMeasured}/${m.cvTotal} measured)</h2>
+          <div class="card-subtitle">Enter real measurements once — copy ready-to-paste English or German CV bullets with zero invented numbers</div>
+        </div>
+        <div class="filter-bar">
+          <button class="btn btn-sm" data-action="copy-cv" data-lang="en">${icon('copy', 13)} Copy EN bullets</button>
+          <button class="btn btn-sm" data-action="copy-cv" data-lang="de">${icon('copy', 13)} Copy DE bullets</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>CV claim &amp; proof artifact</th><th>Measured number</th><th>Status</th></tr></thead>
+          <tbody>${cvRows}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Capstone definition of done</h2></div>
+        ${capDodHtml}
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Supporting repositories</h2></div>
+        ${s.portfolio.supportingRepos
+          .map(
+            (r) => `
+            <div class="inset-row">
+              <div>
+                <div style="font-weight:500;color:var(--text-primary);">${esc(r.name)}</div>
+                <div class="text-muted" style="font-size:12px;">${esc(r.stack)} · Unlocks: ${esc(r.unlock)}</div>
+              </div>
+              <span class="badge">${esc(r.status)}</span>
+            </div>
+          `
+          )
+          .join('')}
+      </div>
+    </section>
+  `;
+}
+
+/* ===========================
+   VIEW 5: STUDY TIMER, LOG & VOCAB
+   =========================== */
+export const TIMER_STAGES = [
+  { label: '1. Recall', minutes: 10, hint: 'Recall previous concepts and due weak points without notes' },
+  { label: '2. Study', minutes: 35, hint: 'Focused docs, lesson or course video' },
+  { label: '3. Code / lab', minutes: 55, hint: 'Implement, test or benchmark directly in code' },
+  { label: '4. Capstone', minutes: 15, hint: 'Connect the idea to AI Application Assistant or TYPO3' },
+  { label: '5. 4-pt note', minutes: 5, hint: 'Write what, why, when not, real example and commit' },
+];
+
+export function renderStudyView(store, ui) {
+  const s = store.state;
+  const q = ui.search.trim().toLowerCase();
+  const stage = TIMER_STAGES[ui.timerStage];
+  const mins = String(Math.floor(ui.timerSeconds / 60)).padStart(2, '0');
+  const secs = String(ui.timerSeconds % 60).padStart(2, '0');
+
+  const stageChips = TIMER_STAGES.map(
+    (st, idx) => `
+      <button type="button" class="timer-stage-chip ${idx === ui.timerStage ? 'active' : ''}" data-action="timer-select-stage" data-idx="${idx}">
+        <div style="font-weight:600;">${esc(st.label)}</div>
+        <div class="mono text-muted" style="font-size:11px;">${st.minutes}m</div>
+      </button>
+    `
+  ).join('');
+
+  const sessionRows = [...s.studySessions]
+    .reverse()
+    .map(
+      (ss) => `
+        <tr>
+          <td class="mono">${esc(ss.date)}</td>
+          <td><span class="badge">${esc(ss.track)}</span></td>
+          <td class="mono">${ss.hours}h</td>
+          <td style="color:var(--text-primary);font-weight:500;">${esc(ss.topic)}</td>
+          <td>${esc(ss.notes || '—')}</td>
+        </tr>
+      `
+    )
+    .join('');
+
+  const vocabFiltered = (s.vocabulary || []).filter(
+    (v) => !q || `${v.category} ${v.term} ${v.meaning} ${v.analogy} ${v.phrase}`.toLowerCase().includes(q)
+  );
+
+  const vocabRows = vocabFiltered
+    .map(
+      (v) => `
+        <tr>
+          <td><span class="badge">${esc(v.category)}</span></td>
+          <td style="color:var(--text-primary);font-weight:500;">${esc(v.term)}</td>
+          <td>${esc(v.meaning)}</td>
+          <td>${esc(v.analogy)}</td>
+          <td style="font-style:italic;color:var(--text-primary);">"${esc(v.phrase)}"</td>
+        </tr>
+      `
+    )
+    .join('');
+
+  const reviewsHtml = [...(s.weeklyReviews || [])]
+    .reverse()
+    .slice(0, 4)
+    .map(
+      (r) => `
+        <div class="inset-row" style="flex-direction:column;align-items:stretch;gap:4px;">
+          <div style="display:flex;justify-content:space-between;">
+            <strong>Week of ${esc(r.weekOf)}</strong>
+            <span class="mono text-success">${r.hoursLogged}h</span>
+          </div>
+          <div style="font-size:12.5px;"><strong>Wins:</strong> ${esc(r.wins)}</div>
+          <div style="font-size:12.5px;"><strong>Weak points:</strong> ${esc(r.topWeakPoints)}</div>
+          <div style="font-size:12.5px;color:var(--accent);"><strong>Monday action:</strong> ${esc(r.mondayNextAction)}</div>
+        </div>
+      `
+    )
+    .join('');
+
+  const labsHtml = (s.microLabs || [])
+    .map((lab) => {
+      const statusLabel = lab.status === 'done' ? 'Verified' : lab.status === 'in_progress' ? 'In progress' : 'To do';
+      const statusCls = lab.status === 'done' ? 's-done' : lab.status === 'in_progress' ? 's-built_gap' : 's-todo';
+      const prompt = `Use engineering-programme-tutor: Guide me step by step to build the 45-minute micro-lab "${lab.title}" at ${lab.filePath}. Goal: ${lab.goal}. Acceptance criteria: ${lab.criteria.map((c) => c.text).join('; ')}. Let me write or review each part and verify all checks.`;
+      return `
+        <div class="week-block">
+          <div class="week-header">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button class="status-cycle-btn ${statusCls}" data-action="cycle-lab-status" data-id="${esc(lab.id)}">${statusLabel}</button>
+              <strong>${esc(lab.title)}</strong>
+              <span class="badge">${esc(lab.track)}</span>
+              <span class="mono text-muted" style="font-size:11.5px;">${esc(lab.duration)}</span>
+            </div>
+            <button class="btn btn-xs" data-action="copy-tutor-prompt" data-prompt="${esc(prompt)}">${icon('sparkles', 12)} Build with tutor</button>
+          </div>
+          <div class="text-secondary" style="font-size:12.5px;margin-bottom:6px;">${esc(lab.goal)} · <code>${esc(lab.filePath)}</code></div>
+          ${lab.criteria
+            .map(
+              (c, i) => `
+              <label style="display:flex;align-items:center;gap:8px;padding:3px 0;font-size:12.5px;cursor:pointer;">
+                <input type="checkbox" ${c.done ? 'checked' : ''} data-action="toggle-lab-check" data-id="${esc(lab.id)}" data-idx="${i}" />
+                <span class="${c.done ? 'text-muted' : ''}" style="${c.done ? 'text-decoration:line-through;' : ''}">${esc(c.text)}</span>
+              </label>
+            `
+            )
+            .join('')}
+        </div>
+      `;
+    })
+    .join('');
+
+  return `
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Study timer, micro-labs &amp; vocabulary</h1>
+        <p class="page-subtitle">Run your 2-hour loop, complete 45-minute hands-on micro-labs, log sessions, and review vocabulary</p>
+      </div>
+    </div>
+
+    <section class="grid-7-5">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">${icon('clock', 16)} 2-hour study loop timer</h2>
+            <div class="card-subtitle">${esc(stage.hint)}</div>
+          </div>
+          <span class="badge badge-accent">${esc(stage.label)}</span>
+        </div>
+        <div class="timer-stages">${stageChips}</div>
+        <div class="timer-display" id="timerDisplay">${mins}:${secs}</div>
+        <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" data-action="timer-toggle">
+            ${ui.timerRunning ? `${icon('pause', 14)} Pause` : `${icon('play', 14)} Start stage`}
+          </button>
+          <button class="btn" data-action="timer-reset">${icon('rotateCcw', 14)} Reset</button>
+          <button class="btn" data-action="open-log-session">${icon('plus', 14)} Log session</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Friday 10-min review</h2>
+          <button class="btn btn-xs" data-action="open-weekly-review">${icon('plus', 12)} Add review</button>
+        </div>
+        ${reviewsHtml || '<div class="empty-state"><p>No weekly reviews logged yet.</p></div>'}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">${icon('terminal', 16)} 45-minute micro-labs (${(s.microLabs || []).filter((l) => l.status === 'done').length}/${(s.microLabs || []).length} verified)</h2>
+          <div class="card-subtitle">Short hands-on drills to turn passive reading into runnable code under exercises/</div>
+        </div>
+      </div>
+      ${labsHtml}
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Study sessions (${s.studySessions.length})</h2>
+        <button class="btn btn-sm" data-action="open-log-session">${icon('plus', 14)} Log session</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Date</th><th>Track</th><th>Hours</th><th>Topic</th><th>Notes</th></tr></thead>
+          <tbody>${sessionRows}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">${icon('bookOpen', 16)} Technical vocabulary (${vocabFiltered.length})</h2>
+          <div class="card-subtitle">Plain-language terms, analogies, and meeting phrases</div>
+        </div>
+        <button class="btn btn-sm" data-action="open-add-vocab">${icon('plus', 14)} Add term</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Category</th><th>Term</th><th>Meaning</th><th>Analogy</th><th>Meeting phrase</th></tr></thead>
+          <tbody>${vocabRows}</tbody>
+        </table>
+      </div>
+    </section>
+  `;
+}
+
+export { addDaysIso };
