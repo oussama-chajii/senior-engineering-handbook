@@ -1,585 +1,323 @@
-# 📝 40-Week Engineering Progress Tracker & Daily Habit Log
+# 📝 Engineering Upgrade Progress Tracker & Study Log
 
-**Owner:** Oussama Chajii  
-**Timeline:** 14 September 2026 – 18 June 2027  
-**Workload:** **10h/week primary** (7h core + 3h AWS) plus one optional 2h Saturday secondary block; Sunday rest  
-**Target Profile:** **Backend-First Cloud / Product Engineer** (PHP, Symfony, API Platform, PostgreSQL, AWS, Docker, CI/CD, Observability, Nuxt, AI)  
-**Continuous Capstone:** **AI Application Assistant**
+**Owner:** Oussama Chajii ([github.com/oussama-chajii](https://github.com/oussama-chajii))  
+**Target Profile:** **Backend, AI & Enterprise Integration Developer**  
+**Cadence:** 12h/week max (10h busy-week min) · Reading-first · Manual advancement (**"I'm finished."**)  
+**Continuous Capstone:** [AI Application Assistant](../curriculum/CAPSTONE_ARCHITECTURE.md)
+
+**Legend:** `- [x]` / 🟢 Learned · 🔨 Concept learned, not built/measured yet · `- [ ]` / ⚪ Still to learn · ▶ Current topic
+
+---
+
+## 📍 Current Position (Synced with Obsidian — Nov 2026)
+
+| Track | Current State | Next Step |
+| :--- | :--- | :--- |
+| **Core Roadmap** | Phase 1 · Weeks 1–3 done ✅ · **▶ Week 4 — Useful Design Patterns** | Continue until explicit "I'm finished" |
+| **AI Engineering** | Eval basics 🟢 · BM25/sparse 🟢 · RAG Sec 5 🟢 · Security Sec 8 🟢 · Hybrid/RRF & eval script 🔨 | **▶ Section 9: AI for SEO** ([AI_ENGINEERING_GUIDE.md](../curriculum/AI_ENGINEERING_GUIDE.md)) |
+| **AWS SAA** | **12%** · Stage 2 · Section 6 (Lectures 47–48 complete) | **▶ Lecture 49: EC2 Placement Groups** ([AWS_SAA_COMPANION.md](../curriculum/AWS_SAA_COMPANION.md)) |
+| **Laravel (Sat)** | **13%** · Project 1 — Task List | Finish Project 1, then optional |
+| **WordPress (Sat)** | **3%** · Postponed (optional) | Only if a target role requires it |
+| **Dynamics 365** | 🔒 Future — blocked by prerequisites | Complete unlock checklist below |
 
 ---
 
 ## 🎯 Quick Navigation
 
-- 📄 [README Master Dashboard](file:///Users/oussama/Desktop/learning/README.md)
-- 🧭 [40-Week Master Curriculum](file:///Users/oussama/Desktop/learning/curriculum/LEARNING_ROADMAP.md)
-- 📈 [Career Growth & Milestones](file:///Users/oussama/Desktop/learning/curriculum/CAREER_GROWTH_PROGRAM.md)
-- 📺 [Video Masterclasses & Docs](file:///Users/oussama/Desktop/learning/curriculum/FREE_VIDEO_COURSES.md)
-- 🧠 [System Architecture Cheat Sheet](file:///Users/oussama/Desktop/learning/curriculum/SENIOR_ARCHITECTURE_CHEAT_SHEET.md)
-- 💼 [Career & Profile Kit](file:///Users/oussama/Desktop/learning/curriculum/CAREER_PROFILE_KIT.md)
-- 💶 [Salary Negotiation Playbook](file:///Users/oussama/Desktop/learning/curriculum/SALARY_NEGOTIATION_PLAYBOOK.md)
-- 🧪 [Week 1 PHP Challenge](file:///Users/oussama/Desktop/learning/exercises/week-01/day1_day2_challenge.php)
-- [Monthly Evidence Tracker](#-monthly-evidence-tracker)
-- [Phase 1: PHP Engineering Foundation (Weeks 1–6)](#-phase-1-php-engineering-foundation-weeks-16)
-- [Phase 2: Symfony, APIs and Data (Weeks 7–14)](#-phase-2-symfony-apis-and-data-weeks-714)
-- [Phase 3: TYPO3 Professional Depth (Weeks 15–17)](#-phase-3-typo3-professional-depth-weeks-1517)
-- [Phase 4: TypeScript, Vue and Nuxt (Weeks 18–21)](#-phase-4-typescript-vue-and-nuxt-weeks-1821)
-- [Phase 5: Cloud, AWS, DevOps and Reliability (Weeks 22–31)](#phase-5-cloud-aws-devops-and-reliability-weeks-2231)
-- [Phase 6: React Native Product Breadth (Weeks 32–34)](#-phase-6-react-native-product-breadth-weeks-3234)
-- [Phase 7: Search, AI and MCP (Weeks 35–37)](#-phase-7-search-ai-and-mcp-weeks-3537)
-- [Phase 8: System Design and Career Launch (Weeks 38–40)](#-phase-8-system-design-and-career-launch-weeks-3840)
-- [Daily Study Log](#-daily-study-log)
+- [README Hub](../README.md) · [Portfolio Tracker](PORTFOLIO_TRACKER.md) · [Master Roadmap](../curriculum/LEARNING_ROADMAP.md)
+- [AI Engineering Guide](../curriculum/AI_ENGINEERING_GUIDE.md) · [AWS SAA Companion](../curriculum/AWS_SAA_COMPANION.md) · [Capstone Architecture](../curriculum/CAPSTONE_ARCHITECTURE.md)
+- [Dynamics 365 Track](../curriculum/DYNAMICS_365_TRACK.md) · [Secondary & Optional Tracks](../curriculum/SECONDARY_AND_OPTIONAL_TRACKS.md) · [Technical Vocabulary](../curriculum/TECHNICAL_VOCABULARY.md)
+- [Phase 1: PHP Foundation](#phase-1--php-engineering-foundation-weeks-16) · [Phase 2: Symfony & Data](#phase-2--symfony-apis--data-weeks-714) · [Phase 3: TYPO3](#phase-3--typo3-professional-depth-weeks-1517) · [Phase 4: TS/Vue/Nuxt](#phase-4--typescript-vue--nuxt-weeks-1821)
+- [Phase 5: Cloud/AWS/DevOps](#phase-5--cloud-aws-devops--reliability-weeks-2231) · [Phase 6: RN (Optional)](#phase-6--react-native-product-breadth-weeks-3234--optional) · [Phase 7: Search/AI/MCP](#phase-7--search-reliable-ai--mcp-weeks-3537--learning-early) · [Phase 8: System Design & Career](#phase-8--system-design--career-launch-weeks-3840) · [Phase 9: Dynamics Unlock](#phase-9--dynamics-365-unlock-checklist-)
+- [Study Log](#study-log)
 
 ---
 
-## 📅 Monthly Evidence Tracker
+## Phase 1 — PHP Engineering Foundation (Weeks 1–6)
 
-| Checkpoint | Target Evidence | Completed? |
-|:---|:---|:---:|
-| **End of Week 4** | PHP tests, static analysis and provider-pattern refactor | ☐ |
-| **End of Week 8** | Symfony request flow and optimized PostgreSQL query plans | ☐ |
-| **End of Week 12** | Secure API, Messenger workers and measured Redis caching | ☐ |
-| **End of Week 16** | TYPO3 architecture, localization and permissions evidence | ☐ |
-| **End of Week 20** | Type-safe Nuxt dashboard connected to the API | ☐ |
-| **End of Week 24** | Production container and CI/CD pipeline | ☐ |
-| **End of Week 28** | AWS networking, compute, RDS/Redis and storage decisions | ☐ |
-| **End of Week 32** | Observable AWS deployment plus React Native foundation | ☐ |
-| **End of Week 36** | Mobile workflow and evaluated AI feature | ☐ |
-| **End of Week 40** | Portfolio, AWS progress/certification, CV and applications | ☐ |
+### Week 1 — Modern PHP and Runtime Basics ✅
+- [x] Constructor property promotion, typed properties, `match`, nullsafe (`?->`), backed enums *(Carried forward ✅)*
+- [x] Custom PHP attributes (`#[Attribute]`) and Reflection API *(Lab: [day3_attributes_reflection.php](../exercises/week-01/day3_attributes_reflection.php))*
+- [x] `Throwable` hierarchy, domain exceptions, and global error handling
+- [x] `readonly`, immutability, enums, and value objects
+- [x] Composer autoloading and package boundaries
+- [x] OPcache mechanics, memory, and Fibers (conceptual level)
+- **Capstone proof:** Typed form-field value objects and domain exceptions for the AI Application Assistant.
 
----
+### Week 2 — Automated Testing and Static Analysis ✅
+- [x] PHPUnit unit and integration tests — **Completed 11 October 2026**
+- [x] Test doubles, fakes, and mocks — **Completed 28 October 2026**
+- [x] PHPStan at a strict practical level (Level 6+) — **Completed 28 October 2026**
+- [x] PHP-CS-Fixer automated coding standards — **Completed 28 October 2026**
+- [x] Mutation-testing concept and useful coverage — **Completed 12 November 2026**
+- **Capstone proof:** Test suite and quality scripts running with one command.
 
-## ☁️ Parallel AWS SAA Companion Track
+> **Week 2 Study Notes:**
+> - **Test doubles:** Stub (`createStub()`) returns prepared data for state testing; Mock (`createMock()`) verifies interactions (`expects(self::once())`, `with(...)`); Fake is a lightweight working implementation (e.g. `InMemoryUserRepository`).
+> - **PHPStan:** Static analysis without execution; target Level 6 (`src/`, `tests/`). Fix the real type bug instead of suppressing warnings. Run `vendor/bin/phpstan analyse`.
+> - **PHP-CS-Fixer:** Formatting consistency (`@Symfony`), not bug detection. Local: `vendor/bin/php-cs-fixer fix --diff` (review diff); CI: `vendor/bin/php-cs-fixer check --diff`.
 
-**Course:** [Ultimate AWS Certified Solutions Architect Associate 2026](https://www.udemy.com/course/aws-certified-solutions-architect-associate-saa-c03/)  
-**Allocation:** 3 hours/week AWS + 7 hours/week core roadmap while active.  
-**Rule:** advance only when Oussama explicitly says **“I’m finished.”**
+### Week 3 — SOLID Through Refactoring ✅
+- [x] Single Responsibility Principle (SRP) — **Completed 13 November 2026**
+- [x] Open/Closed (OCP) and Liskov Substitution (LSP) — **Completed 13 November 2026**
+- [x] Interface Segregation (ISP) and Dependency Inversion (DIP) — **Completed 13 November 2026**
+- [x] Dependency injection and composition (incl. reading a real `services.yaml`) — **Completed 13 November 2026**
+- [x] Recognising oversized services and controllers — **Completed 13 November 2026**
+- [x] Refactoring while preserving behaviour with tests — **Completed 13 November 2026**
+- **Capstone proof:** Refactor one real service and document before/after responsibilities.
 
-- [ ] Stage 1 — Regions/AZs, account, budgets and cost safety → Weeks 22/25
-- [x] Stage 2 — IAM, CLI, EC2 fundamentals and purchasing models → Weeks 22/25/27 *(course lectures completed through Private vs Public vs Elastic IP Hands On)*
-- [ ] **Stage 3 — ENIs, placement groups, EBS, EFS and AMIs → Weeks 27/28 (current: Section 6, lecture 49 — EC2 Placement Groups)**
-- [ ] Stage 4 — ELB, Auto Scaling and Route 53 → Weeks 26/27/31
-- [ ] Stage 5 — RDS, Aurora and ElastiCache → Weeks 8/12/28
-- [ ] Stage 6 — S3, CloudFront and lifecycle → Weeks 14/20/28
-- [ ] Stage 7 — VPC networking → Weeks 22/26
-- [ ] Stage 8 — SQS, SNS, EventBridge, Kinesis and MQ → Weeks 11/13/29
-- [ ] Stage 9 — Lambda, API Gateway, DynamoDB and Step Functions → Weeks 9/11/27/29
-- [ ] Stage 10 — ECR, ECS/Fargate, EKS and App Runner → Weeks 23/24/27/30
-- [ ] Stage 11 — KMS, Secrets Manager, SSM, Cognito, WAF and Shield → Weeks 7/10/14/25/26
-- [ ] Stage 12 — CloudWatch, CloudTrail and Config → Weeks 14/24/31
-- [ ] Stage 13 — HA, backups, migrations and disaster recovery → Weeks 8/14/28/29/31
-- [ ] Stage 14 — Well-Architected, cost optimization, scenario review and timed exams → Weeks 30/31/38–40
+### Week 4 — Useful Design Patterns ▶ Current
+- [ ] Strategy, Factory, Adapter, and Decorator
+- [ ] Command/Handler and event subscriber
+- [ ] Repository as a boundary — not automatic ceremony
+- [ ] Choosing a simple implementation before adding patterns
+- **Capstone proof:** Provider strategy for multiple AI implementations with contract tests.
 
-**Portfolio evidence to collect when practical:**
-
-- [ ] AWS account protected with MFA and budget alarms
-- [ ] IAM role design without application access keys
-- [ ] VPC/ALB/ECS/RDS architecture diagram
-- [ ] Private S3 upload flow using presigned URLs
-- [ ] Symfony Messenger design using SQS and a dead-letter queue
-- [ ] CloudWatch dashboard plus one actionable alarm
-- [ ] Backup/restore runbook with RTO and RPO
-- [ ] Monthly cost estimate and one Well-Architected review
-
-## 🎓 Compact 52-Week Learning Programme
-
-**Purpose:** Build a T-shaped backend/cloud profile: deep PHP/Symfony/PostgreSQL/AWS expertise, strong production engineering, and selective breadth from Laravel, WordPress, Nuxt, AI and mobile.
-
-### Depth priorities
-
-| Depth | Technologies |
-|:---|:---|
-| **Master deeply** | PHP, Symfony, API Platform, PostgreSQL, automated testing, Docker, AWS |
-| **Strong professional capability** | TYPO3, security, CI/CD, messaging, observability |
-| **Build one serious implementation** | Laravel, Nuxt, AI/MCP |
-| **Understand and compare** | WordPress, React Native, Kubernetes |
-| **Postpone deep specialization** | Advanced mobile, deep EKS administration, every WordPress feature |
-
-### Active progress recorded on 28 October 2026
-
-| Track | Current position |
-|:---|:---|
-| **Core** | Mutation testing concepts and coverage metrics |
-| **AWS** | 12%; Section 6; lectures 47–48 complete; next lecture 49, EC2 Placement Groups |
-| **Laravel** | 13%; active eight-week Saturday block; continue Project 1 — Task List |
-| **WordPress** | 3%; paused until the next eight-week secondary block |
-
-### Fixed weekly timetable
-
-| Day | Duration | Focus |
-|:---|---:|:---|
-| Monday | 2h | Core concept |
-| Tuesday | 2h | Core implementation |
-| Wednesday | 2h | AWS course and safe hands-on lab |
-| Thursday | 2h | Core/capstone integration |
-| Friday | 1h + 1h | AWS + weekly core review |
-| Saturday | 2h | One focused secondary course block |
-| Sunday | Rest | No required study |
-| **Weekly total** | **12h** | Core 7h; AWS 3h; one secondary track 2h |
-
-**Busy-week minimum:** preserve 7h core + 3h AWS and skip Saturday.
-
-### Secondary-course blocks
-
-- **Current block — Laravel, eight Saturdays:** work through the projects with deeper attention to REST APIs, authentication/authorization, Eloquent/Doctrine comparisons, queues, caching, testing, and the Job Board.
-- **Next block — WordPress, eight Saturdays:** focus on WordPress-specific PHP, hooks, custom post types, capabilities, REST APIs, plugin development, Gutenberg blocks, security, and TYPO3 comparisons.
-- Alternate Laravel and WordPress blocks only after completing the current eight-week block; never switch both within the same week.
-
-### Compact 52-week order
-
-| Period | Primary outcome | Secondary Saturday block |
-|:---|:---|:---|
-| Weeks 1–8 | PHP testing, quality, SOLID, patterns; AWS EC2→RDS | Laravel |
-| Weeks 9–16 | DDD, Symfony, Doctrine, APIs; AWS S3/messaging/containers | WordPress |
-| Weeks 17–24 | Security, Messenger, caching, production backend; AWS serverless/security/VPC | Laravel |
-| Weeks 25–32 | TYPO3, TypeScript, Nuxt; AWS DR/exam preparation | WordPress |
-| Weeks 33–40 | Docker, CI/CD, AWS deployment and observability | AWS exam + capstone |
-| Weeks 41–46 | Search, reliable AI, MCP | Capstone only |
-| Weeks 47–52 | System design, portfolio, interviews | Weak-area remediation |
-
-### Efficient study rule
-
-For each two-hour session: 10m recall → 35m lesson/video → 55m code or safe lab → 15m production connection → 5m notes.
-
-Record only: plain-language explanation, production problem, when not to use it, one example, related technology, and the most likely mistake.
-
-## 📖 Current Learning Position
-
-- [ ] **Core:** Mutation testing concepts and coverage metrics
-- [ ] **AWS:** Section 6 — EC2 Solutions Architect Associate level; lectures 47–48 complete; next lecture 49, EC2 Placement Groups
-- [ ] **Laravel:** 13%; active eight-week Saturday block; continue Project 1 — Task List
-- [ ] **WordPress:** 3%; paused until the next eight-week secondary block
-- Advance the core topic only after Oussama explicitly says **“I’m finished.”** Course progress advances from the actual Udemy position.
-
----
-
-## 🏛️ Phase 1: PHP Engineering Foundation (Weeks 1–6)
-
-### Week 1: Modern PHP and Runtime Basics
-- [x] Constructor Property Promotion & typed class properties *(Carried forward ✅)*
-- [x] Match expressions vs switch & Nullsafe operator (`?->`) *(Carried forward ✅)*
-- [x] Backed Enums with methods, interfaces & serialization *(Carried forward ✅)*
-- [x] Custom PHP Attributes (`#[Attribute]`) and the Reflection API *(Carried forward ✅)*
-- [x] Throwable hierarchy, custom Domain Exceptions & global error handling
-- [x] `readonly`, immutability, Value Objects & package boundaries
-- [x] OPcache mechanics, memory & Fibers at conceptual level
-- **Deliverable:** Typed form-field value objects and domain exceptions for the AI Form Assistant.
-
-### Week 2: Automated Testing and Static Analysis
-- [x] PHPUnit unit and integration tests setup *(Completed 11 October 2026 ✅)*
-- [x] Test doubles, fakes, and mocks in practice *(Completed 28 October 2026 ✅)*
-- [x] PHPStan at a strict practical level (Level 6+) *(Completed 28 October 2026 ✅)*
-- [x] Automated coding standards with PHP-CS-Fixer *(Completed 28 October 2026 ✅)*
-- [ ] Mutation testing concepts and coverage metrics *(Current reading topic)*
-- **Deliverable:** Test suite and quality scripts that run with one command.
-
-### Week 3: SOLID Through Refactoring
-- [ ] Single Responsibility Principle (SRP) & Single-Action Services
-- [ ] Open/Closed Principle (OCP) & polymorphism without modifying core classes
-- [ ] Liskov Substitution Principle (LSP), return type covariance & argument contravariance
-- [ ] Interface Segregation Principle (ISP) & role interfaces
-- [ ] Dependency Inversion Principle (DIP) & Inversion of Control
-- **Deliverable:** Refactor one real service and document before/after responsibilities.
-
-### Week 4: Useful Design Patterns
-- [ ] Strategy Pattern: Swapping algorithms at runtime
-- [ ] Factory Method, Abstract Factory, and Builder patterns
-- [ ] Adapter Pattern: Wrapping third-party SDKs
-- [ ] Decorator Pattern: Dynamic caching, logging, and metrics wrappers
-- [ ] Command/Handler and Event Subscriber patterns
-- [ ] Repository as a domain boundary (not ceremony)
-- **Deliverable:** Provider strategy for multiple AI implementations with contract tests.
-
-### Week 5: Pragmatic Domain-Driven Design
+### Week 5 — Pragmatic Domain-Driven Design
 - [ ] Ubiquitous language and bounded contexts
-- [ ] Entities vs Value Objects: Invariants and immutability
-- [ ] Aggregates and Aggregate Roots
-- [ ] Domain events vs Application events
-- **Deliverable:** Model the Form, Submission, and Assistance contexts on one page and implement one aggregate.
+- [ ] Entities, value objects, and aggregates
+- [ ] Invariants and domain services
+- [ ] Domain events versus application events
+- **Capstone proof:** Model Document, Application, and Assistance contexts on one page and implement one aggregate.
 
-### Week 6: Modular and Hexagonal Architecture
-- [ ] Domain, application, and infrastructure boundaries (Ports and Adapters)
-- [ ] Request/Response DTOs at API boundaries
-- [ ] Architecture tests and dependency direction enforcement
+### Week 6 — Modular and Hexagonal Architecture
+- [ ] Domain, application, and infrastructure boundaries (Ports & Adapters)
+- [ ] DTOs at API boundaries
+- [ ] Architecture tests and dependency direction
 - [ ] When a conventional layered architecture is enough
-- **Deliverable:** Reorganise one capstone module and write ADR-001 explaining the decision.
-- **Phase 1 Gate:** Run all tests & PHPStan; explain dependency flow without notes.
+- **Capstone proof:** Reorganise one capstone module and write `ADR-001`.
+- **Phase 1 Gate:** All tests and static analysis pass; explain dependency flow without notes. *(Unlocks `legacy-invoice-refactor`)*
 
 ---
 
-## ⚡ Phase 2: Symfony, APIs and Data (Weeks 7–14)
+## Phase 2 — Symfony, APIs & Data (Weeks 7–14)
 
-### Week 7: Symfony Request Lifecycle & Dependency Injection
-- [ ] HTTP Kernel request lifecycle & Kernel events
-- [ ] Service container, autowiring, compiler passes & lazy loading
-- [ ] Custom event subscribers and middleware-like request handling
-- [ ] Environment configuration and runtime secrets
-- **Deliverable:** Request correlation ID, structured logging, and one custom event subscriber.
+### Week 7 — Symfony Request Lifecycle and Dependency Injection
+- [ ] HTTP Kernel request lifecycle
+- [ ] Service container, autowiring, and configuration
+- [ ] Events, subscribers, and middleware-like request handling
+- [ ] Environment configuration and secrets
+- **Capstone proof:** Request correlation ID, structured logging, and one custom event subscriber.
 
-### Week 8: Doctrine and PostgreSQL
-- [ ] Entity mapping and schema migrations
-- [ ] Transactions, ACID properties & isolation levels
-- [ ] B-Tree indexes, composite indexes & `EXPLAIN ANALYZE` profiling
-- [ ] N+1 query detection, eager loading & hydration modes
-- [ ] Optimistic vs Pessimistic locking in high-concurrency flows
-- **Deliverable:** Profile and improve two real queries; record query plans and results.
+### Week 8 — Doctrine and PostgreSQL
+- [ ] Entity mapping and migrations
+- [ ] Transactions and isolation
+- [ ] Indexes and `EXPLAIN ANALYZE`
+- [ ] N+1 detection and query optimisation
+- [ ] Optimistic and pessimistic locking
+- **Capstone proof:** Profile and improve two real queries; record query plans and results.
 
-### Week 9: REST and API Platform
-- [ ] RESTful design principles, HTTP semantics & status codes
-- [ ] API Platform resource design and idempotency
-- [ ] Validation, serialization groups & DTOs
-- [ ] Cursor-based vs offset pagination and filtering
-- [ ] OpenAPI 3.0 contract generation
-- **Deliverable:** Versioned submission API with documented success and error schemas.
+### Week 9 — REST and API Platform
+- [ ] HTTP semantics and status codes
+- [ ] Resource design and idempotency
+- [ ] Validation, serialization groups, and DTOs
+- [ ] Filtering and pagination
+- [ ] OpenAPI-generated contracts
+- **Capstone proof:** Versioned API with documented success and error schemas.
 
-### Week 10: Authentication and Authorization
-- [ ] Sessions vs stateless JWT vs OAuth/OIDC trade-offs
-- [ ] Access/refresh-token lifecycle and rotation
-- [ ] Symfony custom authenticators and object-level Voters
-- [ ] Fine-grained permission checks
-- [ ] Rate limiting (token bucket / sliding window), CORS and CSRF
-- **Deliverable:** Secure authentication plus ownership checks and negative authorization tests.
+### Week 10 — Authentication, Authorization & Enterprise Identity
+- [ ] Sessions, JWT, and OAuth/OIDC trade-offs; access/refresh-token lifecycle
+- [ ] Symfony authenticators, object-level voters, rate limiting, CORS, CSRF
+- [ ] **(new)** OAuth 2.0 / OIDC flows: Authorization Code + PKCE, Client Credentials
+- [ ] **(new)** Microsoft Entra ID (v2.0 endpoints, single/multi-tenant, delegated scopes vs app roles, group overage) & Okta IdP-agnostic design
+- [ ] **(new)** Strict JWT verification (OIDC discovery + JWKS `kid` rotation, `RS256`/`ES256`, `iss`/`aud`/`exp`/`nbf`)
+- [ ] **(new)** Symfony `access_token` OIDC handler & `knpuniversity/oauth2-client-bundle`
+- [ ] **(new)** User-context forwarding (Entra On-Behalf-Of / RFC 8693, strip edge `X-User-*`) & audited `switch_user` impersonation
+- **Capstone proof:** Entra ID SSO for Nuxt admin, JWT-protected API Platform endpoints, negative auth tests, audited impersonation.
 
-### Week 11: Asynchronous Processing
-- [ ] Symfony Messenger transports (Doctrine/Redis/AMQP) and worker scaling
-- [ ] Idempotent message handlers
-- [ ] Retry strategies with exponential backoff
-- [ ] Dead-letter queues (DLQ) and failed job recovery
-- [ ] Outgoing webhooks with HMAC signature verification
-- **Deliverable:** Background AI-processing job with retries, deduplication, and failure recovery.
+### Week 11 — Asynchronous Processing & Resilient Pipelines
+- [ ] Symfony Messenger transports/workers, idempotent handlers, exponential backoff, DLQ, HMAC webhooks
+- [ ] **(new)** State-diffing with candidate index (`source_id`, content hash, `last_seen_at`)
+- [ ] **(new)** Incremental extraction (high-water-mark cursors, periodic reconciliation, deletion tombstones)
+- [ ] **(new)** Transactional checkpoints & crash recovery; idempotent PostgreSQL `INSERT … ON CONFLICT DO UPDATE`
+- [ ] **(new)** Batch processing (`BatchHandlerInterface`, `toIterable()` + `clear()`, memory/time limits)
+- [ ] **(new)** Concurrency control (Symfony Lock & Scheduler) & per-run observability / poison-record quarantine
+- **Capstone proof:** Resumable document-sync pipeline (`source → diff → chunk → embed → Qdrant upsert/delete`) with crash-recovery test.
 
-### Week 12: Caching and Performance
-- [ ] HTTP caching (`Cache-Control`, `ETag`, `stale-while-revalidate`)
-- [ ] Redis data structures, TTL, and cache invalidation patterns
-- [ ] Cache stampede prevention (locks / probabilistic early expiration)
-- [ ] Profiling bottlenecks before optimization
-- [ ] Pagination for high-volume datasets
-- **Deliverable:** Measurable performance improvement to one endpoint with before/after timing.
+### Week 12 — Caching and Performance
+- [ ] Application and HTTP caching
+- [ ] Redis data structures and invalidation
+- [ ] Cache stampede prevention
+- [ ] Profiling before optimisation & pagination for large datasets
+- **Capstone proof:** Measurable improvement on one endpoint with before/after timing.
 
-### Week 13: Backend Test Strategy
-- [ ] Unit, integration, functional, and API contract tests
-- [ ] Test database lifecycle and fixtures
-- [ ] API error-path and boundary testing
-- [ ] Symfony Messenger and external-provider mock testing
-- [ ] OpenAPI compatibility checks
-- **Deliverable:** Automated tests for authentication, form submission, queue failure, and permissions.
+### Week 13 — Backend Test Strategy
+- [ ] Unit, integration, functional, and contract tests
+- [ ] Test database lifecycle, fixtures, API error paths, Messenger/provider tests, OpenAPI compatibility
+- **Capstone proof:** Automated tests for auth, submission, queue failure, and permissions.
 
-### Week 14: Production Backend Readiness
-- [ ] Semantic configuration validation
-- [ ] Structured JSON logging and Sentry error reporting
-- [ ] Liveness and readiness health checks
-- [ ] Secure headers and dependency vulnerability auditing
-- [ ] Database backup, migration safety, and rollback planning
-- **Deliverable:** Backend release checklist plus a staging deployment.
-- **Phase 2 Gate:** Another developer can start the backend, run tests, and consume the API using only the documentation.
+### Week 14 — Production Backend Readiness
+- [ ] Configuration validation, structured logs, error reporting, health/readiness checks
+- [ ] Secure headers, dependency auditing, backup/migration/rollback planning
+- **Capstone proof:** Backend release checklist plus staging deployment.
+- **Phase 2 Gate:** Another developer can start the backend, run tests, and understand the API from repo docs alone. *(Unlocks `webhook-relay`)*
 
 ---
 
-## 🧩 Phase 3: TYPO3 Professional Depth (Weeks 15–17)
+## Phase 3 — TYPO3 Professional Depth (Weeks 15–17)
 
-### Week 15: TYPO3 v13/v14 Architecture
-- [ ] Modern extension structure and dependency injection
-- [ ] PSR-14 event dispatcher and event listeners
-- [ ] TypoScript, site configuration, and routing
-- [ ] Content Blocks and backend configuration
-- [ ] Upgrade-safe extension design
-- **Deliverable:** Document and improve one real custom extension boundary.
+### Week 15 — TYPO3 v13/v14 Architecture
+- [ ] Extension structure, DI, PSR-14 events, TypoScript/site config, Content Blocks, upgrade-safe design
+- **Capstone proof:** Document and improve one real custom extension boundary.
 
-### Week 16: TYPO3 Data, Localization and Permissions
-- [ ] DataHandler and QueryBuilder mechanics
-- [ ] FAL (File Abstraction Layer) references and metadata
-- [ ] Workspaces and language overlays
-- [ ] Backend users, groups, and access control lists
-- [ ] Multisite and translation workflows
-- **Deliverable:** Automated or documented test matrix for language, workspace, and permission behavior.
+### Week 16 — TYPO3 Data, Localization and Permissions
+- [ ] DataHandler, QueryBuilder, FAL references/metadata, workspaces, language overlays, backend ACLs, multisite translations
+- **Capstone proof:** Test matrix for language, workspace, and permission behaviour.
 
-### Week 17: TYPO3 Security and Operations
-- [ ] Extension and core update workflows
-- [ ] Content Security Policy (CSP), consent, and third-party embeds
-- [ ] Form and file upload security
-- [ ] Caching framework, scheduler, and queue workers
-- [ ] Deployment and rollback checks
-- **Deliverable:** Publish an anonymised TYPO3 engineering case study based on a real problem solved.
-- **Phase 3 Gate:** Explain one complex TYPO3 production problem using symptoms, diagnosis, fix, test evidence, and business impact.
+### Week 17 — TYPO3 Security and Operations
+- [ ] Update workflow, CSP/consent/embeds, form/upload security, caching/scheduler/queues, deployment/rollback checks
+- **Capstone proof:** Anonymised TYPO3 engineering case study. *(Unlocks TYPO3 Packagist extension)*
 
 ---
 
-## 🎨 Phase 4: TypeScript, Vue and Nuxt (Weeks 18–21)
+## Phase 4 — TypeScript, Vue & Nuxt (Weeks 18–21)
 
-### Week 18: Advanced TypeScript and API Contracts
-- [ ] Strict mode, narrowing and type predicates
-- [ ] Generics, constraints and discriminated unions
-- [ ] Utility and mapped types
-- [ ] Generated OpenAPI types and type-safe API client
-- [ ] Runtime validation of external API data
-- **Optional proof:** Generated Symfony API client with no untyped response objects.
+### Week 18 — Advanced TypeScript and API Contracts
+- [ ] Strict mode, narrowing, type predicates, generics, discriminated unions, utility/mapped types, generated OpenAPI types
+- **Capstone proof:** Type-safe Symfony API client.
 
-### Week 19: Vue 3 Component Architecture
-- [ ] Reactivity and lifecycle behavior
-- [ ] Composables and component boundaries
-- [ ] Slots and controlled component patterns
-- [ ] Local, shared and server-state separation
-- [ ] Dynamic form renderer
-- **Optional proof:** Reusable form-rendering system.
+### Week 19 — Vue 3 Component Architecture
+- [ ] Reactivity/lifecycle, composables, local/shared/server state separation, dynamic form renderer
+- **Capstone proof:** Reusable dynamic form system.
 
-### Week 20: Nuxt Architecture, Security and Performance
-- [ ] SSR, SSG and client-rendering decisions
-- [ ] `useFetch`, `useAsyncData`, middleware and layouts
-- [ ] Secure cookies, auth and runtime configuration
-- [ ] Error boundaries, SEO and Core Web Vitals
-- [ ] XSS prevention and safe rendering
-- **Optional proof:** Authenticated dashboard with correct SSR and security behavior.
+### Week 20 — Nuxt Architecture, Security and Performance
+- [ ] SSR/SSG/CSR decisions, data fetching, middleware, secure cookies/auth, XSS prevention, error boundaries, Core Web Vitals
+- **Capstone proof:** Secure authenticated dashboard with Entra ID login.
 
-### Week 21: Nuxt Testing, Accessibility and Delivery
-- [ ] Vitest and Vue component tests
-- [ ] Playwright E2E flows
-- [ ] API mocking and failure paths
-- [ ] WCAG, keyboard and screen-reader behavior
-- [ ] Bundle analysis and delivery checks
-- **Optional proof:** Login/form/error/logout E2E flow.
-- **Phase 4 Gate:** Type-safe, accessible, tested and deployable web client.
+### Week 21 — Nuxt Testing, Accessibility and Delivery
+- [ ] Vitest, Vue component tests, Playwright E2E, API failure paths, WCAG/keyboard/screen-reader accessibility
+- **Capstone proof:** Login / form / error / logout E2E flow. *(Unlocks `webhook-relay-admin`)*
 
 ---
 
-## ☁️ Phase 5: Cloud, AWS, DevOps and Reliability (Weeks 22–31)
+## Phase 5 — Cloud, AWS, DevOps & Reliability (Weeks 22–31)
 
-### Week 22: Linux, Networking and TLS
-- [ ] Processes, permissions and signals
-- [ ] DNS, TCP, HTTP and TLS troubleshooting
-- [ ] Reverse proxies, SSH and logs
-- [ ] Firewall and outbound-connection diagnosis
+*Parallel AWS SAA theory tracked in [AWS_SAA_COMPANION.md](../curriculum/AWS_SAA_COMPANION.md).*
 
-### Week 23: Production Containers
-- [ ] Multi-stage PHP-FPM/Nginx images
-- [ ] Non-root execution and health checks
-- [ ] Image, dependency and secret scanning
-- [ ] Resource limits and graceful shutdown
+### Week 22 — Linux, Networking, TLS & Edge Proxy
+- [ ] Processes, permissions, signals, logs, DNS/TCP/HTTP/TLS, SSH/firewalls
+- [ ] **(new)** Caddy & Nginx reverse proxies, automated ACME DNS-01 TLS (`xcaddy` + Route 53/Cloudflare)
+- [ ] **(new)** Payload limits (`max_size` / `client_max_body_size` aligned with PHP), Symfony `trusted_proxies`, HSTS/CSP headers
+- **Capstone proof:** Caddy in front of Symfony with DNS-01 cert, 10 MB limit, trusted-proxy config.
 
-### Week 24: CI/CD and Software Supply Chain
-- [ ] GitHub Actions stages and caching
-- [ ] Automated tests, static analysis and coding standards
-- [ ] Container registry and provenance
-- [ ] Migration safety, approvals and rollback
-- [ ] Dependency auditing and SBOM concepts
+### Week 23 — Production Containers & Network Isolation
+- [ ] Multi-stage PHP-FPM/Nginx images, non-root, health checks, graceful shutdown, vulnerability/secret scanning
+- [ ] **(new)** Multi-bridge isolation (`edge` + `internal: true` `backend` network), Docker/UFW port-publishing pitfall
+- [ ] **(new)** Runtime hardening (`read_only`, `cap_drop: [ALL]`, `no-new-privileges`, secrets, PHP-FPM `pm`/memory alignment)
+- **Capstone proof:** Hardened Compose stack with isolated internal data stores.
 
-### Week 25: AWS Identity, Accounts and Cost Safety
-- [ ] IAM, roles, policies and least privilege
-- [ ] MFA, Identity Center and account separation
-- [ ] Budgets, Cost Explorer and tagging
-- [ ] Secrets Manager and Parameter Store
+### Week 24 — CI/CD and Software Supply Chain
+- [ ] GitHub Actions (tests, static analysis, artifacts), ECR publishing, provenance/SBOM, OIDC AWS auth, safe migrations & rollback
 
-### Week 26: AWS Networking and Traffic
-- [ ] VPC, public/private subnets and routes
-- [ ] Internet Gateway, NAT and VPC endpoints
-- [ ] Security groups and network ACLs
-- [ ] Route 53, ACM and Application Load Balancer
+### Week 25 — AWS Identity, Federation & Cost Safety
+- [ ] Root MFA, IAM least privilege, Identity Center, Budgets/Cost Explorer/tags, KMS, Secrets Manager, SSM
+- [ ] **(new)** IAM Identity Center federated with Entra ID/Okta (SAML 2.0 + SCIM), ALB/API Gateway JWT validation, ECS/GitHub OIDC workload identity
+- **Capstone proof:** Deployment/runtime roles, encrypted secrets, budget alarms, Entra-federated engineer access.
 
-### Week 27: AWS Compute and Container Orchestration
-- [ ] EC2, Auto Scaling and purchasing models
-- [ ] ECR and ECS/Fargate
-- [ ] Lambda trade-offs
-- [ ] Kubernetes/EKS primitives and health probes
-- [ ] EC2 vs Fargate vs Lambda vs EKS decision
+### Week 26 — AWS Networking and Traffic
+- [ ] VPC, subnets, routes, IGW, NAT, endpoints, security groups, NACLs, Route 53, ACM, CloudFront, ALB
+- **Capstone proof:** Public ALB with private Symfony tasks and RDS.
 
-### Week 28: AWS Data and Storage
-- [ ] S3 security, lifecycle and presigned URLs
-- [ ] RDS PostgreSQL, Multi-AZ and replicas
-- [ ] Aurora and DynamoDB trade-offs
-- [ ] ElastiCache Redis
-- [ ] Backup and restore planning
+### Week 27 — AWS Compute and Container Orchestration
+- [ ] EC2, AMIs, Auto Scaling, purchasing models, ECR, ECS/Fargate, Lambda/API Gateway, App Runner, EKS concepts
+- **Capstone proof:** Deploy Symfony to ECS/Fargate + ADR on why EKS is not yet justified.
 
-### Week 29: Resilience and Event-Driven AWS
-- [ ] SQS, SNS and EventBridge
-- [ ] Idempotency, retries and dead-letter queues
-- [ ] High availability and disaster recovery
-- [ ] RTO, RPO and recovery drills
-- [ ] Well-Architected Framework
+### Week 28 — AWS Data and Storage
+- [ ] EBS/EFS/instance store, S3 security/presigned URLs/lifecycle, RDS PostgreSQL Multi-AZ/Proxy, Aurora/DynamoDB trade-offs, ElastiCache, backups
+- **Capstone proof:** Private document upload + RDS/Redis decisions.
 
-### Week 30: Infrastructure as Code
-- [ ] Terraform state, modules and environments
-- [ ] Remote state and secrets
-- [ ] CI plan/review/apply workflow
-- [ ] Drift, imports and safe destruction
+### Week 29 — Resilience and Event-Driven AWS
+- [ ] SQS, SNS, EventBridge, Kinesis, MQ, visibility timeout/DLQ/idempotency, Step Functions, HA/DR/RTO/RPO, Well-Architected
+- **Capstone proof:** Symfony Messenger over SQS with recoverable failure test.
 
-### Week 31: Observability, SLOs and Incident Response
-- [ ] CloudWatch, Sentry and OpenTelemetry
-- [ ] Logs, metrics and traces
-- [ ] SLIs, SLOs and actionable alerts
-- [ ] Cost observability
-- [ ] Incident timeline, postmortem and rollback
-- **Phase 5 Gate:** Deploy, observe, secure and recover the capstone on AWS.
+### Week 30 — Infrastructure as Code
+- [ ] Terraform state/modules/environments, remote state, CI plan/apply, drift/imports/destroy, reading CloudFormation
+- **Capstone proof:** Reproducible non-production AWS environment.
+
+### Week 31 — Observability, SLOs and Incident Response
+- [ ] CloudWatch logs/metrics/dashboards/alarms, CloudTrail/Config, Sentry/OpenTelemetry, SLIs/SLOs, cost review, restore drill
+- **Capstone proof:** Dashboard, alerts, and documented restore drill. *(Unlocks `terraform-symfony-fargate`)*
 
 ---
 
-## 📱 Phase 6: React Native Product Breadth (Weeks 32–34)
-
-### Week 32: React and React Native Foundations
-- [ ] JSX, props, state, effects and hooks
-- [ ] Expo workflow and mobile layout
-- [ ] Expo Router and protected navigation
-
-### Week 33: API Integration and Offline Workflow
-- [ ] TanStack Query and React Hook Form
-- [ ] Secure token storage
-- [ ] Offline drafts and connectivity
-- [ ] Idempotent sync and conflict handling
-- [ ] Camera and file attachments
-
-### Week 34: Mobile Testing and Release
-- [ ] React Native Testing Library
-- [ ] Maestro E2E
-- [ ] Performance and image considerations
-- [ ] EAS Build, signing and release channels
-- [ ] Permission and network-failure paths
-- **Phase 6 Gate:** Mobile demonstrates product breadth; backend/cloud remain primary.
+## Phase 6 — React Native Product Breadth (Weeks 32–34 · Optional)
+*Status: Optional · postponed.*
+- [ ] Week 32: React mental model, Expo workflow, core components, Expo Router
+- [ ] Week 33: TanStack Query, React Hook Form, secure token storage, offline drafts/sync, camera/attachments
+- [ ] Week 34: React Native Testing Library, Maestro, performance, EAS Build/signing
 
 ---
 
-## 🤖 Phase 7: Search, AI and MCP (Weeks 35–37)
+## Phase 7 — Search, Reliable AI & MCP (Weeks 35–37 · Learning Early)
+*Full 11-section checklist and study notes in [AI_ENGINEERING_GUIDE.md](../curriculum/AI_ENGINEERING_GUIDE.md).*
 
-### Week 35: Search Systems
-- [ ] PostgreSQL full-text search (`tsvector`, `tsquery`) & trigram indexing (`pg_trgm`)
-- [ ] Inverted indexes, term frequency, and BM25 scoring concepts
-- [ ] Multi-faceted search filters and aggregations
-- [ ] OpenSearch / Elasticsearch trade-offs vs PostgreSQL
-- [ ] Search relevance evaluation and test sets
-- **Deliverable:** Hybrid form/template search with a relevance test set.
+### Week 35 — Search Systems: Lexical, Vector & Hybrid
+- [x] Inverted indexes and BM25 / sparse vectors in Qdrant — **Completed 13 November 2026**
+- [x] Evaluation basics: golden dataset, `hit@k`, `MRR` (🔨 eval script not built yet)
+- [ ] PostgreSQL full-text/trigram search, facets, OpenSearch trade-offs
+- [ ] Dense embeddings in depth (`bge-m3`, `multilingual-e5`, TEI self-hosting), `pgvector` vs Qdrant in depth
+- [ ] Hybrid search implementation (concept 🔨 RRF learned 13 Nov 2026) + metadata permission pre-filtering + `recall@k` / `nDCG` + search ADR
 
-### Week 36: Reliable LLM Integration
-- [ ] Structured outputs with strict JSON schema validation
-- [ ] Streaming responses via Server-Sent Events (SSE)
-- [ ] Prompt engineering, system instructions, and version management
-- [ ] Timeouts, retries, fallbacks, and token budgeting
-- [ ] Prompt injection defense and sensitive data redaction
-- [ ] Objective evaluation test suite (accuracy, latency, cost)
-- **Deliverable:** Evaluated form-assistance feature with cost, latency, and quality measurements.
+### Week 36 — Reliable LLM Integration
+- [x] Structured outputs & JSON schema validation (concept 🟢)
+- [x] Prompt injection (direct & indirect) & DSGVO/GDPR data protection — **Completed 30 November 2026**
+- [ ] Streaming responses, prompt/version management, timeouts/retries/fallbacks, token/cost budgets, log redaction, automated eval suite
 
-### Week 37: RAG, Agents and MCP
-- [ ] Vector embeddings, high-dimensional math, and chunking strategies
-- [ ] Vector storage with `pgvector` and similarity search
-- [ ] Hybrid retrieval (BM25 + vector search) and cited answers
-- [ ] Agent/tool boundaries and human approval points
-- [ ] Model Context Protocol (MCP) tools, resources, and transports
-- [ ] Audit logging and least-privilege tool execution
-- **Deliverable:** Cited knowledge assistant or MCP tool integration with evaluation set and threat model.
-- **Phase 7 Gate:** Show measured usefulness against a baseline and prove safe error handling.
+### Week 37 — RAG, Agents & MCP Servers
+- [x] Embeddings, Markdown heading chunking & overlap, RAG basics (🟢)
+- [x] Query rewriting, context assembly, source citations & uncertainty handling — **Completed 30 November 2026**
+- [x] MCP AuthN (OAuth 2.1), server-side AuthZ, read-only defaults & human approval for writes — **Completed 30 November 2026**
+- [ ] Cross-encoder re-ranking (`FlashRank` concept 🔨), parent/child chunks, Entra group → Qdrant payload filters, RAG regression eval
+- [ ] MCP server in PHP/Symfony (official SDK), Streamable HTTP behind ALB, tool sandboxing, MCP gateway & enterprise Claude integration
 
 ---
 
-## 💎 Phase 8: System Design and Career Launch (Weeks 38–40)
-
-### Week 38: System Design Fundamentals
-- [ ] Requirements gathering, constraints, and capacity calculations
-- [ ] Modular monolith vs microservices trade-offs
-- [ ] Stateless services, load balancing, and horizontal scaling
-- [ ] Consistency, distributed transactions, and event-driven messaging
-- [ ] High availability, failure modes, and recovery strategies
-- **Deliverable:** 45-minute architectural design for the AI Application Assistant, including trade-offs.
-
-### Week 39: Portfolio and Professional Proof
-- [ ] Professional project README with architecture diagrams
-- [ ] Architecture Decision Records (ADRs) and API examples
-- [ ] Demo video (3–5 min) and UI screenshots (web & mobile)
-- [ ] Measured results and performance benchmarks
-- [ ] Repository cleanup (zero secrets, clean git history, 1-command setup)
-- **Deliverable:** Public-ready portfolio repository and one concise case-study page.
-
-### Week 40: Applications and Interviews
-- [ ] Backend and full-stack technical question mastery
-- [ ] React vs Vue comparison and architectural trade-offs
-- [ ] 4-Step System Design interview framework execution
-- [ ] Behavioral STAR stories from real professional work
-- [ ] Bilingual project explanations (German & English)
-- [ ] CV, LinkedIn profile update, and salary negotiation strategy
-- **Deliverable:** Final CV/LinkedIn, 5 tailored applications, and 2 recorded mock interviews.
-- **Final Gate:** Apply when you can demonstrate the deployed system, defend its architecture, show automated tests, and explain 3 difficult engineering challenges you solved.
+## Phase 8 — System Design & Career Launch (Weeks 38–40)
+- [ ] Week 38: 45-minute end-to-end system design defense of AI Application Assistant
+- [ ] Week 39: Full-path trust-boundary diagram, core ADRs, threat model, evidence pack, 3 case studies, clean repos
+- [ ] Week 40: DE/EN *Lebenslauf*, keyword alignment, 2-minute live demo, 5 tailored applications, 2 mock interviews
 
 ---
 
-## 📓 Daily Study Log
+## Phase 9 — Dynamics 365 Unlock Checklist 🔒
+*Full syllabus in [DYNAMICS_365_TRACK.md](../curriculum/DYNAMICS_365_TRACK.md).*
 
-### Date: 2026-09-06 | Days 1 & 2 (Completed 🎉)
+**Backend Prerequisites:**
+- [x] Mutation testing (Wk 2) · [x] SOLID (Wk 3)
+- [ ] Design patterns (Wk 4) · [ ] DDD (Wk 5) · [ ] Hexagonal (Wk 6) · [ ] Symfony DI (Wk 7) · [ ] Doctrine/PG (Wk 8) · [ ] API Platform (Wk 9) · [ ] Auth/SSO (Wk 10) · [ ] Messenger/Pipelines (Wk 11) · [ ] Testing & Prod Security (Wks 13–14)
 
-- **Topic Studied:** `PHP 8.3+ Constructor Property Promotion, Match Expressions & Nullsafe Operator`
-- **Core Concepts Understood:**
-  1. **Constructor Property Promotion:** Eliminates redundant property declarations and `$this->...` boilerplate.
-  2. **Match Expression:** Strict, type-safe return expression replacing switch statements.
-  3. **Nullsafe Operator (`?->`):** Short-circuits nested null checks into clean 1-liners.
-- **Hands-On Code Challenge:**
-  - Solved and verified: `exercises/week-01/day1_day2_challenge.php` (All test cases passing ✅).
+**AWS Prerequisites:**
+- [ ] IAM · [ ] EC2 · [ ] EBS/EFS · [ ] ELB/ASG · [ ] RDS · [ ] S3 · [ ] VPC · [ ] SQS · [ ] ECS/Fargate · [ ] CloudWatch
 
 ---
 
-### Date: 2026-09-14 | Day 3 (Completed 🎉)
+## Study Log
 
-- **Topic Studied:** `PHP 8.3+ Custom Attributes (#[Attribute]) & Reflection API`
-- **Core Concepts Understood:**
-  1. **Custom Attribute Definition (`#[Attribute]`):** Using `#[Attribute(Attribute::TARGET_PROPERTY)]` with flags (`Attribute::IS_REPEATABLE`) to create type-safe metadata decorators.
-  2. **Reflection API Inspection:** Using `ReflectionClass`, `getProperties()`, and `ReflectionAttribute::newInstance()` to inspect class metadata dynamically without manual registries.
-  3. **Declarative Architecture:** Using attributes for zero-boilerplate schema generation and constraint validation for the capstone *AI Application Assistant*.
-- **Hands-On Code Challenge:**
-  - Solved and verified: `exercises/week-01/day3_attributes_reflection.php` (All 4/4 test cases passing ✅).
+### 2026-09-06 — Week 1 Days 1–2 ✅
+- **Completed:** PHP 8.3+ Constructor Property Promotion, Match Expressions, Nullsafe Operator, Backed Enums.
+- **Lab:** [exercises/week-01/day1_day2_challenge.php](../exercises/week-01/day1_day2_challenge.php) (All tests passing).
 
----
+### 2026-09-14 — Week 1 Day 3 ✅
+- **Completed:** Custom PHP Attributes (`#[Attribute]`) & Reflection API.
+- **Lab:** [exercises/week-01/day3_attributes_reflection.php](../exercises/week-01/day3_attributes_reflection.php) (4/4 tests passing).
 
-### Date: 2026-09-15 | Day 4 (Next Active Session)
+### 2026-09-24 to 2026-10-11 — Week 1 Completed & PHPUnit Testing ✅
+- **Completed:** `Throwable` hierarchy & domain exceptions, `readonly`/immutability/Value Objects, Composer autoloading, OPcache/Fibers, and PHPUnit unit/integration testing (11 Oct 2026).
+- **PHPUnit concepts covered:** Arrange–Act–Assert & behavioural naming; success/failure/boundary paths & data providers; deterministic tests (explicit time/config/state); fixtures & builders; unit vs Symfony integration vs API Platform functional boundaries; dedicated test DBs, rollback, auth & error-path checks.
 
-- **Topic to Study:** `Throwable hierarchy, custom Domain Exceptions & global error handling`
-- **Study Goal:**
-  - Learn when to use custom domain exceptions vs generic runtime exceptions.
-  - Implement domain-level exception types for invalid form submissions in the AI Form Assistant capstone.
-- **Deliverable Progress:**
-  - Typed form-field value objects and domain exceptions.
-- **Daily Reflection & Key Takeaways:**
-  - *(To be logged after session)*
+### 2026-10-28 — Week 2 Testing & Static Analysis ✅
+- **Completed:** Test doubles (`createStub()`, `createMock()`, fakes), PHPStan Level 6+, PHP-CS-Fixer (`@Symfony`, `fix` vs `check`).
 
----
+### 2026-11-12 — Week 2 Completed + Programme Revision ✅
+- **Completed:** Mutation testing concepts & coverage metrics (Infection / MSI).
+- **Programme:** Split Obsidian notes into modular tracks (`00`–`08`), integrated AWS SAA, AI Engineering Guide, and future Phase 9 Dynamics 365 track.
 
-### Date: 2026-10-11 | PHPUnit Unit and Integration Testing (Completed 🎉)
+### 2026-11-13 — Week 3 Completed + Sparse/Hybrid Search + Mix Rule ✅
+- **Completed:** Full Week 3 — SOLID Through Refactoring (SRP, OCP, LSP, ISP, DIP, DI/`services.yaml`, safe test-backed refactoring).
+- **AI Track:** Completed BM25 & sparse vectors in Qdrant; learned Hybrid Search + RRF concept (`prefetch` + `fusion: "rrf"`).
+- **Cadence:** Adopted weekly Mix Rule (Mon/Tue AI, Wed AWS, Thu Core, Fri review, Sat secondary).
 
-- **Topic completed:** PHPUnit unit and integration testing setup
-- **Learning mode:** Reading-first
-- **Concepts covered:**
-  1. Arrange–Act–Assert and behavioural test naming.
-  2. Success paths, failure paths, boundaries and data providers.
-  3. Deterministic tests using explicit time, configuration and isolated state.
-  4. Test fixtures and builders for readable setup.
-  5. Unit, Symfony integration and API Platform functional test boundaries.
-  6. Dedicated test databases, rollback, authentication and API error-path checks.
-- **Next core topic:** Test doubles, fakes, and mocks in practice.
-
----
-
-### Date: 2026-10-28 | Test Doubles, Fakes and Mocks (Completed 🎉)
-
-- **Topic completed:** Test doubles, fakes, and mocks in practice
-- **Learning mode:** Short explanation plus commented PHPUnit examples
-- **Concepts covered:**
-  1. Stubs provide controlled return values for tests.
-  2. Mocks verify interactions such as arguments and call counts.
-  3. Fakes provide lightweight working implementations such as in-memory repositories.
-  4. Failure paths can be simulated through dependency exceptions.
-  5. The least complicated double that proves the required behaviour should be preferred.
-- **Next core topic:** PHPStan at a strict practical level (Level 6+).
-
----
-
-### Date: 2026-10-28 | PHPStan Level 6 (Completed 🎉)
-
-- **Topic completed:** PHPStan static analysis at a strict practical level
-- **Summary checklist:**
-  1. Static analysis checks code for possible bugs without running it.
-  2. `phpstan.neon.dist` configures PHPStan to analyse `src/` and `tests/` at Level 6.
-  3. `vendor/bin/phpstan analyse` runs the configured scan.
-- **Next core topic:** Automated coding standards with PHP-CS-Fixer or PHP_CodeSniffer.
-
----
-
-### Date: 2026-10-28 | PHP-CS-Fixer (Completed 🎉)
-
-- **Topic completed:** Automated coding standards with PHP-CS-Fixer
-- **Summary checklist:**
-  1. PHP-CS-Fixer enforces shared formatting rules; it does not check application correctness.
-  2. `.php-cs-fixer.dist.php` configures `src/`, `tests/`, and the `@Symfony` ruleset.
-  3. `vendor/bin/php-cs-fixer fix --diff` changes files locally; review `git diff` afterwards.
-  4. `vendor/bin/php-cs-fixer check --diff` performs a read-only CI check.
-- **Next core topic:** Mutation testing concepts and coverage metrics.
+### 2026-11-30 — AI RAG Section 5 & Security Section 8 Completed ✅
+- **Completed:** Query rewriting, context assembly, source citations & "I don't know" grounding; MCP OAuth 2.1 AuthN, server-side AuthZ, direct/indirect prompt-injection defenses, DSGVO/GDPR data boundaries.
+- **Artifact:** Added [Technical Vocabulary & Phrases Cheat Sheet](../curriculum/TECHNICAL_VOCABULARY.md).
+- **Next Active Sessions:** Core **Week 4 (Useful Design Patterns)** · AI **Section 9 (AI for SEO)** · AWS **Lecture 49 (EC2 Placement Groups)**.

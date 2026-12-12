@@ -1,109 +1,96 @@
-# 💼 Career & Profile Positioning Kit
+# 💼 Career & Profile Positioning Kit (EN / DE)
 
-This kit gives you the **authentic LinkedIn headlines, "About Me" narratives, and Google XYZ impact bullet points** to position yourself as a high-impact **Backend-First Full-Stack / Product Engineer (€75,000 – €110,000+)** in the European and German-speaking (DACH) tech markets.
-
----
-
-## 🎯 Quick Navigation
-
-- [1. High-Converting LinkedIn Headlines](#1-high-converting-linkedin-headlines)
-- [2. The High-Impact "About Me" Section](#2-the-high-impact-about-me-section)
-- [3. Experience Section: Google XYZ Impact Bullets](#3-experience-section-google-xyz-impact-bullets)
-- [4. Top Skills to List for Recruiter Search Algorithms](#4-top-skills-to-list-for-recruiter-search-algorithms)
-- [5. Scripts for Responding to Inbound Recruiters](#5-scripts-for-responding-to-inbound-recruiters)
+**Back to:** [README.md](../README.md) · [LEARNING_ROADMAP.md](LEARNING_ROADMAP.md) · [SALARY_NEGOTIATION_PLAYBOOK.md](SALARY_NEGOTIATION_PLAYBOOK.md)  
+**Synced with:** Obsidian `07 System Design & Career Launch` (November 2026)
 
 ---
 
-## 1. High-Converting LinkedIn Headlines
+## 🎯 Target Profile & Honest Positioning
 
-### Option A: Standard Full-Stack & Backend Focus (Recommended)
+> **Target Profile: Backend, AI & Enterprise Integration Developer**  
+> Backend developer specializing in PHP, Symfony, secure APIs, AWS cloud applications, reliable AI integrations, MCP servers, and Microsoft Dynamics 365/Dataverse integrations.
 >
-> **Backend-First Full-Stack Engineer | PHP, Symfony, API Platform, TypeScript, Nuxt & React Native | Docker, CI/CD and AI Integration**
+> **Honest Title Boundary:** Do not present yourself as Senior Developer, AI/ML Engineer, Dynamics Architect, or SAP Consultant until real production responsibility supports that title.
 
-### Option B: Product Engineer Focus
->
-> **Product Engineer (Backend-First) | Symfony & PostgreSQL | Nuxt 3 & React Native Mobile | Cloud & Pragmatic AI**
-
-### Option C: Bilingual / DACH Market Focus (German / English)
->
-> **Full-Stack Software Engineer (PHP, Symfony, Nuxt 3, React Native) | Enterprise CMS (TYPO3) & Cloud Systems**
-
----
-
-## 2. The High-Impact "About Me" Section
-
-Copy and adapt this text for your LinkedIn **About** summary:
-
-```markdown
-I am a Backend-First Full-Stack & Product Engineer with a strong foundation in PHP, Symfony, API Platform, and PostgreSQL, complemented by modern frontend (Vue/Nuxt 3) and mobile development (React Native & Expo).
-
-I focus on building reliable, well-tested, and secure applications from database architecture to user interface. Over my career, I have engineered custom enterprise platforms (TYPO3 v12–v14), high-throughput Symfony APIs, background processing queues with Symfony Messenger, and automated CI/CD deployment pipelines.
-
-🚀 Core Competencies:
-• Backend & Data: PHP 8.3+, Symfony 7, API Platform, PostgreSQL (query optimization, indexing, transactions), Redis, Hexagonal Architecture & DDD.
-• Web & Mobile Frontend: TypeScript, Vue 3, Nuxt 3 (SSR/Universal), React Native & Expo (offline sync, SecureStore), Tailwind CSS.
-• DevOps & Cloud: Multi-stage Docker, GitHub Actions CI/CD, Terraform, Nginx, Sentry & APM observability.
-• Quality & Testing: PHPUnit, PHPStan (strict levels), Vitest, Playwright, Maestro mobile E2E.
-• Pragmatic AI: Structured LLM output schemas, pgvector RAG, Model Context Protocol (MCP) integrations, and cost/latency evaluations.
-
-I believe in shipping clean, tested software that solves real business problems without unnecessary complexity.
-```
+### Target Positions
+- Backend Developer — PHP / Symfony
+- Backend Developer with AI Focus
+- AI Integration Developer / Applied AI Engineer (Backend Focus)
+- API Integration Developer / Enterprise Integration Developer
+- ERP / CRM Integration Developer
+- Business Applications Developer
+- Junior Dynamics 365 Developer / Dataverse & Power Platform Developer *(after Phase 9)*
 
 ---
 
-## 3. Experience Section: Google XYZ Impact Bullets
+## 1. LinkedIn Headlines (EN / DE)
 
-Use the **Google XYZ Formula**: *Accomplished [X], as measured by [Y], by doing [Z]*.
+- **EN:** `Backend, AI & Integration Developer | PHP, Symfony, AWS, Docker | LLM, MCP, Dynamics 365 & Dataverse`
+- **DE:** `Backend-, KI- & Integrationsentwickler | PHP, Symfony, AWS, Docker | LLM, MCP, Dynamics 365 & Dataverse`
 
-### Backend & API Engineering Bullets
-
-- **`[X]`** Built and optimized versioned RESTful APIs with Symfony and API Platform **`[Y]`** handling high-volume requests with sub-100ms response times **`[Z]`** through PostgreSQL B-Tree indexing, query plan profiling (`EXPLAIN ANALYZE`), and Redis multi-level caching.
-- **`[X]`** Offloaded heavy processing workloads **`[Y]`** reducing main request latency by 65% **`[Z]`** by architecting asynchronous message queues with Symfony Messenger, dead-letter recovery, and exponential retry strategies.
-- **`[X]`** Implemented secure authentication and authorization systems **`[Y]`** ensuring zero unauthorized access regressions **`[Z]`** using rotated HttpOnly refresh cookies, RS256 JWT tokens, and fine-grained Symfony Voter permissions.
-
-### Frontend & Mobile Engineering Bullets
-
-- **`[X]`** Engineered an offline-capable mobile application with React Native and Expo **`[Y]`** enabling 100% uninterrupted offline data capture **`[Z]`** utilizing local persistence, background synchronization queues, and idempotent API endpoints.
-- **`[X]`** Developed accessible, type-safe web dashboards in Nuxt 3 and TypeScript **`[Y]`** achieving 95+ Core Web Vitals score **`[Z]`** through Server-Side Rendering (SSR), custom composables, and automated Vitest/Playwright test suites.
-
-### DevOps, Quality & Practical AI Bullets
-
-- **`[X]`** Automated continuous integration and deployment pipelines using GitHub Actions **`[Y]`** decreasing deployment release cycles from hours to minutes **`[Z]`** with automated PHPStan static analysis, unit/integration testing, and Docker container builds.
-- **`[X]`** Integrated structured LLM assistance into business workflows **`[Y]`** delivering 98% schema compliance with measurable cost control **`[Z]`** by enforcing JSON schemas, streaming Server-Sent Events (SSE), and evaluating test sets against baselines.
+> Add **"Dynamics 365 & Dataverse"** to the live profile only after [Phase 9](DYNAMICS_365_TRACK.md) has real project evidence.
 
 ---
 
-## 4. Top Skills to List for Recruiter Search Algorithms
+## 2. CV Bullets (Evidence-Backed — Replace Every `[placeholder]` With Measured Values)
 
-Pin the top 3 on your LinkedIn profile:
+> **Rule:** Keep a bullet only once its proof artifact exists. Never invent numbers.
 
-1. **PHP (PHP 8.3+)** *(Top 1)*
-2. **Symfony** *(Top 2)*
-3. **API Platform / REST APIs** *(Top 3)*
-4. PostgreSQL
-5. Nuxt.js / Vue.js
-6. React Native / Expo
-7. TypeScript
-8. Docker & Containerization
-9. CI/CD (GitHub Actions)
-10. TYPO3 CMS
-11. Redis
-12. Automated Testing (PHPUnit / Vitest)
+### 🇬🇧 English CV Bullets
+- Designed and built an AI application assistant on Symfony / API Platform and PostgreSQL, with hybrid search (BM25 + dense vectors in Qdrant) over `[N]` documents that raised `recall@10` from `[x]%` to `[y]%` compared with keyword search.
+- Implemented enterprise SSO with Microsoft Entra ID (OAuth 2.0 / OIDC, PKCE), strict JWT verification with JWKS key rotation, and On-Behalf-Of user-context forwarding — no shared service credentials between components.
+- Built an MCP gateway enabling Claude to query internal data with per-user permissions, schema-validated sandboxed tools, human approval for write actions, and a complete audit trail.
+- Engineered a resumable document-sync pipeline (Symfony Messenger, state-diffing candidate index, transactional checkpoints) processing `[N]` records per run; recovers from crashes without duplicates and cut reprocessing by `[x]%`.
+- Hardened edge and runtime: Caddy reverse proxy with automated ACME DNS-01 TLS, request payload limits, and Docker multi-network isolation exposing only ports `80/443`.
+- Delivered on AWS (`eu-central-1`) with Terraform, ECS/Fargate, RDS PostgreSQL, SQS, and GitHub Actions OIDC deployments — p95 latency `[x] ms`, cost `€[x]/month`, verified restore in `[x]` minutes.
+- Kept AI features GDPR-aware: self-hosted multilingual embeddings, EU-region data, permission-filtered retrieval, and automated evaluation gates against regressions.
+- TYPO3: `[diagnosed and fixed production problem X in TYPO3 v13 for client type Y, reducing Z by N%]` (from Week 17 case study).
+- *(After Phase 9)* Integrated a Symfony application with Microsoft Dynamics 365/Dataverse via the Web API and webhooks: asynchronous Messenger sync with retries, dead-letter handling, and idempotent upserts — `[N]` records synced, `[x]%` of temporary failures recovered automatically.
+
+### 🇩🇪 German CV Bullets (Lebenslauf)
+- Konzeption und Entwicklung eines KI-Assistenten mit Symfony, API Platform, PostgreSQL und Qdrant; Hybrid-Suche (BM25 + Vektorsuche) steigerte `Recall@10` von `[x] %` auf `[y] %`.
+- Einführung von Enterprise-SSO mit Microsoft Entra ID (OAuth 2.0 / OIDC) inklusive JWT-Validierung, Schlüsselrotation und sicherer Weitergabe des Benutzerkontexts.
+- Entwicklung eines MCP-Gateways zur sicheren Anbindung von Claude an interne Daten — mit Berechtigungsprüfung pro Nutzer, Sandboxing und Audit-Log.
+- Aufbau einer wiederanlauffähigen Synchronisations-Pipeline (Symfony Messenger, State-Diffing, Checkpoints) ohne Datenverlust oder Duplikate nach Abbrüchen.
+- Absicherung von Edge und Containern: Caddy mit automatisiertem DNS-01-TLS, Payload-Limits und isolierten Docker-Netzwerken.
+- *(Nach Phase 9)* Integration einer Symfony-Anwendung mit Microsoft Dynamics 365/Dataverse über Web API und Webhooks: asynchrone Synchronisation mit Symfony Messenger, Retries, Dead-Letter-Handling und idempotenten Upserts.
 
 ---
 
-## 5. Scripts for Responding to Inbound Recruiters
+## 3. Evidence Map
 
-### When a Recruiter Reaches Out on LinkedIn
->
+| CV Claim | Proof Artifact | Built In |
+| :--- | :--- | :---: |
+| Enterprise SSO & JWT | Negative-auth test suite, identity ADR | Weeks 10, 25 |
+| Resilient sync pipeline | Crash-recovery test, per-run report | Weeks 11, 29 |
+| Edge & container security | `Caddyfile`, Compose `internal: true` networks, external port scan | Weeks 22, 23 |
+| Hybrid search | Evaluation table (lexical vs dense vs hybrid) | Week 35 |
+| MCP gateway | Threat model, audit-log demo, 2-minute video | Week 37 |
+| AWS delivery | Terraform repository, CloudWatch dashboard, restore drill | Weeks 24–31 |
+| Dynamics / Dataverse integration | Sync tests (success, retry, DLQ, duplicate), audit log, failed-sync alarm | Phase 9 |
+
+---
+
+## 4. 2026 German Market Alignment & Keyword Strategy
+
+The German IT market rewards specialists who can design, test, deploy, and operate production systems reliably — favouring backend/cloud depth over shallow breadth:
+- **Primary Core:** PHP 8.x, Symfony, API Platform, PostgreSQL, automated testing, security.
+- **Cloud Expansion:** AWS (`eu-central-1`), Docker, GitHub Actions CI/CD, Terraform, observability.
+- **Professional Evidence:** TYPO3 v13/v14 work translated into architecture and incident case studies.
+- **Product Breadth:** Nuxt 3 / TypeScript admin UIs (React Native optional).
+- **Differentiator:** Measurable AI integration — Qdrant hybrid search, permission-aware RAG, MCP servers — with Entra ID SSO and GDPR-aware handling.
+- **Enterprise Add-On (Future):** Dynamics 365 / Dataverse, C#/.NET, Power Platform ALM.
+- **Target Companies:** SaaS product companies, agencies with enterprise clients, Mittelstand digital units, and AI-integration consultancies.
+
+---
+
+## 5. Inbound Recruiter Response Script
+
 > *"Hi [Recruiter Name],*  
-> *Thank you for reaching out! The role at [Company Name] sounds interesting.*  
-> *To ensure we are aligned on expectations before scheduling a call, could you share:*  
->
-> 1. *The core tech stack and architecture focus (e.g., Symfony / PostgreSQL / Nuxt / Mobile)?*  
-> 2. *The approved budget / salary range for this position?*  
-> 3. *The remote work policy?*  
->  
-> *Looking forward to hearing from you!*  
+> *Thank you for reaching out — the role at [Company Name] sounds interesting.*  
+> *Before scheduling a call, could you share:*  
+> *1. The core tech stack and architecture focus (e.g., Symfony / PostgreSQL / AWS / AI or Enterprise Integration)?*  
+> *2. The approved salary band for this position?*  
+> *3. The remote/hybrid work policy?*  
 > *Best regards,*  
 > *Oussama"*
