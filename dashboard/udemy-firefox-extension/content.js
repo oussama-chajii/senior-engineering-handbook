@@ -7,6 +7,7 @@
   let lastUrl = window.location.href;
   let debounceTimer = null;
   let pendingDelta = 0;
+  let pendingDurationMinutes = 0;
   let lastUncheckedTitle = '';
   let lastUncheckedUrl = '';
 
@@ -120,6 +121,16 @@
     );
   }
 
+  function extractRowDurationMinutes(row) {
+    if (!row) return 5;
+    const txt = row.innerText || row.textContent || '';
+    const hrMin = txt.match(/(\d+)\s*hr\s*(\d+)\s*min/i);
+    if (hrMin) return Number(hrMin[1]) * 60 + Number(hrMin[2]);
+    const minOnly = txt.match(/(\d+)\s*min/i);
+    if (minOnly) return Math.max(1, Number(minOnly[1]));
+    return 5;
+  }
+
   function extractRowUrl(row) {
     if (!row) return '';
     const link = row.querySelector('a[href*="/learn/lecture/"], a[href*="/course/"]');
@@ -167,7 +178,7 @@
     return { title: activeTitle, url: extractRowUrl(activeRow) || window.location.href };
   }
 
-  function extractProgress(delta = 0, forcedNextTitle = '', forcedNextUrl = '') {
+  function extractProgress(delta = 0, durationMinutes = 0, forcedNextTitle = '', forcedNextUrl = '') {
     const url = window.location.href;
     const course = detectCourse(url);
     if (!course) return null;
@@ -183,6 +194,7 @@
       course,
       auto: true,
       delta,
+      durationMinutes,
       justCompleted: delta > 0,
       nextLecture,
       resumeUrl,
@@ -195,13 +207,15 @@
 
   async function syncNow(showToastOnSync) {
     const delta = pendingDelta;
+    const durationMinutes = pendingDurationMinutes;
     const forcedNextTitle = lastUncheckedTitle;
     const forcedNextUrl = lastUncheckedUrl;
     pendingDelta = 0;
+    pendingDurationMinutes = 0;
     lastUncheckedTitle = '';
     lastUncheckedUrl = '';
 
-    const payload = extractProgress(delta, forcedNextTitle, forcedNextUrl);
+    const payload = extractProgress(delta, durationMinutes, forcedNextTitle, forcedNextUrl);
     if (!payload) return;
 
     const fp = JSON.stringify([
@@ -258,13 +272,16 @@
     'change',
     (e) => {
       if (e.target?.matches?.('input[type="checkbox"]')) {
+        const row = findCurriculumRow(e.target);
+        const mins = extractRowDurationMinutes(row);
         if (e.target.checked) {
           pendingDelta += 1;
+          pendingDurationMinutes += mins;
           lastUncheckedTitle = '';
           lastUncheckedUrl = '';
         } else {
           pendingDelta -= 1;
-          const row = findCurriculumRow(e.target);
+          pendingDurationMinutes -= mins;
           lastUncheckedTitle = extractRowTitle(row);
           lastUncheckedUrl = extractRowUrl(row);
         }
@@ -279,7 +296,12 @@
     'ended',
     (e) => {
       if (e.target?.tagName === 'VIDEO') {
+        const activeNode =
+          document.querySelector('[aria-current="true"]') ||
+          document.querySelector('[class*="curriculum-item-link--is-current"]');
+        const mins = extractRowDurationMinutes(findCurriculumRow(activeNode));
         pendingDelta += 1;
+        pendingDurationMinutes += mins;
         lastUncheckedTitle = '';
         lastUncheckedUrl = '';
         scheduleSync(1800, true);
