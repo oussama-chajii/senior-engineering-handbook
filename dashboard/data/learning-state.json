@@ -49,7 +49,7 @@
         "note": "Rest & consolidation"
       }
     },
-    "lastUpdated": "2026-12-12T21:40:55.127Z"
+    "lastUpdated": "2026-12-12T22:34:28.802Z"
   },
   "phases": [
     {
@@ -3138,7 +3138,11 @@
       "term": "Adapter vs. Decorator",
       "meaning": "Adapter: translates a different vendor SDK interface into your clean interface. Decorator: wraps the same interface to add logging or caching.",
       "analogy": "Travel plug adapter (translates) vs. warm sleeve on a coffee cup (same cup, extra layer).",
-      "phrase": "We isolate each AI SDK behind an Adapter and add logging or caching around it with a Decorator."
+      "phrase": "We isolate each AI SDK behind an Adapter and add logging or caching around it with a Decorator.",
+      "intervalDays": 14,
+      "nextReview": "2026-12-26",
+      "lastReviewed": "2026-12-12",
+      "reps": 1
     },
     {
       "id": "v-41",
@@ -3146,7 +3150,11 @@
       "term": "Rethrowing Exceptions (throw $e;)",
       "meaning": "After logging an error inside catch, re-sending the error upward so the caller or queue worker knows it failed.",
       "analogy": "Waiter telling the kitchen the plate broke instead of bringing an empty plate and saying \"All done!\"",
-      "phrase": "A logging Decorator must log the failure and rethrow $e so Messenger retries and fallbacks still trigger."
+      "phrase": "A logging Decorator must log the failure and rethrow $e so Messenger retries and fallbacks still trigger.",
+      "intervalDays": 14,
+      "nextReview": "2026-12-26",
+      "lastReviewed": "2026-12-12",
+      "reps": 1
     }
   ],
   "hotSeatQa": [
