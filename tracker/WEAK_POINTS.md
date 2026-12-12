@@ -6,13 +6,9 @@
 
 ---
 
-## 🔥 Due for Spaced Review (3)
+## 🔥 Due for Spaced Review (0)
 
-| Topic | Track | Confidence | Next Review | Exact Gap | 1-Line Rule |
-| :--- | :--- | :---: | :---: | :--- | :--- |
-| Hybrid Search + RRF in Qdrant | AI Engineering | 2/3 | 2026-12-12 | Concept and Qdrant prefetch+RRF formula learned (13 Nov), not yet implemented or benchmarked on a collection. | Use named dense + sparse BM25 vectors and merge ranks via score = sum(1 / (60 + rank)) — never sum raw cosine and BM25 scores. |
-| Cross-Encoder Re-Ranking (FlashRank) | AI Engineering | 2/3 | 2026-12-12 | Understands scout vs detective mental model, not yet built or measured against baseline MRR. | Add a re-ranker when hit@10 is high but MRR is low; a re-ranker cannot rescue a document that was never in the candidate set. |
-| Semantic Keyword Clustering (K-Means vs HDBSCAN) | AI Engineering | 1/3 | 2026-12-12 | High-level SEO concept learned; needs hands-on cluster quality evaluation and HDBSCAN practice. | Embed keywords with multilingual bge-m3 and cluster by search intent so one authoritative page owns each cluster. |
+_No weak points currently due for review._
 
 ## 🔨 Build Gap Queue — Concept Learned, Not Built/Measured Yet (9)
 
@@ -28,14 +24,16 @@
 | Week 35 — Search Systems: Lexical, Vector & Hybrid | Search relevance evaluation (golden dataset, hit@k, MRR, recall@k, nDCG) | — |
 | Week 37 — RAG, Agents & MCP Servers | Cross-encoder re-ranking (FlashRank) | — |
 
-## 📋 All Tracked Weak Points (6)
+## 📋 All Tracked Weak Points (8)
 
 | Topic | Track | Status | Confidence | Reviews | Next Review | 1-Line Rule |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| Hybrid Search + RRF in Qdrant | AI Engineering | 🟡 Explainable | 2/3 | 0 | 2026-12-12 | Use named dense + sparse BM25 vectors and merge ranks via score = sum(1 / (60 + rank)) — never sum raw cosine and BM25 scores. |
-| Cross-Encoder Re-Ranking (FlashRank) | AI Engineering | 🟡 Explainable | 2/3 | 0 | 2026-12-12 | Add a re-ranker when hit@10 is high but MRR is low; a re-ranker cannot rescue a document that was never in the candidate set. |
+| Rethrowing Exceptions in Decorators (throw $e) | Core Roadmap | 🟡 Explainable | 2/3 | 0 | 2026-12-15 | Log the error inside catch and always write throw $e; so callers and Symfony Messenger know it failed and can retry. |
+| SOLID DIP — Inject Interfaces Instead of new ConcreteClient() | Core Roadmap | 🟡 Explainable | 2/3 | 0 | 2026-12-15 | Pass an interface into __construct() instead of calling new ConcreteClient() inside a service, so providers stay swappable and testable. |
+| Hybrid Search + RRF in Qdrant | AI Engineering | 🔴 Shaky | 1/3 | 1 | 2026-12-13 | Use named dense + sparse BM25 vectors and merge ranks via score = sum(1 / (60 + rank)) — never sum raw cosine and BM25 scores. |
+| Cross-Encoder Re-Ranking (FlashRank) | AI Engineering | 🟢 Solid | 3/3 | 1 | 2027-01-11 | Add a re-ranker when hit@10 is high but MRR is low; a re-ranker cannot rescue a document that was never in the candidate set. |
 | RAG Evaluation Script (hit@k & MRR Baseline) | AI Engineering | 🟡 Explainable | 2/3 | 0 | 2026-12-13 | Always measure retrieval first on 30–50 real user questions before tuning prompts, chunking, or re-rankers. |
-| Semantic Keyword Clustering (K-Means vs HDBSCAN) | AI Engineering | 🔴 Shaky | 1/3 | 0 | 2026-12-12 | Embed keywords with multilingual bge-m3 and cluster by search intent so one authoritative page owns each cluster. |
+| Semantic Keyword Clustering (K-Means vs HDBSCAN) | AI Engineering | 🟢 Solid | 3/3 | 1 | 2026-12-22 | Embed keywords with multilingual bge-m3 and cluster by search intent so one authoritative page owns each cluster. |
 | Search Intent Classifier + Confusion Matrix | AI Engineering | 🔴 Shaky | 1/3 | 0 | 2026-12-13 | Enforce structured output schema, then score accuracy and inspect the confusion matrix on a labelled dataset. |
 | Gateway Dynamic Tool Router & Composite Tools | AI Engineering | 🟡 Explainable | 2/3 | 0 | 2026-12-14 | Only add dynamic routing when metrics show tool confusion or token bloat; prefer composite tools for predictable multi-API flows. |
 
@@ -43,6 +41,7 @@
 
 | Date | Track | Hours | Topic | Notes |
 | :---: | :--- | :---: | :--- | :--- |
+| 2026-12-12 | Core Roadmap | 1.5h | Week 4: Strategy, Factory, Adapter & Decorator (Symfony #[AutowireIterator]) | Completed lesson + 4-question quiz in easy English; clarified Adapter vs Decorator and rethrowing exceptions (throw $e) in logging decorators. |
 | 2026-11-30 | AI Engineering | 2h | AI Section 5 RAG + Section 8 Security (AuthN/AuthZ & Prompt Injection) | Completed query rewriting, citations, MCP OAuth 2.1, and 4 prompt-injection locks. |
 | 2026-11-13 | Core Roadmap | 2h | Week 3: SOLID Through Refactoring + BM25/Sparse Vectors | Completed all SOLID topics and learned Qdrant sparse vectors & RRF. |
 | 2026-11-12 | Core Roadmap | 2h | Week 2: Mutation Testing (Infection / MSI) | Completed Week 2 and split programme into Obsidian tracks. |

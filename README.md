@@ -14,7 +14,7 @@
 
 | Track | Current State | Next Action |
 | :--- | :--- | :--- |
-| **Core Roadmap** | Phase 1 · Weeks 1–3 complete ✅ · **▶ Week 4 — Useful Design Patterns** | Continue Strategy, Factory, Adapter, Decorator, Command/Handler, Repository |
+| **Core Roadmap** | Phase 1 · Weeks 1–3 + Wk 4 Patterns (1/4) ✅ · **▶ Week 4 — Command/Handler & event subscriber** | Continue Command/Handler & event subscriber, then Repository boundary |
 | **AI Engineering** | Eval basics 🟢 · BM25 & sparse vectors 🟢 · RAG Section 5 🟢 · Security Section 8 🟢 · Hybrid/RRF & eval script 🔨 | **▶ Section 9: AI for SEO** ([AI_ENGINEERING_GUIDE.md](curriculum/AI_ENGINEERING_GUIDE.md)) |
 | **AWS SAA** | **12%** · Stage 2 · Section 6 (Lectures 47–48 complete) | **▶ Lecture 49: EC2 Placement Groups** ([AWS_SAA_COMPANION.md](curriculum/AWS_SAA_COMPANION.md)) |
 | **Laravel (Secondary)** | **13%** · Project 1 — Task List | Finish Project 1, then optional ([SECONDARY_AND_OPTIONAL_TRACKS.md](curriculum/SECONDARY_AND_OPTIONAL_TRACKS.md)) |

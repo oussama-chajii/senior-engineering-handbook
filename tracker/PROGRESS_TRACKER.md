@@ -13,7 +13,7 @@
 
 | Track | Current State | Next Step |
 | :--- | :--- | :--- |
-| **Core Roadmap** | Phase 1 · Weeks 1–3 done ✅ · **▶ Week 4 — Useful Design Patterns** | Continue until explicit "I'm finished" |
+| **Core Roadmap** | Phase 1 · Weeks 1–3 + Strategy/Factory/Adapter/Decorator ✅ · **▶ Week 4 — Command/Handler & event subscriber** | Continue until explicit "I'm finished" |
 | **AI Engineering** | Eval basics 🟢 · BM25/sparse 🟢 · RAG Sec 5 🟢 · Security Sec 8 🟢 · Hybrid/RRF & eval script 🔨 | **▶ Section 9: AI for SEO** ([AI_ENGINEERING_GUIDE.md](../curriculum/AI_ENGINEERING_GUIDE.md)) |
 | **AWS SAA** | **12%** · Stage 2 · Section 6 (Lectures 47–48 complete) | **▶ Lecture 49: EC2 Placement Groups** ([AWS_SAA_COMPANION.md](../curriculum/AWS_SAA_COMPANION.md)) |
 | **Laravel (Sat)** | **13%** · Project 1 — Task List | Finish Project 1, then optional |
@@ -67,11 +67,17 @@
 - **Capstone proof:** Refactor one real service and document before/after responsibilities.
 
 ### Week 4 — Useful Design Patterns ▶ Current
-- [ ] Strategy, Factory, Adapter, and Decorator
-- [ ] Command/Handler and event subscriber
+- [x] Strategy, Factory, Adapter, and Decorator — **Completed 12 December 2026**
+- [ ] ▶ Command/Handler and event subscriber
 - [ ] Repository as a boundary — not automatic ceremony
 - [ ] Choosing a simple implementation before adding patterns
 - **Capstone proof:** Provider strategy for multiple AI implementations with contract tests.
+
+> **Week 4 Study Notes (Strategy, Factory, Adapter & Decorator):**
+> - **Strategy:** different classes doing the same job behind one interface (like Google Maps: Car, Bike, Walk).
+> - **Factory:** one helper picking the right Strategy (`#[AutoconfigureTag]` + `#[AutowireIterator]` in Symfony 7).
+> - **Adapter:** translates a third-party SDK's *different* interface into *your* clean interface (travel plug).
+> - **Decorator:** wraps the *same* interface to add logging/timing/caching; always rethrow errors (`throw $e;`) after logging so callers and Messenger retries know it failed.
 
 ### Week 5 — Pragmatic Domain-Driven Design
 - [ ] Ubiquitous language and bounded contexts
@@ -320,4 +326,8 @@
 ### 2026-11-30 — AI RAG Section 5 & Security Section 8 Completed ✅
 - **Completed:** Query rewriting, context assembly, source citations & "I don't know" grounding; MCP OAuth 2.1 AuthN, server-side AuthZ, direct/indirect prompt-injection defenses, DSGVO/GDPR data boundaries.
 - **Artifact:** Added [Technical Vocabulary & Phrases Cheat Sheet](../curriculum/TECHNICAL_VOCABULARY.md).
-- **Next Active Sessions:** Core **Week 4 (Useful Design Patterns)** · AI **Section 9 (AI for SEO)** · AWS **Lecture 49 (EC2 Placement Groups)**.
+
+### 2026-12-12 — Week 4: Strategy, Factory, Adapter & Decorator Completed ✅
+- **Completed:** Strategy, Factory (`#[AutoconfigureTag]` + `#[AutowireIterator]` in Symfony 7), Adapter (wrapping vendor SDKs), and Decorator (logging/caching with `throw $e;` rethrow).
+- **Spaced Recall Logged:** Added *SOLID DIP* and *Rethrowing Exceptions in Decorators (`throw $e;`)* to [WEAK_POINTS.md](WEAK_POINTS.md) for 3-day review (`2026-12-15`).
+- **Next Active Sessions:** Core **Week 4 (Command/Handler & event subscriber)** · AI **Section 9 (AI for SEO)** · AWS **Lecture 49 (EC2 Placement Groups)**.

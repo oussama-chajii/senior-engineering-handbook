@@ -1,7 +1,7 @@
 # 🧠 Technical Vocabulary & Phrases Cheat Sheet
 
 **Back to:** [README.md](../README.md) · [AI_ENGINEERING_GUIDE.md](AI_ENGINEERING_GUIDE.md) · [LEARNING_ROADMAP.md](LEARNING_ROADMAP.md)  
-**Updated:** 30 November 2026
+**Updated:** 12 December 2026
 
 A plain-language reference of every key technical term from Core PHP (Weeks 1–3) plus AI Engineering, RAG, MCP, Agent Harness, Evaluation, and Security — with everyday analogies and meeting-ready phrases.
 
@@ -82,7 +82,7 @@ A plain-language reference of every key technical term from Core PHP (Weeks 1–
 
 ---
 
-## 7. Core PHP & Architecture Phrases (Weeks 1–3 Completed)
+## 7. Core PHP & Architecture Phrases (Weeks 1–4)
 
 | Technical Word / Phrase | Simple Meaning | Everyday Analogy | Phrase to Keep in Mind |
 | :--- | :--- | :--- | :--- |
@@ -91,3 +91,6 @@ A plain-language reference of every key technical term from Core PHP (Weeks 1–
 | **PHPStan vs PHP-CS-Fixer** | **PHPStan:** Finds type bugs/null issues without executing code.<br>**PHP-CS-Fixer:** Enforces formatting (`@Symfony`). | **PHPStan = Building Inspector.**<br>**PHP-CS-Fixer = Painter.** | *"Fix the real type issue PHPStan reports rather than suppressing it; let PHP-CS-Fixer handle style."* |
 | **Mutation Testing** | Injecting tiny code bugs (`>` → `>=`) to test whether PHPUnit assertions fail ("kill the mutant"). | **Testing a smoke alarm** with real smoke. | *"Line coverage only proves code executed; mutation testing proves assertions catch bugs."* |
 | **SOLID & Dependency Injection (DI)** | Passing dependencies via `__construct(LoggerInterface $logger)` instead of calling `new FileLogger()` inside. | **A standard wall socket** instead of hard-wiring a lamp to a power plant. | *"Depend on interfaces and inject dependencies through the constructor so implementations stay swappable and testable."* |
+| **Strategy & Factory** | **Strategy:** different classes doing the same job behind one interface.<br>**Factory:** one helper picking and returning the right Strategy. | **Google Maps route mode** (Car/Bike/Walk) + **hotel reception** calling the right car. | *"We pick Gemini or Ollama at runtime using a Factory wired with Symfony `#[AutowireIterator]`."* |
+| **Adapter vs. Decorator** | **Adapter:** translates a **different** vendor SDK interface into your clean interface.<br>**Decorator:** wraps the **same** interface to add logging or caching. | **Travel plug adapter** (translates) vs. **warm sleeve on a coffee cup** (same cup, extra layer). | *"We isolate each AI SDK behind an Adapter and add logging or caching around it with a Decorator."* |
+| **Rethrowing Exceptions (`throw $e;`)** | After logging an error inside `catch`, re-sending the error upward so the caller or queue worker knows it failed. | **Waiter telling the kitchen** the plate broke instead of bringing an empty plate and saying *"All done!"* | *"A logging Decorator must log the failure and rethrow `$e` so Messenger retries and fallbacks still trigger."* |

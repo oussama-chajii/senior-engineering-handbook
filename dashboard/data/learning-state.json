@@ -7,7 +7,11 @@
     "weeklyMinHours": 6,
     "weeklyMaxHours": 10,
     "cadenceMode": "Flexible Rotation (Core -> AI -> AWS)",
-    "rotationOrder": ["Core Roadmap", "AI Engineering", "AWS SAA"],
+    "rotationOrder": [
+      "Core Roadmap",
+      "AI Engineering",
+      "AWS SAA"
+    ],
     "mixSchedule": {
       "Monday": {
         "track": "AI Engineering",
@@ -45,7 +49,7 @@
         "note": "Rest & consolidation"
       }
     },
-    "lastUpdated": "2026-12-12T18:46:17.695Z"
+    "lastUpdated": "2026-12-12T19:32:53.946Z"
   },
   "phases": [
     {
@@ -331,16 +335,16 @@
             {
               "id": "p1w4-1",
               "title": "Strategy, Factory, Adapter and Decorator",
-              "status": "todo",
-              "completedDate": "",
+              "status": "done",
+              "completedDate": "2026-12-12",
               "confidence": 3,
               "isNew": false,
-              "isCurrent": true,
+              "isCurrent": false,
               "notes": {
-                "what": "",
-                "why": "",
-                "whenNot": "",
-                "example": ""
+                "what": "Strategy swaps algorithms behind one interface; Factory picks/creates the right one; Adapter translates an external SDK into your interface; Decorator wraps the same interface to add logging or caching.",
+                "why": "Lets you add new AI providers (Gemini, Ollama, Claude) without editing core business logic, and makes unit testing fast without real API calls.",
+                "whenNot": "Skip Strategy/Factory when you only have one implementation; keep Decorator stacks shallow (1-2 layers).",
+                "example": "GeminiProviderAdapter + OllamaProviderAdapter wrapped in LoggingLlmProvider (with throw $e) and resolved by LlmProviderFactory via Symfony #[AutowireIterator]."
               }
             },
             {
@@ -350,7 +354,7 @@
               "completedDate": "",
               "confidence": 1,
               "isNew": false,
-              "isCurrent": false,
+              "isCurrent": true,
               "notes": {
                 "what": "",
                 "why": "",
@@ -2621,6 +2625,30 @@
   },
   "weakPoints": [
     {
+      "id": "wp-rethrow-20261212",
+      "topic": "Rethrowing Exceptions in Decorators (throw $e)",
+      "track": "Core Roadmap",
+      "status": "weak-point",
+      "gap": "Initial quiz confusion (12 Dec 2026) about why catch blocks in a logging Decorator must rethrow $e instead of returning [].",
+      "rule": "Log the error inside catch and always write throw $e; so callers and Symfony Messenger know it failed and can retry.",
+      "confidence": 2,
+      "nextReview": "2026-12-15",
+      "reviewCount": 0,
+      "history": []
+    },
+    {
+      "id": "wp-dip-20261212",
+      "topic": "SOLID DIP — Inject Interfaces Instead of new ConcreteClient()",
+      "track": "Core Roadmap",
+      "status": "weak-point",
+      "gap": "Forgot during cold recall (12 Dec 2026) why calling new OpenAiClient($key) inside a service breaks Dependency Inversion.",
+      "rule": "Pass an interface into __construct() instead of calling new ConcreteClient() inside a service, so providers stay swappable and testable.",
+      "confidence": 2,
+      "nextReview": "2026-12-15",
+      "reviewCount": 0,
+      "history": []
+    },
+    {
       "id": "wp-1",
       "topic": "Hybrid Search + RRF in Qdrant",
       "track": "AI Engineering",
@@ -2764,6 +2792,14 @@
       "hours": 2,
       "topic": "AI Section 5 RAG + Section 8 Security (AuthN/AuthZ & Prompt Injection)",
       "notes": "Completed query rewriting, citations, MCP OAuth 2.1, and 4 prompt-injection locks."
+    },
+    {
+      "id": "ss-2026-12-12-w4",
+      "date": "2026-12-12",
+      "track": "Core Roadmap",
+      "hours": 1.5,
+      "topic": "Week 4: Strategy, Factory, Adapter & Decorator (Symfony #[AutowireIterator])",
+      "notes": "Completed lesson + 4-question quiz in easy English; clarified Adapter vs Decorator and rethrowing exceptions (throw $e) in logging decorators."
     }
   ],
   "weeklyReviews": [
@@ -2888,6 +2924,30 @@
       "meaning": "Injecting tiny code bugs (> to >=) to check if unit tests actually fail.",
       "analogy": "Testing a smoke alarm by blowing real smoke at it.",
       "phrase": "Line coverage only proves code executed; mutation testing proves assertions catch bugs."
+    },
+    {
+      "id": "v-w4-1",
+      "category": "Core PHP & Architecture",
+      "term": "Strategy & Factory",
+      "meaning": "Strategy = different classes doing the same job behind one interface; Factory = one helper picking and returning the right Strategy.",
+      "analogy": "Google Maps route mode (Car/Bike/Walk) + hotel reception calling the right car for you.",
+      "phrase": "We pick Gemini or Ollama at runtime using a Factory wired with Symfony #[AutowireIterator]."
+    },
+    {
+      "id": "v-w4-2",
+      "category": "Core PHP & Architecture",
+      "term": "Adapter vs. Decorator",
+      "meaning": "Adapter translates a different third-party SDK interface into your clean interface; Decorator wraps the same interface to add logging or caching.",
+      "analogy": "Travel plug adapter (translates) vs warm sleeve on a coffee cup (same cup, extra layer).",
+      "phrase": "We isolate each AI SDK behind an Adapter and add logging or caching around it with a Decorator."
+    },
+    {
+      "id": "v-w4-3",
+      "category": "Core PHP & Architecture",
+      "term": "Rethrowing Exceptions (throw $e)",
+      "meaning": "After logging an error inside catch, passing the error upward so the caller or Messenger worker knows it failed.",
+      "analogy": "Waiter telling the kitchen the plate broke instead of bringing an empty plate and saying all done.",
+      "phrase": "A logging Decorator must log the failure and rethrow $e so Messenger retries and fallbacks still trigger."
     }
   ],
   "hotSeatQa": [
@@ -3246,6 +3306,40 @@
       "correctIndex": 1,
       "explanation": "AWS never moves customer data out of the region you deploy to. Choosing eu-central-1 (Frankfurt) satisfies German data-residency expectations and minimizes latency.",
       "rule": "Deploy German/EU workloads to eu-central-1 (Frankfurt) for DSGVO residency and low DACH latency."
+    },
+    {
+      "id": "q-php-9",
+      "track": "Core Roadmap",
+      "topic": "Rethrowing Exceptions in Decorators (throw $e)",
+      "difficulty": "Core Wk 4",
+      "question": "In a LoggingLlmProvider Decorator, what goes wrong if you catch an exception, log it, and return [] instead of writing throw $e;?",
+      "codeSnippet": "catch (\\Throwable $e) {\n    $this->logger->error($e->getMessage());\n    return []; // <-- bug!\n}",
+      "options": [
+        "PHP throws a syntax error",
+        "The error is hidden, so callers and Symfony Messenger think the job succeeded and never retry",
+        "The logger refuses to write to disk",
+        "Redis cache gets cleared automatically"
+      ],
+      "correctIndex": 1,
+      "explanation": "Returning [] swallows the error and pretends extraction succeeded with 0 fields. Writing throw $e; logs the error AND tells the caller or Messenger worker to retry or fall back.",
+      "rule": "Log the error inside catch and always write throw $e; so callers and Symfony Messenger know it failed."
+    },
+    {
+      "id": "q-php-10",
+      "track": "Core Roadmap",
+      "topic": "Symfony Factory Wiring (#[AutowireIterator])",
+      "difficulty": "Core Wk 4",
+      "question": "In Symfony 7, how do you make LlmProviderFactory automatically receive every new class implementing LlmProviderInterface without editing services.yaml?",
+      "codeSnippet": "#[AutoconfigureTag('app.llm_provider')]\ninterface LlmProviderInterface { ... }",
+      "options": [
+        "Use global variables inside index.php",
+        "Add #[AutoconfigureTag] on the interface and #[AutowireIterator] on the Factory constructor iterable parameter",
+        "Extend AbstractController in every provider",
+        "Hard-code new GeminiProvider() inside the Factory"
+      ],
+      "correctIndex": 1,
+      "explanation": "#[AutoconfigureTag] tags every implementation automatically, and #[AutowireIterator] injects all tagged services into the Factory constructor.",
+      "rule": "Pair #[AutoconfigureTag] on the Strategy interface with #[AutowireIterator] in the Factory constructor."
     }
   ],
   "microLabs": [
