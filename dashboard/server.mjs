@@ -362,12 +362,268 @@ async function pushProgressToGithub(repoRoot) {
   return { ok: true, pushed: true, commit, files: changedFiles, message: `Pushed progress to GitHub (${commit})` };
 }
 
+export function exportWeeklyReviewToObsidian(summary, targetDir) {
+  const resolvedDir = path.resolve(targetDir);
+  fs.mkdirSync(resolvedDir, { recursive: true });
+  const weekOf = String(summary.weekOf || new Date().toISOString().slice(0, 10)).replace(/[^0-9-]/g, '') || new Date().toISOString().slice(0, 10);
+  const filePath = path.resolve(resolvedDir, `Week-${weekOf}.md`);
+  if (!filePath.startsWith(resolvedDir + path.sep)) {
+    throw new Error('Invalid weekly review path.');
+  }
+
+  const radarLines = (summary.skillRadar || [])
+    .map((ax) => `- **${ax.label}:** ${ax.value}% (${ax.detail})`)
+    .join('\n');
+
+  const md = [
+    '---',
+    `title: ${yamlEscape(`Weekly Review — ${weekOf}`)}`,
+    `week_of: ${weekOf}`,
+    `hours_this_week: ${Number(summary.hoursThisWeek || 0)}`,
+    `senior_readiness: ${Number(summary.seniorReadiness || 0)}`,
+    'tags: [programme, weekly-review]',
+    '---',
+    '',
+    '← [[Learning Dashboard|Learning Dashboard]] · [[Programme Tracker.base|Tracker Base]]',
+    '',
+    `# Weekly Wins — Week of ${weekOf}`,
+    '',
+    `- **Study hours:** ${Number(summary.hoursThisWeek || 0)}h (last week: ${Number(summary.hoursLastWeek || 0)}h)`,
+    `- **Core topics finished this week:** ${Number(summary.topicsDoneThisWeek || 0)}`,
+    `- **AWS SAA progress:** ${summary.awsProgress || '—'}`,
+    `- **Flashcards mastered (14d+):** ${Number(summary.vocabMastered || 0)} / ${Number(summary.vocabTotal || 0)}`,
+    `- **Senior readiness score:** ${Number(summary.seniorReadiness || 0)}%`,
+    '',
+    '## 5-Axis Skill Radar',
+    radarLines || '- No radar data yet.',
+    '',
+    '## Next Study Block',
+    `> ${summary.nextAction || 'Follow Next in Rotation in Learning OS.'}`,
+    '',
+  ].join('\n');
+
+  atomicWrite(filePath, md);
+  return filePath;
+}
+
+function resolveGeminiBin() {
+  const candidates = [
+    process.env.GEMINI_CLI_BIN,
+    path.join(path.dirname(process.execPath), 'gemini'),
+    '/Users/oussama/.nvm/versions/node/v24.16.0/bin/gemini',
+    '/opt/homebrew/bin/gemini',
+    '/usr/local/bin/gemini',
+  ].filter(Boolean);
+  for (const bin of candidates) {
+    if (fs.existsSync(bin)) return bin;
+  }
+  return 'gemini';
+}
+
+function extractJsonObject(text) {
+  const cleaned = String(text || '')
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  const start = cleaned.indexOf('{');
+  const end = cleaned.lastIndexOf('}');
+  if (start === -1 || end === -1 || end <= start) {
+    throw new Error('Gemini did not return valid JSON.');
+  }
+  return JSON.parse(cleaned.slice(start, end + 1));
+}
+
+async function runGeminiCliJson(prompt, repoRoot, timeoutMs = 45000) {
+  const bin = resolveGeminiBin();
+  const extraPaths = [
+    path.dirname(process.execPath),
+    '/Users/oussama/.nvm/versions/node/v24.16.0/bin',
+    '/opt/homebrew/bin',
+  ];
+  const envPath = [...extraPaths, process.env.PATH || ''].filter(Boolean).join(':');
+
+  const { stdout } = await execFileAsync(
+    bin,
+    ['--skip-trust', '--approval-mode', 'plan', '-o', 'json', '-p', prompt],
+    {
+      cwd: repoRoot,
+      env: { ...process.env, PATH: envPath, NO_COLOR: '1' },
+      timeout: timeoutMs,
+      maxBuffer: 2 * 1024 * 1024,
+    }
+  );
+
+  const envelope = extractJsonObject(stdout);
+  if (envelope.error) {
+    throw new Error(envelope.error.message || 'Gemini CLI returned an error.');
+  }
+  return extractJsonObject(envelope.response || '');
+}
+
+async function gradeFlashcardWithGeminiCli({ term, userAnswer, meaning, analogy, phrase }, repoRoot, aiRunner = runGeminiCliJson) {
+  const prompt = [
+    'You are a friendly Senior Backend & AI Engineer mentor.',
+    'Use very easy B1 English (short, simple sentences).',
+    'Grade the student flashcard answer against the official meaning. The student may write in English or German.',
+    `Term: ${term}`,
+    `Official meaning: ${meaning}`,
+    analogy ? `Analogy: ${analogy}` : '',
+    phrase ? `Reference meeting phrase: ${phrase}` : '',
+    `Student answer: ${userAnswer}`,
+    'Return ONLY a single valid JSON object (no markdown, no extra text) with these exact keys:',
+    '{"verdict":"Correct"|"Almost"|"Needs work","right":"1 short sentence on what is right","missing":"1 short sentence on what is missing or say Nothing important missing.","interviewSentence":"1 simple, natural English sentence they can say in a work meeting","suggestedGrade":"hard"|"good"|"easy"}',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const graded = await aiRunner(prompt, repoRoot);
+  const allowedVerdicts = ['Correct', 'Almost', 'Needs work'];
+  const allowedGrades = ['hard', 'good', 'easy'];
+  return {
+    verdict: allowedVerdicts.includes(graded.verdict) ? graded.verdict : 'Almost',
+    right: String(graded.right || 'Good attempt.').slice(0, 320),
+    missing: String(graded.missing || 'Compare with the plain meaning below.').slice(0, 320),
+    interviewSentence: String(graded.interviewSentence || phrase || '').slice(0, 320),
+    suggestedGrade: allowedGrades.includes(graded.suggestedGrade) ? graded.suggestedGrade : 'good',
+  };
+}
+
+async function generateQuizWithGeminiCli(state, trackFilter, repoRoot, aiRunner = runGeminiCliJson) {
+  const weakTopics = (state.weakPoints || [])
+    .filter((w) => w.confidence <= 2)
+    .slice(0, 6)
+    .map((w) => `${w.topic} (${w.track}): ${w.gap}`);
+
+  const recentCore = [];
+  for (const p of state.phases || []) {
+    for (const w of p.weeks || []) {
+      for (const t of w.topics || []) {
+        if (t.status === 'done') recentCore.push(`Week ${w.week}: ${t.title}`);
+      }
+    }
+  }
+  const existingTitles = (state.quizzes || []).slice(-12).map((q) => q.question.slice(0, 80));
+  const targetTrack = ['Core Roadmap', 'AI Engineering', 'AWS SAA'].includes(trackFilter)
+    ? trackFilter
+    : 'Mix of Core Roadmap, AI Engineering, and AWS SAA';
+
+  const prompt = [
+    'You are a Senior Backend, AI & AWS mentor writing practical multiple-choice quiz questions.',
+    'Use very easy B1 English (short, clear sentences).',
+    `Focus track: ${targetTrack}`,
+    weakTopics.length ? `Student weak points to target: ${weakTopics.join(' | ')}` : '',
+    recentCore.length ? `Recently completed Core topics: ${recentCore.slice(-6).join(', ')}` : '',
+    `Current AWS lecture: ${state.awsTrack?.nextLecture || 'EC2 / ENI / Placement Groups'}`,
+    existingTitles.length ? `Do NOT repeat these recent questions: ${existingTitles.join(' ; ')}` : '',
+    'Generate EXACTLY 5 brand-new multiple-choice questions.',
+    'Return ONLY a single valid JSON object (no markdown) with this exact shape:',
+    '{"questions":[{"track":"Core Roadmap"|"AI Engineering"|"AWS SAA","difficulty":"Intermediate"|"Senior","topic":"Short topic name","question":"Clear question in easy English","codeSnippet":"optional short code or empty string","options":["Option A","Option B","Option C","Option D"],"correctIndex":0,"explanation":"2 short sentences explaining why in easy English","rule":"1 short memorable rule"}]}',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const raw = await aiRunner(prompt, repoRoot, 55000);
+  const list = Array.isArray(raw?.questions) ? raw.questions : [];
+  const allowedTracks = ['Core Roadmap', 'AI Engineering', 'AWS SAA'];
+  const stamp = Date.now();
+  const normalized = [];
+
+  for (let i = 0; i < list.length && normalized.length < 5; i++) {
+    const item = list[i];
+    if (!item || typeof item.question !== 'string' || !Array.isArray(item.options) || item.options.length < 4) {
+      continue;
+    }
+    const correctIndex = Math.max(0, Math.min(3, Math.round(Number(item.correctIndex || 0))));
+    const track = allowedTracks.includes(item.track)
+      ? item.track
+      : allowedTracks.includes(trackFilter)
+      ? trackFilter
+      : 'Core Roadmap';
+    normalized.push({
+      id: `q-ai-${stamp}-${i + 1}`,
+      track,
+      difficulty: item.difficulty === 'Senior' ? 'Senior' : 'Intermediate',
+      topic: String(item.topic || track).slice(0, 90),
+      question: String(item.question).trim().slice(0, 420),
+      codeSnippet: typeof item.codeSnippet === 'string' && item.codeSnippet.trim() ? item.codeSnippet.slice(0, 600) : '',
+      options: item.options.slice(0, 4).map((o) => String(o || '').trim().slice(0, 220)),
+      correctIndex,
+      explanation: String(item.explanation || 'Review the rule below.').trim().slice(0, 420),
+      rule: String(item.rule || item.topic || 'Keep the core rule in mind.').trim().slice(0, 240),
+    });
+  }
+
+  if (normalized.length === 0) {
+    throw new Error('Gemini did not return valid quiz questions. Try again.');
+  }
+  return normalized;
+}
+
+async function reviewMicroLabWithGeminiCli(lab, fileContent, repoRoot, aiRunner = runGeminiCliJson) {
+  const criteriaText = (lab.criteria || []).map((c, i) => `${i + 1}. ${c.text}`).join('\n');
+  const prompt = [
+    'You are a kind, direct Senior Engineer doing a short PR code review on a student exercise.',
+    'Use very easy B1 English (short, clear sentences).',
+    `Lab title: ${lab.title} (${lab.track})`,
+    `Lab goal: ${lab.goal}`,
+    `File path: ${lab.filePath}`,
+    `Acceptance criteria:\n${criteriaText}`,
+    'Student code:',
+    '```',
+    fileContent.slice(0, 14000),
+    '```',
+    'Return ONLY a single valid JSON object (no markdown) with these exact keys:',
+    '{"verdict":"Pass"|"Needs polish"|"Has bugs","good":"1-2 short sentences on what is done well","issue":"1-2 short sentences on the biggest bug, missing check, or edge case (or say No critical bugs found.)","refactor":"1 concrete Senior improvement they can apply next","criteriaSummary":"Short summary of which criteria pass vs still need work"}',
+  ].join('\n');
+
+  const raw = await aiRunner(prompt, repoRoot, 55000);
+  const allowedVerdicts = ['Pass', 'Needs polish', 'Has bugs'];
+  return {
+    verdict: allowedVerdicts.includes(raw.verdict) ? raw.verdict : 'Needs polish',
+    good: String(raw.good || 'Good start on the exercise.').slice(0, 400),
+    issue: String(raw.issue || 'Double-check edge cases and error handling.').slice(0, 400),
+    refactor: String(raw.refactor || 'Keep interfaces small and easy to test.').slice(0, 400),
+    criteriaSummary: String(raw.criteriaSummary || 'Check off each criterion once verified.').slice(0, 400),
+  };
+}
+
+async function explainTopicWithGeminiCli({ mode, topic, track, context }, repoRoot, aiRunner = runGeminiCliJson) {
+  const styleLine =
+    mode === 'simpler'
+      ? 'The student found this concept confusing. Explain it in the simplest possible everyday B1 English with a brand-new real-life analogy.'
+      : 'Give a fast 30-second Senior developer refresher cheat sheet in very easy B1 English.';
+  const prompt = [
+    'You are a clear Senior Backend, AI & AWS tutor.',
+    styleLine,
+    `Topic: ${topic}`,
+    track ? `Track: ${track}` : '',
+    context ? `Extra context / gap: ${context}` : '',
+    'Return ONLY a single valid JSON object (no markdown) with these exact keys:',
+    '{"what":"1-2 very simple sentences explaining what it is","why":"1-2 simple sentences on why real teams use it","analogy":"1 memorable real-life analogy","whenNot":"1 short sentence on when NOT to use it or common trap","meetingPhrase":"1 natural English sentence to say in a team meeting or interview"}',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const raw = await aiRunner(prompt, repoRoot);
+  return {
+    what: String(raw.what || '').slice(0, 400),
+    why: String(raw.why || '').slice(0, 400),
+    analogy: String(raw.analogy || '').slice(0, 400),
+    whenNot: String(raw.whenNot || '').slice(0, 400),
+    meetingPhrase: String(raw.meetingPhrase || '').slice(0, 320),
+  };
+}
+
 export function createDashboardServer({
   staticDir = __dirname,
   repoRoot = REPO_ROOT,
   statePath = DEFAULT_STATE_PATH,
   weakPointsMdPath = DEFAULT_WEAK_POINTS_MD,
   obsidianWeakPointsDir = DEFAULT_OBSIDIAN_WP_DIR,
+  obsidianWeeklyReviewsDir = path.resolve(obsidianWeakPointsDir, '..', 'Weekly Reviews'),
+  aiRunner = runGeminiCliJson,
+  aiGrader = null,
 } = {}) {
   return http.createServer(async (req, res) => {
     try {
@@ -595,6 +851,152 @@ export function createDashboardServer({
           exportedFile: path.relative(REPO_ROOT, weakPointsMdPath),
           exportedAt: new Date().toISOString(),
         });
+      }
+
+      if (pathname === '/api/ai-grade' && req.method === 'POST') {
+        const rawBody = await readRequestBody(req);
+        let body;
+        try {
+          body = JSON.parse(rawBody || '{}');
+        } catch {
+          return sendJson(res, 400, { ok: false, error: 'Invalid JSON body.' });
+        }
+        const term = String(body.term || '').trim().slice(0, 200);
+        const userAnswer = String(body.userAnswer || '').trim().slice(0, 1500);
+        const meaning = String(body.meaning || '').trim().slice(0, 600);
+        const analogy = String(body.analogy || '').trim().slice(0, 400);
+        const phrase = String(body.phrase || '').trim().slice(0, 400);
+        if (!term || !userAnswer) {
+          return sendJson(res, 400, { ok: false, error: 'Type your answer first before checking with Gemini.' });
+        }
+        try {
+          const result = aiGrader
+            ? await aiGrader({ term, userAnswer, meaning, analogy, phrase }, repoRoot)
+            : await gradeFlashcardWithGeminiCli({ term, userAnswer, meaning, analogy, phrase }, repoRoot, aiRunner);
+          return sendJson(res, 200, { ok: true, result });
+        } catch (err) {
+          return sendJson(res, 502, {
+            ok: false,
+            error: err.message || 'Gemini CLI could not grade right now.',
+          });
+        }
+      }
+
+      if (pathname === '/api/ai-quiz-generate' && req.method === 'POST') {
+        const rawBody = await readRequestBody(req);
+        let body = {};
+        try {
+          body = rawBody ? JSON.parse(rawBody) : {};
+        } catch {
+          return sendJson(res, 400, { ok: false, error: 'Invalid JSON body.' });
+        }
+        try {
+          const state = JSON.parse(fs.readFileSync(statePath, 'utf-8'));
+          const questions = await generateQuizWithGeminiCli(state, String(body.track || 'all'), repoRoot, aiRunner);
+          state.quizzes = [...(state.quizzes || []), ...questions];
+          const savedAt = new Date().toISOString();
+          state.meta = { ...(state.meta || {}), lastUpdated: savedAt };
+          atomicWrite(statePath, JSON.stringify(state, null, 2) + '\n');
+          return sendJson(res, 200, {
+            ok: true,
+            added: questions.length,
+            totalQuizzes: state.quizzes.length,
+            questions,
+            savedAt,
+          });
+        } catch (err) {
+          return sendJson(res, 502, {
+            ok: false,
+            error: err.message || 'Could not generate quiz questions with Gemini CLI.',
+          });
+        }
+      }
+
+      if (pathname === '/api/ai-review-lab' && req.method === 'POST') {
+        const rawBody = await readRequestBody(req);
+        let body;
+        try {
+          body = JSON.parse(rawBody || '{}');
+        } catch {
+          return sendJson(res, 400, { ok: false, error: 'Invalid JSON body.' });
+        }
+        const labId = String(body.labId || '').trim();
+        const state = JSON.parse(fs.readFileSync(statePath, 'utf-8'));
+        const lab = (state.microLabs || []).find((l) => l.id === labId);
+        if (!lab) {
+          return sendJson(res, 404, { ok: false, error: 'Micro-lab not found.' });
+        }
+        const exercisesRoot = path.resolve(repoRoot, 'exercises');
+        const rel = String(lab.filePath || '').replace(/^\/+/, '');
+        const resolved = path.resolve(repoRoot, rel);
+        if (!resolved.startsWith(exercisesRoot + path.sep)) {
+          return sendJson(res, 400, { ok: false, error: 'Lab file path must be inside exercises/.' });
+        }
+        if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) {
+          return sendJson(res, 400, {
+            ok: false,
+            error: `File not created yet: ${lab.filePath}. Create it first, then click Review my code.`,
+          });
+        }
+        try {
+          const content = fs.readFileSync(resolved, 'utf-8');
+          if (!content.trim()) {
+            return sendJson(res, 400, { ok: false, error: `${lab.filePath} is empty.` });
+          }
+          const review = await reviewMicroLabWithGeminiCli(lab, content, repoRoot, aiRunner);
+          return sendJson(res, 200, { ok: true, filePath: lab.filePath, review });
+        } catch (err) {
+          return sendJson(res, 502, {
+            ok: false,
+            error: err.message || 'Gemini CLI could not review this file.',
+          });
+        }
+      }
+
+      if (pathname === '/api/ai-explain' && req.method === 'POST') {
+        const rawBody = await readRequestBody(req);
+        let body;
+        try {
+          body = JSON.parse(rawBody || '{}');
+        } catch {
+          return sendJson(res, 400, { ok: false, error: 'Invalid JSON body.' });
+        }
+        const topic = String(body.topic || '').trim().slice(0, 220);
+        if (!topic) {
+          return sendJson(res, 400, { ok: false, error: 'Topic is required.' });
+        }
+        const mode = body.mode === 'simpler' ? 'simpler' : 'cheatsheet';
+        const track = String(body.track || '').trim().slice(0, 80);
+        const context = String(body.context || '').trim().slice(0, 600);
+        try {
+          const result = await explainTopicWithGeminiCli({ mode, topic, track, context }, repoRoot, aiRunner);
+          return sendJson(res, 200, { ok: true, result });
+        } catch (err) {
+          return sendJson(res, 502, {
+            ok: false,
+            error: err.message || 'Gemini CLI could not generate explanation.',
+          });
+        }
+      }
+
+      if (pathname === '/api/export-weekly-review' && req.method === 'POST') {
+        const rawBody = await readRequestBody(req);
+        let body = {};
+        try {
+          body = rawBody ? JSON.parse(rawBody) : {};
+        } catch {
+          return sendJson(res, 400, { ok: false, error: 'Invalid JSON body.' });
+        }
+        try {
+          const filePath = exportWeeklyReviewToObsidian(body, obsidianWeeklyReviewsDir);
+          return sendJson(res, 200, {
+            ok: true,
+            file: path.basename(filePath),
+            message: `Saved ${path.basename(filePath)} to Obsidian Weekly Reviews`,
+          });
+        } catch (err) {
+          return sendJson(res, 400, { ok: false, error: err.message || 'Weekly review export failed' });
+        }
       }
 
       if (pathname === '/api/git-sync' && req.method === 'POST') {

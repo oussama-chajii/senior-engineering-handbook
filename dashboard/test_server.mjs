@@ -22,6 +22,50 @@ const server = createDashboardServer({
   statePath: tmpStatePath,
   weakPointsMdPath: tmpMdPath,
   obsidianWeakPointsDir: tmpObsidianDir,
+  aiRunner: async (prompt) => {
+    if (prompt.includes('Generate EXACTLY 5')) {
+      return {
+        questions: [
+          {
+            track: 'AWS SAA',
+            difficulty: 'Intermediate',
+            topic: 'Elastic Network Interfaces',
+            question: 'Can you move an ENI between EC2 instances in the same AZ?',
+            codeSnippet: '',
+            options: ['Yes, within the same AZ', 'Yes, across regions', 'No, never', 'Only on Spot'],
+            correctIndex: 0,
+            explanation: 'ENIs are bound to one Availability Zone and can be attached to another EC2 instance there.',
+            rule: 'ENI stays inside one AZ and enables fast failover.',
+          },
+        ],
+      };
+    }
+    if (prompt.includes('PR code review')) {
+      return {
+        verdict: 'Pass',
+        good: 'Clean interface separation.',
+        issue: 'No critical bugs found.',
+        refactor: 'Add constructor readonly types.',
+        criteriaSummary: 'All criteria met.',
+      };
+    }
+    if (prompt.includes('30-second Senior developer refresher') || prompt.includes('simplest possible everyday')) {
+      return {
+        what: 'A clean pattern to swap implementations.',
+        why: 'Avoids giant if/else blocks.',
+        analogy: 'Picking Car, Bike, or Walk in Google Maps.',
+        whenNot: 'When you only ever have 1 implementation.',
+        meetingPhrase: 'We swap AI providers via a Strategy interface.',
+      };
+    }
+    return {
+      verdict: 'Correct',
+      right: 'Clear explanation.',
+      missing: 'Nothing important missing.',
+      interviewSentence: 'We use this pattern in production.',
+      suggestedGrade: 'easy',
+    };
+  },
 });
 
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -225,6 +269,95 @@ try {
     undefined
   );
 
+  // 12. Weekly review export to Obsidian folder
+  const weeklyRes = await fetch(`${base}/api/export-weekly-review`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      weekOf: '2026-12-07',
+      hoursThisWeek: 3.5,
+      hoursLastWeek: 2,
+      topicsDoneThisWeek: 2,
+      awsProgress: '60/397 (15%)',
+      seniorReadiness: 38,
+      vocabMastered: 5,
+      vocabTotal: 41,
+      skillRadar: [{ label: 'Backend', value: 40, detail: '22/88 core topics' }],
+      nextAction: 'AWS SAA — 61. EBS Snapshots',
+    }),
+  });
+  assert.equal(weeklyRes.status, 200);
+  const weeklyJson = await weeklyRes.json();
+  assert.equal(weeklyJson.file, 'Week-2026-12-07.md');
+  const weeklyFile = path.join(tmpDir, 'Weekly Reviews', 'Week-2026-12-07.md');
+  assert.ok(fs.existsSync(weeklyFile), 'Expected Weekly-2026-12-07.md in Weekly Reviews');
+  assert.ok(fs.readFileSync(weeklyFile, 'utf-8').includes('Senior readiness score:** 38%'));
+
+  // 13. AI flashcard grading endpoint validation + structured response
+  const emptyAiRes = await fetch(`${base}/api/ai-grade`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ term: 'Adapter', userAnswer: '' }),
+  });
+  assert.equal(emptyAiRes.status, 400);
+
+  const okAiRes = await fetch(`${base}/api/ai-grade`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      term: 'Adapter vs Decorator',
+      userAnswer: 'Adapter translates a different interface; Decorator wraps the same interface to add logging.',
+      meaning: 'Adapter translates; Decorator adds behavior.',
+    }),
+  });
+  assert.equal(okAiRes.status, 200);
+  const okAiJson = await okAiRes.json();
+  assert.equal(okAiJson.result.verdict, 'Correct');
+  assert.equal(okAiJson.result.suggestedGrade, 'easy');
+
+  // 14. AI quiz generator appends validated questions into learning-state.json
+  const beforeQuizCount = JSON.parse(fs.readFileSync(tmpStatePath, 'utf-8')).quizzes.length;
+  const quizGenRes = await fetch(`${base}/api/ai-quiz-generate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ track: 'AWS SAA' }),
+  });
+  assert.equal(quizGenRes.status, 200);
+  const quizGenJson = await quizGenRes.json();
+  assert.equal(quizGenJson.added, 1);
+  assert.equal(quizGenJson.totalQuizzes, beforeQuizCount + 1);
+
+  // 15. AI lab code review handles missing file (400) and real exercises/ file (200)
+  const secondLab = JSON.parse(fs.readFileSync(tmpStatePath, 'utf-8')).microLabs[1];
+  const missingLabRes = await fetch(`${base}/api/ai-review-lab`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ labId: secondLab.id }),
+  });
+  assert.equal(missingLabRes.status, 400);
+
+  const labFull = path.join(tmpDir, secondLab.filePath);
+  fs.mkdirSync(path.dirname(labFull), { recursive: true });
+  fs.writeFileSync(labFull, '<?php interface AiProvider { public function ask(string $q): string; }\n', 'utf-8');
+  const okLabRes = await fetch(`${base}/api/ai-review-lab`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ labId: secondLab.id }),
+  });
+  assert.equal(okLabRes.status, 200);
+  const okLabJson = await okLabRes.json();
+  assert.equal(okLabJson.review.verdict, 'Pass');
+
+  // 16. AI explain endpoint (cheatsheet + simpler mode)
+  const explainRes = await fetch(`${base}/api/ai-explain`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mode: 'cheatsheet', topic: 'Strategy Pattern', track: 'Core Roadmap' }),
+  });
+  assert.equal(explainRes.status, 200);
+  const explainJson = await explainRes.json();
+  assert.ok(explainJson.result.analogy.includes('Google Maps'));
+
   const badCourseRes = await fetch(`${base}/api/udemy-sync`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -232,7 +365,7 @@ try {
   });
   assert.equal(badCourseRes.status, 400);
 
-  console.log('PASS: All 12 dashboard server, persistence, lab-file, Obsidian & Udemy sync assertions succeeded.');
+  console.log('PASS: All 17 dashboard server, persistence, lab-file, Obsidian, weekly review, AI tools & Udemy sync assertions succeeded.');
 } finally {
   server.close();
   fs.rmSync(tmpDir, { recursive: true, force: true });
