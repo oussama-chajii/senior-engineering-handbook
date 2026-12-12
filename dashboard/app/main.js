@@ -6,6 +6,7 @@ import {
   renderWeakPoints,
   renderPortfolioView,
   renderStudyView,
+  renderStudyRoom,
   TIMER_STAGES,
   NEXT_STATUS,
 } from './views.js';
@@ -50,6 +51,7 @@ const ui = {
   vocabAiLoading: false,
   vocabAiResult: null,
   vocabPracticeAll: false,
+  studyRoom: null,
   lastModalTrigger: null,
 };
 
@@ -123,6 +125,10 @@ function syncUrl() {
 
 function setView(viewName, sub = null) {
   if (!VALID_VIEWS.includes(viewName)) viewName = 'overview';
+  if (ui.studyRoom) {
+    ui.studyRoom = null;
+    store.saveStudyRoomState({ activeRoomKey: null });
+  }
   ui.view = viewName;
   if (sub && ['core', 'ai', 'cloud'].includes(sub)) {
     ui.roadmapSub = sub;
@@ -142,6 +148,11 @@ function render() {
   el.navDueBadge.classList.toggle('hidden', m.dueWeakPoints.length === 0);
   el.navGapBadge.textContent = String(m.aiGap);
   el.navGapBadge.classList.toggle('hidden', m.aiGap === 0);
+
+  if (ui.studyRoom) {
+    el.main.innerHTML = renderStudyRoom(store, ui);
+    return;
+  }
 
   switch (ui.view) {
     case 'roadmap':
@@ -751,6 +762,41 @@ document.addEventListener('click', (e) => {
     return;
   }
 
+  if (action === 'aws-lecture-quiz') {
+    if (ui.quizGenerating) return;
+    const topic = act.dataset.topic || store.state.awsTrack?.lastCompletedLecture?.title || store.state.awsTrack?.nextLecture || 'AWS SAA-C03';
+    ui.quizGenerating = true;
+    ui.wpSub = 'quiz';
+    ui.quizTrack = 'AWS SAA';
+    ui.quizOnlyUnseen = false;
+    setView('weakpoints');
+    toast(`Creating 3 AWS quiz questions for "${topic}"…`);
+    store
+      .generateAiQuiz({ track: 'AWS SAA', topic, count: 3, markAwsQuizDone: true })
+      .then((res) => {
+        const addedIds = (res.questions || []).map((q) => q.id);
+        ui.quizOrder = [...addedIds, ...(ui.quizOrder || []).filter((id) => !addedIds.includes(id))];
+        ui.quizIndex = 0;
+        ui.quizSelected = null;
+        toast(`Ready! ${res.added} questions for "${topic}"`);
+      })
+      .catch((err) => toast(err.message || 'Could not generate AWS lecture quiz', { isError: true }))
+      .finally(() => {
+        ui.quizGenerating = false;
+        render();
+      });
+    return;
+  }
+
+  if (action === 'dismiss-aws-quiz') {
+    store.mutate((s) => {
+      if (s.awsTrack?.lastCompletedLecture) {
+        s.awsTrack.lastCompletedLecture.quizDone = true;
+      }
+    });
+    return;
+  }
+
   if (action === 'ai-generate-quiz') {
     if (ui.quizGenerating) return;
     ui.quizGenerating = true;
@@ -817,6 +863,290 @@ document.addEventListener('click', (e) => {
       .catch((err) => {
         el.modalBody.innerHTML = `<div style="padding:10px 0;color:var(--danger);font-size:13.5px;">${esc(err.message || 'Code review failed.')}</div>`;
       });
+    return;
+  }
+
+  if (action === 'open-study-room') {
+    const topic = act.dataset.topic || '';
+    const track = act.dataset.track || 'Core Roadmap';
+    const context = act.dataset.context || '';
+    const mode = act.dataset.mode === 'lab' ? 'lab' : 'lesson';
+    ui.studyRoom = {
+      lessonKey: '',
+      topic,
+      track,
+      context,
+      mode,
+      phaseId: act.dataset.phase || '',
+      weekNum: act.dataset.week ? Number(act.dataset.week) : null,
+      topicId: act.dataset.topicId || '',
+      aiSection: act.dataset.section ? Number(act.dataset.section) : null,
+      aiItemId: act.dataset.item || '',
+      labId: act.dataset.labId || '',
+      hours: 1,
+      model: ui.aiModel || 'flash',
+      cached: false,
+      loading: true,
+      error: '',
+      lesson: null,
+      quizAnswers: {},
+      chat: [],
+      chatLoading: false,
+    };
+    render();
+    el.main.scrollTo({ top: 0, behavior: 'smooth' });
+    store
+      .generateAiLesson({
+        topic,
+        track,
+        context,
+        mode,
+        model: ui.studyRoom.model,
+        phaseId: ui.studyRoom.phaseId,
+        weekNum: ui.studyRoom.weekNum,
+        topicId: ui.studyRoom.topicId,
+        aiSection: ui.studyRoom.aiSection,
+        aiItemId: ui.studyRoom.aiItemId,
+        labId: ui.studyRoom.labId,
+      })
+      .then((res) => {
+        if (!ui.studyRoom) return;
+        ui.studyRoom.lessonKey = res.lessonKey || '';
+        ui.studyRoom.lesson = res.lesson;
+        ui.studyRoom.cached = Boolean(res.cached);
+        ui.studyRoom.quizAnswers = res.quizAnswers || {};
+        ui.studyRoom.chat = res.chat || [];
+        ui.studyRoom.hours = res.hours || 1;
+        ui.studyRoom.model = res.model || ui.studyRoom.model;
+        ui.studyRoom.loading = false;
+        render();
+      })
+      .catch((err) => {
+        if (!ui.studyRoom) return;
+        ui.studyRoom.loading = false;
+        ui.studyRoom.error = err.message || 'Could not generate lesson.';
+        render();
+      });
+    return;
+  }
+
+  if (action === 'close-study-room') {
+    ui.studyRoom = null;
+    store.saveStudyRoomState({ activeRoomKey: null });
+    render();
+    return;
+  }
+
+  if (action === 'copy-code') {
+    const which = act.dataset.which;
+    const code = which === 'before' ? ui.studyRoom?.lesson?.beforeCode : ui.studyRoom?.lesson?.afterCode;
+    if (code) {
+      copyToClipboard(code).then(() => toast(`Copied ${which === 'before' ? 'Before' : 'After'} code`));
+    }
+    return;
+  }
+
+  if (action === 'study-regenerate') {
+    if (!ui.studyRoom) return;
+    const room = ui.studyRoom;
+    const modelSel = document.getElementById('studyRoomModel');
+    if (modelSel) {
+      room.model = modelSel.value || 'flash';
+      ui.aiModel = room.model;
+    }
+    room.loading = true;
+    room.cached = false;
+    room.error = '';
+    room.lesson = null;
+    room.quizAnswers = {};
+    room.chat = [];
+    render();
+    store
+      .generateAiLesson({
+        topic: room.topic,
+        track: room.track,
+        context: room.context,
+        mode: room.mode,
+        model: room.model || 'flash',
+        forceRefresh: true,
+        phaseId: room.phaseId,
+        weekNum: room.weekNum,
+        topicId: room.topicId,
+        aiSection: room.aiSection,
+        aiItemId: room.aiItemId,
+        labId: room.labId,
+      })
+      .then((res) => {
+        if (!ui.studyRoom) return;
+        ui.studyRoom.lessonKey = res.lessonKey || '';
+        ui.studyRoom.lesson = res.lesson;
+        ui.studyRoom.cached = false;
+        ui.studyRoom.loading = false;
+        render();
+      })
+      .catch((err) => {
+        if (!ui.studyRoom) return;
+        ui.studyRoom.loading = false;
+        ui.studyRoom.error = err.message || 'Could not regenerate lesson.';
+        render();
+      });
+    return;
+  }
+
+  if (action === 'study-quiz-answer') {
+    const room = ui.studyRoom;
+    if (!room?.lesson) return;
+    const qIdx = Number(act.dataset.qidx);
+    const optIdx = Number(act.dataset.opt);
+    const q = room.lesson.quiz?.[qIdx];
+    if (!q || room.quizAnswers[qIdx] !== undefined) return;
+    room.quizAnswers[qIdx] = optIdx;
+    if (room.lessonKey) {
+      store.saveStudyRoomState({ lessonKey: room.lessonKey, quizAnswers: room.quizAnswers });
+    }
+    const isRight = optIdx === q.correctIndex;
+    if (!isRight) {
+      const tomorrow = addDaysIso(1);
+      store.mutate((s) => {
+        const exists = s.weakPoints.some((w) => w.topic.toLowerCase() === `${room.topic}: ${q.rule}`.toLowerCase().slice(0, 80));
+        if (!exists) {
+          s.weakPoints.push({
+            id: `wp-lesson-${Date.now()}`,
+            topic: `${room.lesson.title} — ${q.question.slice(0, 60)}`,
+            track: room.track || 'Core Roadmap',
+            confidence: 1,
+            status: 'weak-point',
+            nextReview: tomorrow,
+            gap: `Missed in Study Room quiz: ${q.question}`,
+            rule: q.rule || q.explanation,
+            reviewCount: 0,
+            history: [],
+          });
+        }
+      });
+    } else {
+      render();
+    }
+    return;
+  }
+
+  if (action === 'study-ask') {
+    const room = ui.studyRoom;
+    if (!room || room.chatLoading) return;
+    const input = document.getElementById('studyChatInput');
+    const message = (input?.value || '').trim();
+    if (!message) {
+      toast('Type a question first.', { isError: true });
+      input?.focus();
+      return;
+    }
+    room.chat.push({ role: 'user', text: message });
+    room.chatLoading = true;
+    render();
+    const summary = room.lesson
+      ? `${room.lesson.title}. Analogy: ${room.lesson.analogy}. Points: ${(room.lesson.explanation || []).join(' ')}`
+      : '';
+    store
+      .askAiTutor({
+        topic: room.lesson?.title || room.topic,
+        track: room.track,
+        lessonSummary: summary,
+        history: room.chat.slice(0, -1),
+        message,
+        lessonKey: room.lessonKey || '',
+        model: room.model || 'flash',
+      })
+      .then((ans) => {
+        if (!ui.studyRoom) return;
+        ui.studyRoom.chat.push({ role: 'tutor', text: ans.reply, example: ans.example || '' });
+      })
+      .catch((err) => {
+        toast(err.message || 'Tutor could not answer right now.', { isError: true });
+      })
+      .finally(() => {
+        if (!ui.studyRoom) return;
+        ui.studyRoom.chatLoading = false;
+        render();
+      });
+    return;
+  }
+
+  if (action === 'study-finish-save') {
+    const room = ui.studyRoom;
+    if (!room?.lesson) return;
+    const hoursEl = document.getElementById('studyRoomHours');
+    const hours = Number(hoursEl?.value || room.hours || 1);
+    const today = store.getMetrics().today;
+    let addedVocab = 0;
+
+    store.mutate((s) => {
+      // 1. Mark linked Core topic done and move isCurrent forward
+      if (room.phaseId && room.weekNum && room.topicId) {
+        const phase = s.phases.find((p) => p.id === room.phaseId);
+        const week = phase?.weeks.find((w) => w.week === room.weekNum);
+        const topicObj = week?.topics.find((t) => t.id === room.topicId);
+        if (topicObj) {
+          topicObj.status = 'done';
+          topicObj.completedDate = today;
+          topicObj.isCurrent = false;
+          let promoted = false;
+          for (const p of s.phases) {
+            for (const w of p.weeks) {
+              for (const t of w.topics) {
+                if (!promoted && t.status !== 'done') {
+                  t.isCurrent = true;
+                  promoted = true;
+                } else if (t.id !== topicObj.id && promoted) {
+                  t.isCurrent = false;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // 2. Mark linked AI item done if from AI Build Gap
+      if (room.aiSection && room.aiItemId) {
+        const sec = s.aiTrack.sections.find((x) => x.number === room.aiSection);
+        const item = sec?.items.find((x) => x.id === room.aiItemId);
+        if (item && item.status === 'todo') {
+          item.status = 'built_gap';
+        }
+      }
+
+      // 3. Add lesson's key technical vocabulary terms (deduplicated)
+      s.vocabulary = s.vocabulary || [];
+      const existingTerms = new Set(s.vocabulary.map((v) => String(v.term || '').toLowerCase()));
+      for (const termObj of room.lesson.keyTerms || []) {
+        if (!termObj.term || existingTerms.has(termObj.term.toLowerCase())) continue;
+        existingTerms.add(termObj.term.toLowerCase());
+        s.vocabulary.push({
+          category: termObj.category || room.track || 'Core Engineering',
+          term: termObj.term,
+          meaning: termObj.meaning || '',
+          analogy: termObj.analogy || '',
+          phrase: termObj.phrase || '',
+          learnedDate: today,
+        });
+        addedVocab++;
+      }
+
+      // 4. Log study session
+      s.studySessions = s.studySessions || [];
+      s.studySessions.push({
+        id: `ss-room-${Date.now()}`,
+        date: today,
+        track: room.track || 'Core Roadmap',
+        hours: Number.isFinite(hours) && hours > 0 ? hours : 1,
+        topic: room.lesson.title || room.topic,
+        notes: 'Completed interactive Gemini Study Room session inside Learning OS.',
+      });
+    });
+
+    ui.studyRoom = null;
+    store.saveStudyRoomState({ activeRoomKey: null });
+    toast(`Saved session (${hours}h)${addedVocab ? ` + ${addedVocab} new vocab cards` : ''}!`);
+    store.syncObsidian().catch(() => {});
     return;
   }
 
@@ -1131,6 +1461,15 @@ document.addEventListener('change', (e) => {
   const action = t.dataset?.action;
   if (!action) return;
 
+  if (action === 'study-model-select') {
+    if (ui.studyRoom) {
+      ui.studyRoom.model = t.value || 'flash';
+      ui.aiModel = ui.studyRoom.model;
+      toast(`Model set to ${ui.aiModel === 'auto' ? 'Deep (Auto / Pro)' : 'Fast (Flash)'} — click Regenerate to apply`);
+    }
+    return;
+  }
+
   if (action === 'vocab-cat-select') {
     ui.vocabCategory = t.value || 'all';
     ui.vocabCardPos = 0;
@@ -1408,8 +1747,36 @@ async function refreshLabFiles() {
   if (ui.view === 'study') render();
 }
 
-store.init().then(() => {
-  setView(ui.view, ui.roadmapSub);
+store.init().then(async () => {
+  const savedRoom = await store.fetchStudyRoom();
+  if (savedRoom?.activeRoom?.lesson) {
+    const r = savedRoom.activeRoom;
+    ui.studyRoom = {
+      lessonKey: r.lessonKey || '',
+      topic: r.topic || '',
+      track: r.track || 'Core Roadmap',
+      context: r.context || '',
+      mode: r.mode || 'lesson',
+      phaseId: r.phaseId || '',
+      weekNum: r.weekNum || null,
+      topicId: r.topicId || '',
+      aiSection: r.aiSection || null,
+      aiItemId: r.aiItemId || '',
+      labId: r.labId || '',
+      hours: r.hours || 1,
+      model: r.model || 'flash',
+      cached: true,
+      loading: false,
+      error: '',
+      lesson: r.lesson,
+      quizAnswers: r.quizAnswers || {},
+      chat: r.chat || [],
+      chatLoading: false,
+    };
+    render();
+  } else {
+    setView(ui.view, ui.roadmapSub);
+  }
   refreshLabFiles();
 });
 

@@ -186,15 +186,16 @@ export class LearningStore {
     return payload.result;
   }
 
-  async generateAiQuiz(track = 'all') {
+  async generateAiQuiz(options = 'all') {
     if (!this.repoBacked) {
       throw new Error('Start Learning OS server to generate quiz questions with Gemini CLI.');
     }
     await this.persistNow();
+    const payloadBody = typeof options === 'string' ? { track: options } : options;
     const res = await apiFetch('/api/ai-quiz-generate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ track }),
+      body: JSON.stringify(payloadBody),
     });
     const payload = await res.json();
     if (!res.ok) throw new Error(payload.error || 'Quiz generation failed');
@@ -228,6 +229,58 @@ export class LearningStore {
     const payload = await res.json();
     if (!res.ok) throw new Error(payload.error || 'Gemini explanation failed');
     return payload.result;
+  }
+
+  async fetchStudyRoom() {
+    if (!this.repoBacked) return null;
+    try {
+      const res = await apiFetch('/api/study-room', { cache: 'no-store' });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch {
+      return null;
+    }
+  }
+
+  async saveStudyRoomState(patch) {
+    if (!this.repoBacked) return;
+    try {
+      await apiFetch('/api/study-room', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch),
+      });
+    } catch {
+      // Non-fatal background cache save
+    }
+  }
+
+  async generateAiLesson(opts) {
+    if (!this.repoBacked) {
+      throw new Error('Start Learning OS server to launch an AI Study Room.');
+    }
+    const res = await apiFetch('/api/ai-lesson', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(opts),
+    });
+    const payload = await res.json();
+    if (!res.ok) throw new Error(payload.error || 'Could not generate lesson');
+    return payload;
+  }
+
+  async askAiTutor({ topic, track = '', lessonSummary = '', history = [], message, lessonKey = '', model = 'flash' }) {
+    if (!this.repoBacked) {
+      throw new Error('Start Learning OS server to chat with Gemini Tutor.');
+    }
+    const res = await apiFetch('/api/ai-chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic, track, lessonSummary, history, message, lessonKey, model }),
+    });
+    const payload = await res.json();
+    if (!res.ok) throw new Error(payload.error || 'Tutor could not answer right now');
+    return payload.answer;
   }
 
   async fetchLabFiles() {

@@ -17,6 +17,23 @@ export function esc(str) {
     .replace(/'/g, '&#39;');
 }
 
+function highlightCode(raw) {
+  const escaped = esc(raw || '');
+  const tokenRe =
+    /(\/\/[^\n]*|#\[[^\]]+\]|'(?:\\.|[^'\\])*'|&quot;(?:\\.|[^&]|&(?!quot;))*&quot;|\$[a-zA-Z_]\w*|\b(?:declare|strict_types|namespace|use|final|readonly|abstract|class|interface|trait|enum|extends|implements|public|private|protected|static|function|return|new|throw|try|catch|if|else|foreach|for|while|match|async|await|def|from|import|const|let|var|export)\b|\b(?:string|int|float|bool|void|array|object|mixed|never|self|true|false|null|None|True|False)\b)/g;
+
+  return escaped.replace(tokenRe, (m) => {
+    if (m.startsWith('//')) return `<span class="tok-com">${m}</span>`;
+    if (m.startsWith('#[')) return `<span class="tok-attr">${m}</span>`;
+    if (m.startsWith("'") || m.startsWith('&quot;')) return `<span class="tok-str">${m}</span>`;
+    if (m.startsWith('$')) return `<span class="tok-var">${m}</span>`;
+    if (/^(string|int|float|bool|void|array|object|mixed|never|self|true|false|null|None|True|False)$/.test(m)) {
+      return `<span class="tok-type">${m}</span>`;
+    }
+    return `<span class="tok-kw">${m}</span>`;
+  });
+}
+
 export const NEXT_STATUS = {
   todo: 'built_gap',
   built_gap: 'done',
@@ -89,7 +106,30 @@ export function renderOverview(store) {
     : '';
 
   const rec = m.recommendedNext;
-  const todayPrompt = `Use engineering-programme-tutor: Start a flexible 60-90 min study session on ${rec.track} (${rec.activeLabel}). Begin with 2 cold-recall questions from my due weak points, then teach with a real-life analogy, Before/After code, and a 4-question quiz.`;
+  const recCoreLink =
+    rec.track === 'Core Roadmap' && m.currentCoreTopic
+      ? `data-phase="${esc(m.currentCoreTopic.phase.id)}" data-week="${m.currentCoreTopic.week.week}" data-topic-id="${esc(m.currentCoreTopic.topic.id)}"`
+      : '';
+  const pendingAwsQuiz =
+    s.awsTrack?.lastCompletedLecture && !s.awsTrack.lastCompletedLecture.quizDone
+      ? s.awsTrack.lastCompletedLecture
+      : null;
+  const awsQuizBanner = pendingAwsQuiz
+    ? `
+      <section class="drift-notice" style="background:var(--accent-soft);border-color:var(--accent-border);" role="status">
+        <div class="drift-notice-body">
+          ${icon('helpCircle', 16)}
+          <div>
+            <strong>Finished on Udemy:</strong> ${esc(pendingAwsQuiz.title)} — ready for a quick 3-question check?
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-xs" type="button" data-action="aws-lecture-quiz" data-topic="${esc(pendingAwsQuiz.title)}">${icon('sparkles', 12)} Take 3-Q quiz</button>
+          <button class="btn btn-xs" type="button" data-action="dismiss-aws-quiz">Skip</button>
+        </div>
+      </section>
+    `
+    : '';
 
   return `
     <div class="page-header">
@@ -99,6 +139,7 @@ export function renderOverview(store) {
       </div>
     </div>
 
+    ${awsQuizBanner}
     ${driftBanner}
 
     <!-- Flexible Rotation Focus Card -->
@@ -110,14 +151,18 @@ export function renderOverview(store) {
             ? `<a href="${esc(rec.resumeUrl)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:8px;">${esc(rec.track)} — ${esc(rec.activeLabel)} ${icon('externalLink', 15)}</a>`
             : `${esc(rec.track)} — ${esc(rec.activeLabel)}`
         }</div>
-        <div class="focus-sub">${esc(rec.reason)} · Tired workday? Do a 15-min quiz. Energy available? Run a 60–90m deep session.</div>
+        <div class="focus-sub">${
+          rec.track === 'AWS SAA'
+            ? `${esc(rec.reason)} · Watch the lecture on Udemy, then take a quick 3-question Gemini quiz here.`
+            : `${esc(rec.reason)} · Study right inside Learning OS with Gemini, or do a 15-min quiz.`
+        }</div>
       </div>
       <div class="focus-actions">
         ${
-          rec.resumeUrl
-            ? `<a class="btn btn-primary btn-sm" href="${esc(rec.resumeUrl)}" target="_blank" rel="noopener">${icon('externalLink', 14)} Open on Udemy</a>
-               <button class="btn btn-sm" data-action="copy-tutor-prompt" data-prompt="${esc(todayPrompt)}">${icon('sparkles', 14)} 60–90m tutor</button>`
-            : `<button class="btn btn-primary btn-sm" data-action="copy-tutor-prompt" data-prompt="${esc(todayPrompt)}">${icon('sparkles', 14)} 60–90m deep session</button>`
+          rec.track === 'AWS SAA'
+            ? `${rec.resumeUrl ? `<a class="btn btn-primary btn-sm" href="${esc(rec.resumeUrl)}" target="_blank" rel="noopener">${icon('externalLink', 14)} Open on Udemy</a>` : ''}
+               <button class="btn btn-sm" type="button" data-action="aws-lecture-quiz" data-topic="${esc(pendingAwsQuiz?.title || s.awsTrack.nextLecture)}">${icon('helpCircle', 14)} Quiz lecture (3 Qs)</button>`
+            : `<button class="btn btn-primary btn-sm" type="button" data-action="open-study-room" data-topic="${esc(rec.activeLabel)}" data-track="${esc(rec.track)}" data-context="Flexible rotation study session" ${recCoreLink}>${icon('sparkles', 14)} Start AI lesson</button>`
         }
         <button class="btn btn-sm" data-action="open-light-quiz">${icon('helpCircle', 14)} 15-min light quiz</button>
         <button class="btn btn-sm" data-nav="study">${icon('play', 14)} Timer</button>
@@ -469,8 +514,8 @@ function renderRoadmapCore(store, ui) {
                     <button class="btn btn-xs" type="button" data-action="ai-cheatsheet" data-topic="${esc(t.title)}" data-track="Core Roadmap" data-context="${esc(`Phase ${p.number} Week ${w.week}: ${w.title}`)}" title="Instant 30-second cheat sheet via Gemini CLI">
                       ${icon('bookOpen', 12)} 30s sheet
                     </button>
-                    <button class="btn btn-xs" data-action="copy-tutor-prompt" data-prompt="${esc(`Use engineering-programme-tutor: Teach me Phase ${p.number} Week ${w.week} — ${t.title}. Give me a real-life analogy, Before/After code connected to AI Application Assistant, and a 4-question mastery quiz.`)}" title="Copy Antigravity tutor prompt">
-                      ${icon('sparkles', 12)} Tutor
+                    <button class="btn btn-xs btn-primary" type="button" data-action="open-study-room" data-topic="${esc(t.title)}" data-track="Core Roadmap" data-context="${esc(`Phase ${p.number} Week ${w.week}: ${w.title}`)}" data-phase="${esc(p.id)}" data-week="${w.week}" data-topic-id="${esc(t.id)}" title="Start full interactive AI lesson right inside Learning OS">
+                      ${icon('sparkles', 12)} Study now
                     </button>
                     <button class="btn btn-xs" data-action="edit-topic-note" data-phase="${p.id}" data-week="${w.week}" data-topic="${t.id}">
                       ${icon('fileText', 12)} ${hasNotes ? 'Note' : 'Add note'}
@@ -549,7 +594,7 @@ function renderRoadmapAi(store, ui) {
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <input class="input" style="width:220px;" placeholder="Measured proof (e.g. hit@3 62% -> 81%)" value="${esc(item.metricProof || '')}" data-action="ai-metric-input" data-section="${section.number}" data-item="${item.id}" />
-            <button class="btn btn-xs" data-action="copy-tutor-prompt" data-prompt="${esc(`Use engineering-programme-tutor: Help me close my AI Build Gap for "${item.title}" (Section ${section.number}). Give me a 45-minute runnable mini-lab with clear test assertions and how to measure real proof numbers.`)}" title="Copy Antigravity lab prompt">${icon('sparkles', 12)} Tutor lab</button>
+            <button class="btn btn-xs btn-primary" type="button" data-action="open-study-room" data-mode="lab" data-topic="${esc(item.title)}" data-track="AI Engineering" data-context="${esc(`Section ${section.number} (${section.title}) — close build gap with runnable code & measured proof`)}" data-section="${section.number}" data-item="${esc(item.id)}" title="Open interactive AI lab guide inside Learning OS">${icon('sparkles', 12)} Study &amp; build</button>
             <button class="btn btn-success btn-sm" data-action="graduate-ai-gap" data-section="${section.number}" data-item="${item.id}">${icon('check', 13)} Mark mastered</button>
           </div>
         </div>
@@ -630,8 +675,8 @@ function renderRoadmapCloud(store) {
               <button class="status-cycle-btn s-${st.status === 'in_progress' ? 'built_gap' : st.status}" data-action="cycle-aws-stage" data-stage="${st.stage}">
                 ${st.status === 'done' ? `${icon('checkCircle', 13)} Done` : st.status === 'in_progress' ? `${icon('play', 12)} Active` : `${icon('circle', 13)} Planned`}
               </button>
-              <button class="btn btn-xs" type="button" data-action="ai-cheatsheet" data-topic="${esc(`AWS Stage ${st.stage}: ${st.focus}`)}" data-track="AWS SAA" data-context="${esc(`Core weeks ${st.coreWeeks}`)}" title="Instant 30-second AWS cheat sheet via Gemini CLI">
-                ${icon('bookOpen', 12)} 30s sheet
+              <button class="btn btn-xs" type="button" data-action="aws-lecture-quiz" data-topic="${esc(`AWS Stage ${st.stage}: ${st.focus}`)}" title="Generate a 3-question AWS SAA quiz for this stage">
+                ${icon('helpCircle', 12)} Quiz stage
               </button>
             </div>
           </td>
@@ -1452,7 +1497,7 @@ export function renderStudyView(store, ui) {
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button class="btn btn-xs ${fileInfo?.exists ? 'btn-primary' : ''}" type="button" data-action="ai-review-lab" data-id="${esc(lab.id)}" title="Run read-only Senior code review on this file via Gemini CLI">${icon('terminal', 12)} Review my code</button>
-              <button class="btn btn-xs" data-action="copy-tutor-prompt" data-prompt="${esc(prompt)}">${icon('sparkles', 12)} Build with tutor</button>
+              <button class="btn btn-xs" type="button" data-action="open-study-room" data-mode="lab" data-topic="${esc(lab.title)}" data-track="${esc(lab.track)}" data-context="${esc(`Micro-lab at ${lab.filePath}. Goal: ${lab.goal}. Criteria: ${lab.criteria.map((c) => c.text).join('; ')}`)}" data-lab-id="${esc(lab.id)}">${icon('sparkles', 12)} Study lab</button>
             </div>
           </div>
           <div class="text-secondary" style="font-size:12.5px;margin-bottom:6px;">${esc(lab.goal)} · <code>${esc(lab.filePath)}</code></div>
@@ -1561,6 +1606,290 @@ export function renderStudyView(store, ui) {
              </div>`
       }
     </section>
+  `;
+}
+
+/* ===========================
+   VIEW 6: IN-DASHBOARD AI STUDY ROOM
+   =========================== */
+export function renderStudyRoom(store, ui) {
+  const room = ui.studyRoom;
+  if (!room) return '';
+
+  const letters = ['A', 'B', 'C', 'D'];
+  const lesson = room.lesson;
+
+  if (room.loading) {
+    return `
+      <div class="page-header">
+        <div>
+          <button class="btn btn-xs" type="button" data-action="close-study-room" style="margin-bottom:8px;">&larr; Back to dashboard</button>
+          <h1 class="page-title">${esc(room.topic)}</h1>
+          <p class="page-subtitle">${esc(room.track)} &middot; Preparing easy-English lesson with Gemini CLI&hellip;</p>
+        </div>
+      </div>
+      <section class="card">
+        <div class="empty-state" style="padding:44px 20px;">
+          ${icon('sparkles', 28)}
+          <h3>Building your interactive lesson&hellip;</h3>
+          <p>Creating a real-life analogy, Before/After code, key vocabulary, and a 4-question mastery quiz in easy English (~4–8 seconds).</p>
+        </div>
+      </section>
+    `;
+  }
+
+  if (room.error || !lesson) {
+    return `
+      <div class="page-header">
+        <div>
+          <button class="btn btn-xs" type="button" data-action="close-study-room" style="margin-bottom:8px;">&larr; Back to dashboard</button>
+          <h1 class="page-title">${esc(room.topic)}</h1>
+        </div>
+      </div>
+      <section class="card">
+        <div class="empty-state">
+          ${icon('alertCircle', 28)}
+          <h3>Could not load lesson</h3>
+          <p>${esc(room.error || 'Gemini CLI did not respond.')}</p>
+          <button class="btn btn-primary btn-sm" type="button" style="margin-top:10px;" data-action="study-regenerate">Try again</button>
+        </div>
+      </section>
+    `;
+  }
+
+  const quizAnsweredCount = Object.keys(room.quizAnswers || {}).length;
+  const quizCorrectCount = (lesson.quiz || []).filter((q, i) => room.quizAnswers?.[i] === q.correctIndex).length;
+
+  const quizHtml = (lesson.quiz || [])
+    .map((q, qIdx) => {
+      const chosen = room.quizAnswers?.[qIdx];
+      const isAnswered = chosen !== undefined;
+      const isRight = isAnswered && chosen === q.correctIndex;
+      return `
+        <div style="padding:14px 16px;border:1px solid var(--border-default);border-radius:var(--radius-sm);background:var(--bg-inset);margin-bottom:12px;">
+          <div style="font-weight:600;color:var(--text-primary);margin-bottom:10px;font-size:14px;">
+            <span class="mono text-muted" style="margin-right:6px;">Q${qIdx + 1}.</span>${esc(q.question)}
+          </div>
+          <div class="quiz-options" style="margin-top:8px;">
+            ${q.options
+              .map((opt, optIdx) => {
+                let cls = '';
+                if (isAnswered) {
+                  if (optIdx === q.correctIndex) cls = 'is-correct';
+                  else if (optIdx === chosen) cls = 'is-wrong';
+                }
+                return `
+                  <button class="quiz-opt ${cls}" type="button" data-action="study-quiz-answer" data-qidx="${qIdx}" data-opt="${optIdx}" ${isAnswered ? 'disabled' : ''}>
+                    <span class="quiz-opt-key">${letters[optIdx]}</span>
+                    <span>${esc(opt)}</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+          ${
+            isAnswered
+              ? `<div class="quiz-feedback" style="margin-top:10px;">
+                   <strong class="${isRight ? 'text-success' : 'text-danger'}">${isRight ? 'Correct!' : 'Missed — saved to Weak points so you review it tomorrow'}</strong>
+                   <div style="margin-top:4px;font-size:13px;color:var(--text-primary);">${esc(q.explanation)}</div>
+                   <div class="text-muted" style="margin-top:4px;font-size:12px;"><strong>Rule:</strong> ${esc(q.rule)}</div>
+                 </div>`
+              : ''
+          }
+        </div>
+      `;
+    })
+    .join('');
+
+  const chatHtml = (room.chat || [])
+    .map(
+      (msg) => `
+        <div style="padding:10px 14px;border-radius:var(--radius-sm);margin-bottom:8px;background:${msg.role === 'user' ? 'var(--accent-soft)' : 'var(--bg-inset)'};border:1px solid ${msg.role === 'user' ? 'var(--accent-border)' : 'var(--border-default)'};">
+          <div class="text-muted" style="font-size:11px;font-weight:600;text-transform:uppercase;margin-bottom:3px;">${msg.role === 'user' ? 'You' : 'Gemini Tutor'}</div>
+          <div style="font-size:13.5px;color:var(--text-primary);line-height:1.5;white-space:pre-wrap;">${esc(msg.text)}</div>
+          ${msg.example ? `<pre class="quiz-code" style="margin:8px 0 0;">${esc(msg.example)}</pre>` : ''}
+        </div>
+      `
+    )
+    .join('');
+
+  const termsHtml = (lesson.keyTerms || [])
+    .map(
+      (t) => `
+        <div class="inset-row" style="flex-direction:column;align-items:stretch;gap:4px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="color:var(--text-primary);">${esc(t.term)}</strong>
+            <span class="badge">${esc(t.category)}</span>
+          </div>
+          <div style="font-size:13px;color:var(--text-secondary);">${esc(t.meaning)}</div>
+          <div style="font-size:12.5px;color:var(--text-muted);">Analogy: ${esc(t.analogy)}</div>
+          ${t.phrase ? `<div style="font-size:12.5px;color:var(--accent);font-style:italic;">"${esc(t.phrase)}"</div>` : ''}
+        </div>
+      `
+    )
+    .join('');
+
+  return `
+    <div class="page-header" style="align-items:flex-start;">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <button class="btn btn-xs" type="button" data-action="close-study-room">&larr; Back</button>
+          <span class="badge badge-accent">${esc(room.track || 'Study Room')}</span>
+          <span class="badge">${room.mode === 'lab' ? 'Hands-on Lab' : 'Easy-English Lesson'}</span>
+          ${room.cached ? '<span class="badge badge-success">Saved locally &middot; 0 tokens</span>' : '<span class="badge">Auto-saved</span>'}
+        </div>
+        <h1 class="page-title">${esc(lesson.title)}</h1>
+        <p class="page-subtitle">${esc(room.context || 'Learn, ask questions, pass the quiz, and save everything in 1 click.')}</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <select class="select" id="studyRoomModel" data-action="study-model-select" style="width:auto;padding:6px 10px;font-size:12.5px;" aria-label="Gemini model">
+          <option value="flash" ${(room.model || 'flash') === 'flash' ? 'selected' : ''}>Fast (Flash)</option>
+          <option value="auto" ${room.model === 'auto' ? 'selected' : ''}>Deep (Auto / Pro)</option>
+        </select>
+        <select class="select" id="studyRoomHours" style="width:auto;padding:6px 10px;font-size:12.5px;" aria-label="Study hours">
+          <option value="0.5" ${room.hours === 0.5 ? 'selected' : ''}>0.5h</option>
+          <option value="1" ${room.hours === 1 ? 'selected' : ''}>1.0h</option>
+          <option value="1.5" ${room.hours === 1.5 ? 'selected' : ''}>1.5h</option>
+          <option value="2" ${room.hours === 2 ? 'selected' : ''}>2.0h</option>
+        </select>
+        <button class="btn btn-xs" type="button" data-action="study-regenerate" title="Generate a fresh explanation">${icon('refreshCw', 12)} Regenerate</button>
+        <button class="btn btn-primary btn-sm" type="button" data-action="study-finish-save">${icon('check', 14)} I'm finished — Save progress</button>
+      </div>
+    </div>
+
+    <!-- 1. Analogy & Plain Explanation -->
+    <section class="grid-7-5">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">${icon('bookOpen', 16)} Simple explanation</h2>
+          <span class="card-subtitle">Easy B1 English${lesson.meta?.model ? ` &middot; ${esc(lesson.meta.model)}` : ''}</span>
+        </div>
+        <div style="display:grid;gap:10px;">
+          ${(lesson.explanation || [])
+            .map(
+              (line, i) => `
+              <div class="step-item">
+                <span class="step-num">${i + 1}</span>
+                <div style="font-size:13.5px;color:var(--text-primary);line-height:1.55;">${esc(line)}</div>
+              </div>
+            `
+            )
+            .join('')}
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <div class="card-header" style="margin-bottom:10px;">
+            <h2 class="card-title">${icon('sparkles', 16)} Real-life analogy</h2>
+          </div>
+          <div style="padding:14px 16px;border-radius:var(--radius-sm);background:var(--bg-inset);border:1px solid var(--border-default);font-size:13.5px;color:var(--text-primary);line-height:1.6;">
+            ${esc(lesson.analogy)}
+          </div>
+        </div>
+        ${
+          lesson.whenNot
+            ? `<div style="padding:12px 14px;border-radius:var(--radius-sm);background:var(--warning-soft);border:1px solid var(--warning-border);">
+                 <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--warning);margin-bottom:4px;">When NOT to use / Common trap</div>
+                 <div style="font-size:13px;color:var(--text-primary);line-height:1.5;">${esc(lesson.whenNot)}</div>
+               </div>`
+            : ''
+        }
+      </div>
+    </section>
+
+    <!-- 2. Before vs After Code -->
+    ${
+      lesson.beforeCode || lesson.afterCode
+        ? `
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">${icon('code', 16)} Before vs. After code</h2>
+            <div class="card-subtitle">${esc(lesson.codeExplanation)}</div>
+          </div>
+        </div>
+        <div class="grid-2" style="align-items:stretch;">
+          <div class="code-panel">
+            <div class="code-panel-head">
+              <span class="badge badge-danger">Before &middot; Problem</span>
+              <button class="btn btn-xs" type="button" data-action="copy-code" data-which="before">${icon('copy', 12)} Copy</button>
+            </div>
+            <pre class="quiz-code">${highlightCode(lesson.beforeCode)}</pre>
+          </div>
+          <div class="code-panel">
+            <div class="code-panel-head">
+              <span class="badge badge-success">After &middot; Senior Pattern</span>
+              <button class="btn btn-xs" type="button" data-action="copy-code" data-which="after">${icon('copy', 12)} Copy</button>
+            </div>
+            <pre class="quiz-code">${highlightCode(lesson.afterCode)}</pre>
+          </div>
+        </div>
+        ${
+          lesson.codeHighlights?.length
+            ? `<div style="display:grid;gap:8px;margin-top:12px;">
+                 ${lesson.codeHighlights
+                   .map(
+                     (h, i) => `
+                     <div class="step-item" style="padding:9px 12px;">
+                       <span class="step-num" style="width:20px;height:20px;font-size:10.5px;">${i + 1}</span>
+                       <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.5;">${esc(h)}</div>
+                     </div>
+                   `
+                   )
+                   .join('')}
+               </div>`
+            : ''
+        }
+      </section>
+    `
+        : ''
+    }
+
+    <!-- 3. Live Follow-up Q&A with Gemini Tutor -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">${icon('sparkles', 16)} Ask Gemini Tutor</h2>
+          <div class="card-subtitle">Confused about any line or word? Ask in English or German right here.</div>
+        </div>
+      </div>
+      ${chatHtml || '<div class="text-muted" style="font-size:13px;margin-bottom:10px;">No questions yet — ask anything about this lesson below.</div>'}
+      <div style="display:flex;gap:8px;align-items:flex-end;margin-top:8px;">
+        <textarea class="textarea" id="studyChatInput" rows="2" style="min-height:52px;flex:1;" placeholder="Example: I didn't understand why we need an interface here..."></textarea>
+        <button class="btn btn-primary btn-sm" type="button" data-action="study-ask" ${room.chatLoading ? 'disabled' : ''}>
+          ${icon('sparkles', 13)} ${room.chatLoading ? 'Thinking…' : 'Ask'}
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. 4-Question Mastery Quiz -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">${icon('helpCircle', 16)} Mastery quiz (${quizCorrectCount}/${(lesson.quiz || []).length} right)</h2>
+          <div class="card-subtitle">${quizAnsweredCount === (lesson.quiz || []).length && lesson.quiz.length ? 'Quiz complete! Click "I\'m finished — Save progress" above when ready.' : 'Answer all 4 questions to prove you understood this topic.'}</div>
+        </div>
+      </div>
+      ${quizHtml}
+    </section>
+
+    <!-- 5. New Vocabulary Auto-Added on Finish -->
+    ${
+      termsHtml
+        ? `
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">${icon('bookOpen', 16)} New vocabulary (${lesson.keyTerms.length} terms)</h2>
+            <div class="card-subtitle">Automatically added to your Vocabulary &amp; Smart Flashcards when you click "I'm finished — Save progress"</div>
+          </div>
+        </div>
+        ${termsHtml}
+      </section>
+    `
+        : ''
+    }
   `;
 }
 
