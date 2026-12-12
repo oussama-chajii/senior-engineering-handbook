@@ -87,6 +87,79 @@ export function renderWeeklyHoursChart(sessions, minTarget = 10, maxTarget = 12)
   `;
 }
 
+export function renderSkillRadarChart(axes, size = 250) {
+  const cx = size / 2;
+  const cy = size / 2 + 4;
+  const maxR = size * 0.34;
+  const n = axes.length;
+  const angleFor = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / n;
+
+  const rings = [0.25, 0.5, 0.75, 1]
+    .map((scale) => {
+      const pts = axes
+        .map((_, i) => {
+          const a = angleFor(i);
+          return `${(cx + Math.cos(a) * maxR * scale).toFixed(1)},${(cy + Math.sin(a) * maxR * scale).toFixed(1)}`;
+        })
+        .join(' ');
+      return `<polygon points="${pts}" fill="none" stroke="rgba(148,163,184,${scale === 1 ? '0.26' : '0.13'})" stroke-width="1" />`;
+    })
+    .join('');
+
+  const spokes = axes
+    .map((_, i) => {
+      const a = angleFor(i);
+      const x2 = cx + Math.cos(a) * maxR;
+      const y2 = cy + Math.sin(a) * maxR;
+      return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgba(148,163,184,0.16)" stroke-width="1" />`;
+    })
+    .join('');
+
+  const dataPts = axes
+    .map((ax, i) => {
+      const a = angleFor(i);
+      const r = maxR * (Math.max(4, Math.min(100, ax.value)) / 100);
+      return `${(cx + Math.cos(a) * r).toFixed(1)},${(cy + Math.sin(a) * r).toFixed(1)}`;
+    })
+    .join(' ');
+
+  const dots = axes
+    .map((ax, i) => {
+      const a = angleFor(i);
+      const r = maxR * (Math.max(4, Math.min(100, ax.value)) / 100);
+      const x = cx + Math.cos(a) * r;
+      const y = cy + Math.sin(a) * r;
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="#3b82f6" stroke="#0f1219" stroke-width="1.5"><title>${ax.label}: ${ax.value}% (${ax.detail})</title></circle>`;
+    })
+    .join('');
+
+  const labels = axes
+    .map((ax, i) => {
+      const a = angleFor(i);
+      const labelR = maxR + 24;
+      const x = cx + Math.cos(a) * labelR;
+      const y = cy + Math.sin(a) * labelR;
+      const anchor = Math.abs(Math.cos(a)) < 0.2 ? 'middle' : Math.cos(a) > 0 ? 'start' : 'end';
+      return `
+        <text x="${x.toFixed(1)}" y="${(y - 3).toFixed(1)}" text-anchor="${anchor}" fill="var(--text-primary)" font-size="11" font-weight="600">${ax.label}</text>
+        <text x="${x.toFixed(1)}" y="${(y + 10).toFixed(1)}" text-anchor="${anchor}" fill="var(--text-muted)" font-size="10.5" font-family="var(--font-mono)">${ax.value}%</text>
+      `;
+    })
+    .join('');
+
+  return `
+    <div style="display:flex;justify-content:center;align-items:center;">
+      <svg viewBox="0 0 ${size} ${size}" width="100%" style="max-width:290px;height:auto;" role="img" aria-label="5-axis senior skill radar">
+        ${rings}
+        ${spokes}
+        <polygon points="${dataPts}" fill="rgba(59,130,246,0.22)" stroke="#3b82f6" stroke-width="2" />
+        ${dots}
+        ${labels}
+      </svg>
+    </div>
+  `;
+}
+
 export function renderPhaseBars(phaseStats) {
   return phaseStats
     .map((p) => {

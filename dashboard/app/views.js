@@ -1,4 +1,10 @@
-import { renderDonutChart, renderWeeklyHoursChart, renderPhaseBars, renderActivityHeatmap } from './charts.js';
+import {
+  renderDonutChart,
+  renderWeeklyHoursChart,
+  renderPhaseBars,
+  renderActivityHeatmap,
+  renderSkillRadarChart,
+} from './charts.js';
 import { icon } from './icons.js';
 import { addDaysIso } from './store.js';
 
@@ -251,6 +257,83 @@ export function renderOverview(store) {
       </div>
     </section>
 
+    <!-- 5-Axis Senior Skill Radar + Weekly Wins & Pace -->
+    <section class="grid-7-5">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">${icon('target', 16)} 5-axis skill radar</h2>
+            <div class="card-subtitle">Honest view across your 5 Senior pillars (theory-only gaps count half)</div>
+          </div>
+          <span class="badge badge-accent mono">Readiness: ${m.seniorReadiness}%</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:14px;align-items:center;">
+          ${renderSkillRadarChart(m.skillRadar, 260)}
+          <div style="display:flex;flex-direction:column;gap:8px;min-width:0;">
+            ${m.skillRadar
+              .map(
+                (ax) => `
+                <div class="inset-row" style="padding:8px 10px;">
+                  <div style="min-width:0;">
+                    <div style="font-weight:600;font-size:12.5px;">${esc(ax.label)}</div>
+                    <div class="text-muted" style="font-size:11.5px;">${esc(ax.detail)}</div>
+                  </div>
+                  <span class="mono" style="font-weight:700;font-size:12.5px;color:${ax.value >= 50 ? 'var(--success)' : ax.value >= 25 ? 'var(--accent)' : 'var(--text-secondary)'};">${ax.value}%</span>
+                </div>
+              `
+              )
+              .join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">${icon('flame', 16)} This week&rsquo;s wins &amp; pace</h2>
+            <div class="card-subtitle">Week of ${esc(m.weeklyWins.weekOf)} vs. last week</div>
+          </div>
+          <button class="btn btn-xs" data-action="export-weekly-review" title="Save this week's automatic summary to Obsidian">${icon('bookOpen', 12)} Save to Obsidian</button>
+        </div>
+
+        <div class="inset-row">
+          <div>
+            <div style="font-weight:500;">Study hours vs. last week</div>
+            <div class="text-muted" style="font-size:12px;">${m.weeklyWins.sessionsThisWeek} session(s) this week · ${m.weeklyWins.hoursLastWeek}h last week</div>
+          </div>
+          <span class="badge ${m.weeklyWins.hoursDelta >= 0 ? 'badge-success' : 'badge-warning'} mono">
+            ${m.weeklyWins.hoursDelta >= 0 ? '+' : ''}${m.weeklyWins.hoursDelta}h
+          </span>
+        </div>
+
+        <div class="inset-row">
+          <div>
+            <div style="font-weight:500;">Core topics finished this week</div>
+            <div class="text-muted" style="font-size:12px;">AWS progress: ${m.weeklyWins.awsLecturesTotal}/${s.awsTrack.totalLectures} lectures (Stage ${s.awsTrack.currentStage})</div>
+          </div>
+          <span class="mono" style="font-weight:700;">+${m.weeklyWins.topicsDoneThisWeek}</span>
+        </div>
+
+        <div class="inset-row">
+          <div>
+            <div style="font-weight:500;">Smart flashcards (Anki)</div>
+            <div class="text-muted" style="font-size:12px;">${m.vocabMasteredCount} of ${m.weeklyWins.vocabTotal} mastered (14d+ interval)</div>
+          </div>
+          <button class="btn btn-xs" data-action="open-vocab-flashcards">${m.vocabDueCount} due &rarr;</button>
+        </div>
+
+        <div class="inset-row" style="flex-direction:column;align-items:stretch;gap:4px;">
+          <div style="font-weight:600;font-size:12.5px;">Estimated finish-line pace</div>
+          <div class="text-secondary" style="font-size:12px;">
+            &bull; Phase 1 Core: ${m.weeklyWins.phase1Remaining > 0 ? `<strong>${m.weeklyWins.phase1Remaining} topics left</strong> (~${m.weeklyWins.phase1EtaWeeks} wks at flexible pace)` : '<span class="text-success">Completed!</span>'}
+          </div>
+          <div class="text-secondary" style="font-size:12px;">
+            &bull; AWS Stage 3: ${m.weeklyWins.awsStage3Remaining > 0 ? `<strong>${m.weeklyWins.awsStage3Remaining} lectures left</strong> (~${m.weeklyWins.awsStage3EtaWeeks} wks at ~12/wk)` : '<span class="text-success">Stage 3 reached!</span>'}
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Due Weak Points Table -->
     <section class="card">
       <div class="card-header">
@@ -383,6 +466,9 @@ function renderRoadmapCore(store, ui) {
                     ${t.completedDate ? `<span class="mono text-muted" style="font-size:11.5px;margin-left:6px;">${esc(t.completedDate)}</span>` : ''}
                   </div>
                   <div class="topic-actions">
+                    <button class="btn btn-xs" type="button" data-action="ai-cheatsheet" data-topic="${esc(t.title)}" data-track="Core Roadmap" data-context="${esc(`Phase ${p.number} Week ${w.week}: ${w.title}`)}" title="Instant 30-second cheat sheet via Gemini CLI">
+                      ${icon('bookOpen', 12)} 30s sheet
+                    </button>
                     <button class="btn btn-xs" data-action="copy-tutor-prompt" data-prompt="${esc(`Use engineering-programme-tutor: Teach me Phase ${p.number} Week ${w.week} — ${t.title}. Give me a real-life analogy, Before/After code connected to AI Application Assistant, and a 4-question mastery quiz.`)}" title="Copy Antigravity tutor prompt">
                       ${icon('sparkles', 12)} Tutor
                     </button>
@@ -492,6 +578,11 @@ function renderRoadmapAi(store, ui) {
                   ${esc(it.title)}
                   ${it.metricProof ? `<span class="badge badge-success" style="margin-left:8px;">Proof: ${esc(it.metricProof)}</span>` : ''}
                 </div>
+                <div class="topic-actions">
+                  <button class="btn btn-xs" type="button" data-action="ai-cheatsheet" data-topic="${esc(it.title)}" data-track="AI Engineering" data-context="${esc(`Section ${sec.number}: ${sec.title}`)}" title="Instant 30-second cheat sheet via Gemini CLI">
+                    ${icon('bookOpen', 12)} 30s sheet
+                  </button>
+                </div>
               </div>
             `
             )
@@ -535,9 +626,14 @@ function renderRoadmapCloud(store) {
           <td style="color:var(--text-primary);">${esc(st.focus)}</td>
           <td class="mono">${esc(st.coreWeeks)}</td>
           <td>
-            <button class="status-cycle-btn s-${st.status === 'in_progress' ? 'built_gap' : st.status}" data-action="cycle-aws-stage" data-stage="${st.stage}">
-              ${st.status === 'done' ? `${icon('checkCircle', 13)} Done` : st.status === 'in_progress' ? `${icon('play', 12)} Active` : `${icon('circle', 13)} Planned`}
-            </button>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <button class="status-cycle-btn s-${st.status === 'in_progress' ? 'built_gap' : st.status}" data-action="cycle-aws-stage" data-stage="${st.stage}">
+                ${st.status === 'done' ? `${icon('checkCircle', 13)} Done` : st.status === 'in_progress' ? `${icon('play', 12)} Active` : `${icon('circle', 13)} Planned`}
+              </button>
+              <button class="btn btn-xs" type="button" data-action="ai-cheatsheet" data-topic="${esc(`AWS Stage ${st.stage}: ${st.focus}`)}" data-track="AWS SAA" data-context="${esc(`Core weeks ${st.coreWeeks}`)}" title="Instant 30-second AWS cheat sheet via Gemini CLI">
+                ${icon('bookOpen', 12)} 30s sheet
+              </button>
+            </div>
           </td>
         </tr>
       `
@@ -718,6 +814,42 @@ export function renderWeakPoints(store, ui) {
         ${
           ui.flashcardRevealed
             ? `
+              ${
+                ui.wpAnswer && ui.wpAnswer.trim()
+                  ? `<div style="text-align:left;max-width:680px;margin:14px auto 0;padding:12px 14px;border-radius:var(--radius-sm);background:var(--accent-soft);border:1px solid var(--accent-border);">
+                       <div class="text-muted" style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Your answer</div>
+                       <div style="color:var(--text-primary);font-size:13.5px;margin-top:3px;">${esc(ui.wpAnswer.trim())}</div>
+                     </div>`
+                  : ''
+              }
+              ${
+                ui.wpAiLoading
+                  ? `<div style="text-align:left;max-width:680px;margin:12px auto 0;padding:12px 14px;border-radius:var(--radius-sm);background:var(--bg-card);border:1px solid var(--border-default);color:var(--text-secondary);font-size:13px;">
+                       ${icon('sparkles', 13)} Asking Gemini CLI&hellip;
+                     </div>`
+                  : ui.wpAiGrade
+                  ? `<div style="text-align:left;max-width:680px;margin:12px auto 0;padding:14px 16px;border-radius:var(--radius-sm);background:var(--bg-card);border:1px solid ${ui.wpAiGrade.verdict === 'Correct' ? 'var(--success-border)' : ui.wpAiGrade.verdict === 'Almost' ? 'var(--warning-border)' : 'var(--danger-border)'};">
+                       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+                         <span style="font-size:12px;font-weight:600;color:var(--text-primary);display:inline-flex;align-items:center;gap:6px;">${icon('sparkles', 13)} Gemini feedback</span>
+                         <span class="badge ${ui.wpAiGrade.verdict === 'Correct' ? 'badge-success' : ui.wpAiGrade.verdict === 'Almost' ? 'badge-warning' : 'badge-danger'}">${esc(ui.wpAiGrade.verdict)}</span>
+                       </div>
+                       <div style="font-size:13px;color:var(--text-primary);margin-bottom:4px;"><strong>Right:</strong> ${esc(ui.wpAiGrade.right)}</div>
+                       <div style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;"><strong>To improve:</strong> ${esc(ui.wpAiGrade.missing)}</div>
+                       ${ui.wpAiGrade.interviewSentence ? `<div style="font-size:12.5px;color:var(--accent);font-style:italic;">Meeting sentence: "${esc(ui.wpAiGrade.interviewSentence)}"</div>` : ''}
+                     </div>`
+                  : ''
+              }
+              ${
+                ui.wpAiSimpler
+                  ? `<div style="text-align:left;max-width:680px;margin:12px auto 0;padding:14px 16px;border-radius:var(--radius-sm);background:var(--bg-card);border:1px solid var(--accent-border);">
+                       <div style="font-size:11.5px;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:8px;">Simpler explanation (easy English)</div>
+                       <div style="font-size:13px;color:var(--text-primary);margin-bottom:6px;"><strong>What:</strong> ${esc(ui.wpAiSimpler.what)}</div>
+                       <div style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;"><strong>Real-life analogy:</strong> ${esc(ui.wpAiSimpler.analogy)}</div>
+                       <div style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;"><strong>Avoid trap:</strong> ${esc(ui.wpAiSimpler.whenNot)}</div>
+                       ${ui.wpAiSimpler.meetingPhrase ? `<div style="font-size:12.5px;color:var(--accent);font-style:italic;">"${esc(ui.wpAiSimpler.meetingPhrase)}"</div>` : ''}
+                     </div>`
+                  : ''
+              }
               <div class="flashcard-answer">
                 <div style="font-size:11.5px;text-transform:uppercase;color:var(--success);font-weight:600;margin-bottom:4px;">Rule to remember</div>
                 <div style="font-size:14px;color:var(--text-primary);">${esc(activeCard.rule)}</div>
@@ -727,13 +859,17 @@ export function renderWeakPoints(store, ui) {
                 <button class="btn btn-warning btn-sm" data-action="rate-wp" data-id="${activeCard.id}" data-grade="hard">Hard (3d)</button>
                 <button class="btn btn-sm" data-action="rate-wp" data-id="${activeCard.id}" data-grade="good">Good (10d)</button>
                 <button class="btn btn-success btn-sm" data-action="rate-wp" data-id="${activeCard.id}" data-grade="mastered">Mastered (30d)</button>
-                <button class="btn btn-sm" data-action="copy-tutor-prompt" data-prompt="${esc(`Use engineering-programme-tutor: Re-explain my weak point "${activeCard.topic}" (${activeCard.track}) with a brand-new real-life analogy and a short code contrast. My gap: ${activeCard.gap}. Then quiz me with 2 follow-up questions.`)}">${icon('sparkles', 13)} Drill with tutor</button>
+                <button class="btn btn-sm" type="button" data-action="wp-ai-explain" data-id="${activeCard.id}" ${ui.wpAiLoading ? 'disabled' : ''}>${icon('sparkles', 13)} Explain simpler</button>
               </div>
             `
             : `
-              <div style="margin-top:18px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
-                <button class="btn btn-primary" data-action="reveal-flashcard">Reveal rule</button>
-                <button class="btn" data-action="copy-tutor-prompt" data-prompt="${esc(`Use engineering-programme-tutor: Quiz me cold on "${activeCard.topic}" (${activeCard.track}) and explain it with a fresh real-life analogy if I miss anything.`)}">${icon('sparkles', 13)} Drill with tutor</button>
+              <div style="max-width:640px;margin:16px auto 12px;text-align:left;">
+                <textarea class="textarea" id="wpAnswerInput" rows="2" style="min-height:68px;" placeholder="Type your recall answer in simple English or German (optional)...">${esc(ui.wpAnswer || '')}</textarea>
+              </div>
+              <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" type="button" data-action="wp-ai-grade" data-id="${activeCard.id}" ${ui.wpAiLoading ? 'disabled' : ''}>${icon('sparkles', 13)} ${ui.wpAiLoading ? 'Checking…' : 'Check with Gemini'}</button>
+                <button class="btn btn-sm" type="button" data-action="reveal-flashcard">Reveal rule</button>
+                <button class="btn btn-sm" type="button" data-action="wp-ai-explain" data-id="${activeCard.id}" ${ui.wpAiLoading ? 'disabled' : ''}>${icon('bookOpen', 13)} Explain simpler</button>
               </div>
             `
         }
@@ -852,6 +988,7 @@ function renderPracticeQuiz(store, ui) {
           <div class="filter-bar">${trackPills}</div>
           <div class="filter-bar">
             <button class="pill-tab ${ui.quizOnlyUnseen ? 'active' : ''}" data-action="quiz-toggle-unseen">Only missed / unseen</button>
+            <button class="btn btn-primary btn-xs" type="button" data-action="ai-generate-quiz" ${ui.quizGenerating ? 'disabled' : ''}>${icon('sparkles', 12)} ${ui.quizGenerating ? 'Generating 5 Qs…' : 'Generate 5 AI Qs'}</button>
           </div>
         </div>
         <div class="empty-state">
@@ -910,7 +1047,7 @@ function renderPracticeQuiz(store, ui) {
           <span class="badge mono">Q ${idx + 1} / ${pool.length}</span>
           ${m.quizAccuracy !== null ? `<span class="badge badge-success mono">${m.quizAccuracy}% accuracy</span>` : ''}
           <button class="btn btn-xs" data-action="quiz-shuffle" title="Shuffle question order">${icon('shuffle', 12)} Shuffle</button>
-          <button class="btn btn-xs" data-action="copy-tutor-prompt" data-prompt="${esc(`Use engineering-programme-tutor: Generate 5 fresh, harder PHP/Symfony/AI/AWS quiz questions tailored to my current progress and append them to dashboard/data/learning-state.json.`)}">${icon('sparkles', 12)} More Qs via tutor</button>
+          <button class="btn btn-primary btn-xs" type="button" data-action="ai-generate-quiz" ${ui.quizGenerating ? 'disabled' : ''} title="Generate 5 brand-new questions from your weak points and recent topics using Gemini CLI">${icon('sparkles', 12)} ${ui.quizGenerating ? 'Generating 5 Qs…' : 'Generate 5 AI Qs'}</button>
         </div>
       </div>
 
@@ -1138,9 +1275,12 @@ export function renderStudyView(store, ui) {
     )
     .join('');
 
-  const vocabFiltered = [...(s.vocabulary || [])]
-    .map((v, idx) => ({ ...v, _idx: idx }))
+  const todayIso = store.getMetrics().today;
+  const vocabAll = [...(s.vocabulary || [])].map((v, idx) => ({ ...v, _idx: idx }));
+  const vocabCategories = ['all', ...Array.from(new Set(vocabAll.map((v) => v.category).filter(Boolean)))];
+  const vocabFiltered = vocabAll
     .filter((v) => !q || `${v.category} ${v.term} ${v.meaning} ${v.analogy} ${v.phrase} ${v.learnedDate || ''}`.toLowerCase().includes(q))
+    .filter((v) => ui.vocabCategory === 'all' || v.category === ui.vocabCategory)
     .sort((a, b) => {
       const da = a.learnedDate || '0000-00-00';
       const db = b.learnedDate || '0000-00-00';
@@ -1148,20 +1288,128 @@ export function renderStudyView(store, ui) {
       return b._idx - a._idx;
     });
 
+  const vocabDuePool = vocabFiltered.filter((v) => !v.nextReview || v.nextReview <= todayIso);
+  const vocabCardPool = ui.vocabPracticeAll ? vocabFiltered : vocabDuePool;
+  const activeCardIdx = vocabCardPool.length ? ui.vocabCardPos % vocabCardPool.length : 0;
+  const activeVocabCard = vocabCardPool[activeCardIdx] || null;
+  const vocabMastered = vocabAll.filter((v) => Number(v.intervalDays || 0) >= 14).length;
+
   const vocabRows = vocabFiltered
     .map(
-      (v) => `
-        <tr>
-          <td class="mono text-muted" style="font-size:12px;white-space:nowrap;">${esc(v.learnedDate || '—')}</td>
-          <td><span class="badge">${esc(v.category)}</span></td>
-          <td style="color:var(--text-primary);font-weight:500;">${esc(v.term)}</td>
-          <td>${esc(v.meaning)}</td>
-          <td>${esc(v.analogy)}</td>
-          <td style="font-style:italic;color:var(--text-primary);">"${esc(v.phrase)}"</td>
-        </tr>
-      `
+      (v) => {
+        const isDue = !v.nextReview || v.nextReview <= todayIso;
+        const intervalBadge = Number(v.intervalDays || 0) >= 14
+          ? `<span class="badge badge-success" style="font-size:10.5px;">Mastered</span>`
+          : isDue
+          ? `<span class="badge badge-warning" style="font-size:10.5px;">Due</span>`
+          : `<span class="badge" style="font-size:10.5px;">Next ${esc(v.nextReview)}</span>`;
+        return `
+          <tr>
+            <td class="mono text-muted" style="font-size:12px;white-space:nowrap;">${esc(v.learnedDate || '—')}</td>
+            <td><span class="badge">${esc(v.category)}</span></td>
+            <td style="color:var(--text-primary);font-weight:500;">${esc(v.term)}<div style="margin-top:4px;">${intervalBadge}</div></td>
+            <td>${esc(v.meaning)}</td>
+            <td>${esc(v.analogy)}</td>
+            <td style="font-style:italic;color:var(--text-primary);">"${esc(v.phrase)}"</td>
+          </tr>
+        `;
+      }
     )
     .join('');
+
+  const flashcardDeckHtml = activeVocabCard
+    ? `
+      <div style="padding:20px 22px;border:1px solid var(--border-default);border-radius:var(--radius);background:var(--bg-inset);text-align:left;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--border-default);">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="badge badge-accent">${esc(activeVocabCard.category)}</span>
+            <span class="mono text-muted" style="font-size:12px;">Card ${activeCardIdx + 1} of ${vocabCardPool.length} ${ui.vocabPracticeAll ? 'total' : 'due'}</span>
+            ${activeVocabCard.learnedDate ? `<span class="mono text-muted" style="font-size:11.5px;">&middot; Learned ${esc(activeVocabCard.learnedDate)}</span>` : ''}
+          </div>
+          <button class="btn btn-xs" type="button" data-action="vocab-skip">Skip ${icon('chevronRight', 12)}</button>
+        </div>
+
+        <div style="padding:10px 0 14px;">
+          <div style="font-size:21px;font-weight:700;letter-spacing:-0.015em;color:var(--text-primary);margin-bottom:6px;">${esc(activeVocabCard.term)}</div>
+          <div class="text-muted" style="font-size:13px;">Write a short answer below (or say it out loud in English/German), then click <strong>Show answer</strong> to compare.</div>
+        </div>
+
+        ${
+          ui.vocabCardRevealed
+            ? `
+              ${
+                ui.vocabCardAnswer && ui.vocabCardAnswer.trim()
+                  ? `<div style="margin-bottom:12px;padding:12px 14px;border-radius:var(--radius-sm);background:var(--accent-soft);border:1px solid var(--accent-border);">
+                       <div class="text-muted" style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Your answer</div>
+                       <div style="color:var(--text-primary);font-size:13.5px;margin-top:3px;line-height:1.5;">${esc(ui.vocabCardAnswer.trim())}</div>
+                     </div>`
+                  : ''
+              }
+              ${
+                ui.vocabAiLoading
+                  ? `<div style="margin-bottom:12px;padding:12px 14px;border-radius:var(--radius-sm);background:var(--bg-card);border:1px solid var(--border-default);color:var(--text-secondary);font-size:13px;">
+                       ${icon('sparkles', 14)} Checking your answer with Gemini CLI&hellip;
+                     </div>`
+                  : ui.vocabAiResult
+                  ? `<div style="margin-bottom:12px;padding:14px 16px;border-radius:var(--radius-sm);background:var(--bg-card);border:1px solid ${ui.vocabAiResult.verdict === 'Correct' ? 'var(--success-border)' : ui.vocabAiResult.verdict === 'Almost' ? 'var(--warning-border)' : 'var(--danger-border)'};">
+                       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+                         <span style="font-size:12px;font-weight:600;color:var(--text-primary);display:inline-flex;align-items:center;gap:6px;">${icon('sparkles', 13)} Gemini feedback</span>
+                         <span class="badge ${ui.vocabAiResult.verdict === 'Correct' ? 'badge-success' : ui.vocabAiResult.verdict === 'Almost' ? 'badge-warning' : 'badge-danger'}">${esc(ui.vocabAiResult.verdict)}</span>
+                       </div>
+                       <div style="font-size:13px;color:var(--text-primary);margin-bottom:4px;"><strong>Right:</strong> ${esc(ui.vocabAiResult.right)}</div>
+                       <div style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;"><strong>To improve:</strong> ${esc(ui.vocabAiResult.missing)}</div>
+                       ${ui.vocabAiResult.interviewSentence ? `<div style="font-size:12.5px;color:var(--accent);font-style:italic;">Meeting sentence: "${esc(ui.vocabAiResult.interviewSentence)}"</div>` : ''}
+                     </div>`
+                  : ''
+              }
+              <div style="display:grid;gap:10px;margin-bottom:18px;padding:16px;border-radius:var(--radius-sm);background:var(--bg-card);border:1px solid var(--border-default);">
+                <div>
+                  <div class="text-muted" style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Plain meaning</div>
+                  <div style="color:var(--text-primary);font-size:13.5px;margin-top:3px;line-height:1.5;">${esc(activeVocabCard.meaning)}</div>
+                </div>
+                <div style="padding-top:10px;border-top:1px solid var(--border-default);">
+                  <div class="text-muted" style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Real-life analogy</div>
+                  <div style="color:var(--text-secondary);font-size:13px;margin-top:3px;line-height:1.5;">${esc(activeVocabCard.analogy)}</div>
+                </div>
+                <div style="padding-top:10px;border-top:1px solid var(--border-default);">
+                  <div class="text-muted" style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Interview / meeting phrase</div>
+                  <div style="color:var(--accent);font-style:italic;font-size:13px;margin-top:3px;line-height:1.5;">"${esc(activeVocabCard.phrase)}"</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <span class="text-muted" style="font-size:12px;margin-right:4px;">How well did you recall it?</span>
+                  <button class="btn btn-sm btn-danger" type="button" data-action="vocab-grade" data-idx="${activeVocabCard._idx}" data-grade="hard">Hard (1d)${ui.vocabAiResult?.suggestedGrade === 'hard' ? ' &bull;' : ''}</button>
+                  <button class="btn btn-sm" type="button" data-action="vocab-grade" data-idx="${activeVocabCard._idx}" data-grade="good">Good (4d)${ui.vocabAiResult?.suggestedGrade === 'good' ? ' &bull;' : ''}</button>
+                  <button class="btn btn-sm btn-success" type="button" data-action="vocab-grade" data-idx="${activeVocabCard._idx}" data-grade="easy">Easy (14d)${ui.vocabAiResult?.suggestedGrade === 'easy' ? ' &bull;' : ''}</button>
+                </div>
+                ${
+                  ui.vocabCardAnswer && ui.vocabCardAnswer.trim() && !ui.vocabAiResult && !ui.vocabAiLoading
+                    ? `<button class="btn btn-xs" type="button" data-action="vocab-ai-grade" data-idx="${activeVocabCard._idx}">${icon('sparkles', 12)} Check with Gemini</button>`
+                    : ''
+                }
+              </div>
+            `
+            : `
+              <div style="margin-bottom:12px;">
+                <textarea class="textarea" id="vocabAnswerInput" rows="2" style="min-height:68px;" placeholder="Type your 1-sentence answer here (optional — or say it out loud)..." data-action="vocab-answer-input">${esc(ui.vocabCardAnswer || '')}</textarea>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <button class="btn btn-primary btn-sm" type="button" data-action="vocab-ai-grade" data-idx="${activeVocabCard._idx}" ${ui.vocabAiLoading ? 'disabled' : ''}>${icon('sparkles', 14)} ${ui.vocabAiLoading ? 'Checking with Gemini…' : 'Check with Gemini'}</button>
+                <button class="btn btn-sm" type="button" data-action="vocab-reveal">${icon('bookOpen', 14)} Show answer</button>
+              </div>
+            `
+        }
+      </div>
+    `
+    : `
+      <div class="empty-state">
+        ${icon('checkCircle', 28)}
+        <h3>All vocabulary cards caught up!</h3>
+        <p>${vocabMastered} of ${vocabAll.length} terms mastered (14d+ interval). Come back tomorrow or practice all cards now.</p>
+        <button class="btn btn-sm" type="button" style="margin-top:8px;" data-action="vocab-practice-all">Practice all ${vocabFiltered.length} cards anyway</button>
+      </div>
+    `;
 
   const reviewsHtml = [...(s.weeklyReviews || [])]
     .reverse()
@@ -1202,7 +1450,10 @@ export function renderStudyView(store, ui) {
               ${fileBadge}
               <span class="mono text-muted" style="font-size:11.5px;">${esc(lab.duration)}</span>
             </div>
-            <button class="btn btn-xs" data-action="copy-tutor-prompt" data-prompt="${esc(prompt)}">${icon('sparkles', 12)} Build with tutor</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-xs ${fileInfo?.exists ? 'btn-primary' : ''}" type="button" data-action="ai-review-lab" data-id="${esc(lab.id)}" title="Run read-only Senior code review on this file via Gemini CLI">${icon('terminal', 12)} Review my code</button>
+              <button class="btn btn-xs" data-action="copy-tutor-prompt" data-prompt="${esc(prompt)}">${icon('sparkles', 12)} Build with tutor</button>
+            </div>
           </div>
           <div class="text-secondary" style="font-size:12.5px;margin-bottom:6px;">${esc(lab.goal)} · <code>${esc(lab.filePath)}</code></div>
           ${lab.criteria
@@ -1280,20 +1531,35 @@ export function renderStudyView(store, ui) {
       </div>
     </section>
 
-    <section class="card">
+    <section class="card" id="vocabSection">
       <div class="card-header">
         <div>
-          <h2 class="card-title">${icon('bookOpen', 16)} Technical vocabulary (${vocabFiltered.length})</h2>
-          <div class="card-subtitle">Plain-language terms, analogies, and meeting phrases</div>
+          <h2 class="card-title">${icon('bookOpen', 16)} Technical vocabulary &amp; smart flashcards (${vocabFiltered.length})</h2>
+          <div class="card-subtitle">${vocabDuePool.length} due today &middot; ${vocabMastered} mastered (14d+) &middot; Plain-language meanings, analogies &amp; meeting phrases</div>
         </div>
-        <button class="btn btn-sm" data-action="open-add-vocab">${icon('plus', 14)} Add term</button>
+        <div class="filter-bar">
+          <div class="segmented-tabs">
+            <button type="button" class="seg-tab ${ui.vocabView === 'cards' ? 'active' : ''}" data-action="vocab-mode" data-mode="cards">Flashcards (${vocabDuePool.length} due)</button>
+            <button type="button" class="seg-tab ${ui.vocabView === 'table' ? 'active' : ''}" data-action="vocab-mode" data-mode="table">Table (${vocabFiltered.length})</button>
+          </div>
+          <select class="select" style="width:auto;min-width:150px;padding:6px 10px;font-size:12.5px;" data-action="vocab-cat-select" aria-label="Filter vocabulary category">
+            ${vocabCategories
+              .map((cat) => `<option value="${esc(cat)}" ${ui.vocabCategory === cat ? 'selected' : ''}>${cat === 'all' ? 'All categories' : esc(cat)}</option>`)
+              .join('')}
+          </select>
+          <button class="btn btn-sm" type="button" data-action="open-add-vocab">${icon('plus', 14)} Add term</button>
+        </div>
       </div>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead><tr><th>Learned</th><th>Category</th><th>Term</th><th>Meaning</th><th>Analogy</th><th>Meeting phrase</th></tr></thead>
-          <tbody>${vocabRows}</tbody>
-        </table>
-      </div>
+      ${
+        ui.vocabView === 'cards'
+          ? flashcardDeckHtml
+          : `<div class="table-wrap">
+               <table class="data-table">
+                 <thead><tr><th>Learned</th><th>Category</th><th>Term</th><th>Meaning</th><th>Analogy</th><th>Meeting phrase</th></tr></thead>
+                 <tbody>${vocabRows}</tbody>
+               </table>
+             </div>`
+      }
     </section>
   `;
 }

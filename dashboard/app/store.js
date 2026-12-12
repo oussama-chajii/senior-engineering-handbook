@@ -157,6 +157,79 @@ export class LearningStore {
     return payload;
   }
 
+  async exportWeeklyReview(summary) {
+    if (!this.repoBacked) {
+      throw new Error('Start Learning OS server to save weekly review to Obsidian.');
+    }
+    await this.persistNow();
+    const res = await apiFetch('/api/export-weekly-review', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(summary || {}),
+    });
+    const payload = await res.json();
+    if (!res.ok) throw new Error(payload.error || 'Weekly review export failed');
+    return payload;
+  }
+
+  async gradeFlashcardWithAi(cardPayload) {
+    if (!this.repoBacked) {
+      throw new Error('Start Learning OS server to check answers with Gemini CLI.');
+    }
+    const res = await apiFetch('/api/ai-grade', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(cardPayload),
+    });
+    const payload = await res.json();
+    if (!res.ok) throw new Error(payload.error || 'Gemini grading failed');
+    return payload.result;
+  }
+
+  async generateAiQuiz(track = 'all') {
+    if (!this.repoBacked) {
+      throw new Error('Start Learning OS server to generate quiz questions with Gemini CLI.');
+    }
+    await this.persistNow();
+    const res = await apiFetch('/api/ai-quiz-generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ track }),
+    });
+    const payload = await res.json();
+    if (!res.ok) throw new Error(payload.error || 'Quiz generation failed');
+    await this.reloadFromServer();
+    return payload;
+  }
+
+  async reviewLabWithAi(labId) {
+    if (!this.repoBacked) {
+      throw new Error('Start Learning OS server to review code with Gemini CLI.');
+    }
+    const res = await apiFetch('/api/ai-review-lab', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ labId }),
+    });
+    const payload = await res.json();
+    if (!res.ok) throw new Error(payload.error || 'Code review failed');
+    return payload;
+  }
+
+  async explainTopicWithAi({ mode = 'cheatsheet', topic, track = '', context = '' }) {
+    if (!this.repoBacked) {
+      throw new Error('Start Learning OS server to use Gemini CLI explanations.');
+    }
+    const res = await apiFetch('/api/ai-explain', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode, topic, track, context }),
+    });
+    const payload = await res.json();
+    if (!res.ok) throw new Error(payload.error || 'Gemini explanation failed');
+    return payload.result;
+  }
+
   async fetchLabFiles() {
     if (!this.repoBacked) return {};
     try {
@@ -383,6 +456,108 @@ export class LearningStore {
     const cvEvidence = s.cvEvidence || [];
     const cvMeasured = cvEvidence.filter((c) => Boolean(c.metricValue && c.metricValue.trim())).length;
 
+    // Last week window (Monday..Sunday of previous week)
+    const startOfLastWeek = new Date(startOfWeek);
+    startOfLastWeek.setDate(startOfLastWeek.getDate() - 7);
+    const startOfLastWeekIso = toLocalIso(startOfLastWeek);
+    const startOfWeekIso = toLocalIso(startOfWeek);
+
+    let hoursLastWeek = 0;
+    let sessionsThisWeek = 0;
+    let sessionsLastWeek = 0;
+    for (const ss of s.studySessions) {
+      if (ss.date >= startOfWeekIso && ss.date <= today) {
+        sessionsThisWeek++;
+      } else if (ss.date >= startOfLastWeekIso && ss.date < startOfWeekIso) {
+        hoursLastWeek += Number(ss.hours || 0);
+        sessionsLastWeek++;
+      }
+    }
+    hoursLastWeek = Math.round(hoursLastWeek * 100) / 100;
+
+    let topicsDoneThisWeek = 0;
+    let testingTotal = 0;
+    let testingDone = 0;
+    for (const p of s.phases) {
+      for (const w of p.weeks) {
+        for (const t of w.topics) {
+          if (t.status === 'done' && t.completedDate && t.completedDate >= startOfWeekIso) {
+            topicsDoneThisWeek++;
+          }
+          if (w.week === 2 || /test|phpstan|php-cs|mutation|phpunit/i.test(t.title)) {
+            testingTotal++;
+            if (t.status === 'done') testingDone++;
+          }
+        }
+      }
+    }
+
+    // Honest 5-axis skill radar
+    const pinChecklistTotal = (s.portfolio?.pins || []).reduce((acc, p) => acc + (p.checklist?.length || 0), 0);
+    const pinChecklistDone = (s.portfolio?.pins || []).reduce(
+      (acc, p) => acc + (p.checklist || []).filter((c) => c.done).length,
+      0
+    );
+    const capDodTotal = (s.portfolio?.capstoneDod || []).length;
+    const capDodDone = (s.portfolio?.capstoneDod || []).filter((c) => c.done).length;
+    const portfolioUnitsTotal = pinChecklistTotal + capDodTotal + cvEvidence.length + microLabs.length;
+    const portfolioUnitsDone = pinChecklistDone + capDodDone + cvMeasured + labsCompleted;
+
+    const aiHonestScore = aiTotal ? Math.round(((aiDone + aiGap * 0.45) / aiTotal) * 100) : 0;
+    const backendScore = coreTotal ? Math.round(((coreDone + coreGap * 0.4) / coreTotal) * 100) : 0;
+    const testingScore = testingTotal ? Math.round((testingDone / testingTotal) * 100) : 0;
+    const awsScore = Math.round(
+      Math.max(
+        Number(s.awsTrack.percent || 0),
+        awsTotal ? Math.round((awsDone / awsTotal) * 100) : 0
+      )
+    );
+    const portfolioScore = portfolioUnitsTotal
+      ? Math.round((portfolioUnitsDone / portfolioUnitsTotal) * 100)
+      : 0;
+
+    const skillRadar = [
+      { label: 'Backend', value: backendScore, detail: `${coreDone}/${coreTotal} core topics` },
+      { label: 'Testing', value: testingScore, detail: `${testingDone}/${testingTotal} quality topics` },
+      { label: 'AI & RAG', value: aiHonestScore, detail: `${aiDone} verified · ${aiGap} build gaps (half credit)` },
+      { label: 'AWS Cloud', value: awsScore, detail: `${s.awsTrack.currentLecture}/${s.awsTrack.totalLectures} lectures` },
+      { label: 'Portfolio', value: portfolioScore, detail: `${portfolioUnitsDone}/${portfolioUnitsTotal} proof items` },
+    ];
+
+    const seniorReadiness = Math.round(
+      skillRadar.reduce((sum, ax) => sum + ax.value, 0) / skillRadar.length
+    );
+
+    // Vocabulary spaced-repetition summary
+    const vocabList = s.vocabulary || [];
+    const vocabDueCount = vocabList.filter((v) => !v.nextReview || v.nextReview <= today).length;
+    const vocabMasteredCount = vocabList.filter((v) => Number(v.intervalDays || 0) >= 14).length;
+
+    // Pace & Finish-line ETA
+    const phase1Remaining = Math.max(0, (phaseStats[0]?.total || 0) - (phaseStats[0]?.done || 0));
+    const phase1EtaWeeks = phase1Remaining > 0 ? Math.max(1, Math.ceil(phase1Remaining / 3)) : 0;
+    const awsStage3TargetLecture = 82;
+    const awsStage3Remaining = Math.max(0, awsStage3TargetLecture - Number(s.awsTrack.currentLecture || 0));
+    const awsStage3EtaWeeks = awsStage3Remaining > 0 ? Math.max(1, Math.ceil(awsStage3Remaining / 12)) : 0;
+
+    const weeklyWins = {
+      weekOf: startOfWeekIso,
+      hoursThisWeek: Math.round(hoursThisWeek * 100) / 100,
+      hoursLastWeek,
+      hoursDelta: Math.round((hoursThisWeek - hoursLastWeek) * 100) / 100,
+      sessionsThisWeek,
+      sessionsLastWeek,
+      topicsDoneThisWeek,
+      awsLecturesTotal: Number(s.awsTrack.currentLecture || 0),
+      vocabDueCount,
+      vocabMasteredCount,
+      vocabTotal: vocabList.length,
+      phase1Remaining,
+      phase1EtaWeeks,
+      awsStage3Remaining,
+      awsStage3EtaWeeks,
+    };
+
     return {
       today,
       todayName,
@@ -425,6 +600,11 @@ export class LearningStore {
       labsTotal: microLabs.length,
       cvMeasured,
       cvTotal: cvEvidence.length,
+      skillRadar,
+      seniorReadiness,
+      weeklyWins,
+      vocabDueCount,
+      vocabMasteredCount,
     };
   }
 }
