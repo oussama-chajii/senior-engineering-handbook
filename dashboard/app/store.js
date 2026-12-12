@@ -1,5 +1,28 @@
 const STORAGE_KEY = 'oussama_learning_state_v1';
 
+function safeStorageGet(key) {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeStorageSet(key, value) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Sandboxed / SafeContentFrame iframes disallow localStorage; repo-backed API persists state.
+  }
+}
+
+function apiFetch(url, options) {
+  if (typeof window !== 'undefined' && window.sidecar && typeof window.sidecar.fetch === 'function') {
+    return window.sidecar.fetch(url, options);
+  }
+  return fetch(url, options);
+}
+
 function toLocalIso(d) {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -38,13 +61,13 @@ export class LearningStore {
 
   async init() {
     try {
-      const healthRes = await fetch('/api/health', { cache: 'no-store' });
+      const healthRes = await apiFetch('/api/health', { cache: 'no-store' });
       if (healthRes.ok) {
-        const res = await fetch('/api/state', { cache: 'no-store' });
+        const res = await apiFetch('/api/state', { cache: 'no-store' });
         if (res.ok) {
           this.state = await res.json();
           this.repoBacked = true;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+          safeStorageSet(STORAGE_KEY, JSON.stringify(this.state));
           this.setSaveStatus('saved', 'Saved to repo');
           this.notify();
           return;
@@ -56,7 +79,7 @@ export class LearningStore {
 
     // Fallback: try localStorage or relative JSON file
     this.repoBacked = false;
-    const cached = localStorage.getItem(STORAGE_KEY);
+    const cached = safeStorageGet(STORAGE_KEY);
     if (cached) {
       this.state = JSON.parse(cached);
     } else {
@@ -70,7 +93,7 @@ export class LearningStore {
   mutate(updater) {
     updater(this.state);
     this.state.meta.lastUpdated = new Date().toISOString();
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+    safeStorageSet(STORAGE_KEY, JSON.stringify(this.state));
     this.notify();
     this.scheduleSave();
   }
@@ -88,7 +111,7 @@ export class LearningStore {
   async persistNow() {
     if (!this.repoBacked) return true;
     try {
-      const res = await fetch('/api/state', {
+      const res = await apiFetch('/api/state', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(this.state),
@@ -107,7 +130,7 @@ export class LearningStore {
       throw new Error('Start ./dashboard/start.sh to export tracker/WEAK_POINTS.md.');
     }
     await this.persistNow();
-    const res = await fetch('/api/export-markdown', { method: 'POST' });
+    const res = await apiFetch('/api/export-markdown', { method: 'POST' });
     if (!res.ok) throw new Error('Export failed');
     return res.json();
   }
@@ -117,7 +140,7 @@ export class LearningStore {
       throw new Error('Start ./dashboard/start.sh to sync Obsidian and Markdown.');
     }
     await this.persistNow();
-    const res = await fetch('/api/sync-obsidian', { method: 'POST' });
+    const res = await apiFetch('/api/sync-obsidian', { method: 'POST' });
     const payload = await res.json();
     if (!res.ok) throw new Error(payload.error || 'Obsidian sync failed');
     return payload;
@@ -126,7 +149,7 @@ export class LearningStore {
   async fetchLabFiles() {
     if (!this.repoBacked) return {};
     try {
-      const res = await fetch('/api/lab-files', { cache: 'no-store' });
+      const res = await apiFetch('/api/lab-files', { cache: 'no-store' });
       if (!res.ok) return {};
       const data = await res.json();
       return data.files || {};
@@ -139,7 +162,7 @@ export class LearningStore {
     if (!this.repoBacked) {
       throw new Error('Start ./dashboard/start.sh to check live GitHub CI.');
     }
-    const res = await fetch('/api/github-ci', { cache: 'no-store' });
+    const res = await apiFetch('/api/github-ci', { cache: 'no-store' });
     if (!res.ok) throw new Error('Could not check GitHub CI status.');
     return res.json();
   }
@@ -147,12 +170,12 @@ export class LearningStore {
   async reloadFromServer() {
     if (!this.repoBacked || this.saveState === 'saving') return false;
     try {
-      const res = await fetch('/api/state', { cache: 'no-store' });
+      const res = await apiFetch('/api/state', { cache: 'no-store' });
       if (!res.ok) return false;
       const fresh = await res.json();
       if (fresh?.meta?.lastUpdated && fresh.meta.lastUpdated !== this.state?.meta?.lastUpdated) {
         this.state = fresh;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+        safeStorageSet(STORAGE_KEY, JSON.stringify(this.state));
         this.notify();
         return true;
       }
@@ -164,7 +187,7 @@ export class LearningStore {
 
   replaceState(newState) {
     this.state = newState;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+    safeStorageSet(STORAGE_KEY, JSON.stringify(this.state));
     this.notify();
     this.scheduleSave();
   }

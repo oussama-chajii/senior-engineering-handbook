@@ -997,7 +997,11 @@ document.getElementById('inputRestoreJson').addEventListener('change', async (e)
 
 document.getElementById('btnThemeToggle').addEventListener('click', () => {
   const isLight = document.body.classList.toggle('theme-light');
-  localStorage.setItem('oussama_dashboard_theme', isLight ? 'light' : 'dark');
+  try {
+    localStorage.setItem('oussama_dashboard_theme', isLight ? 'light' : 'dark');
+  } catch {
+    // Sandboxed sidecar iframe
+  }
 });
 
 el.search.addEventListener('input', (e) => {
@@ -1026,8 +1030,12 @@ document.addEventListener('keydown', (e) => {
 /* ===========================
    BOOTSTRAP
    =========================== */
-if (localStorage.getItem('oussama_dashboard_theme') === 'light') {
-  document.body.classList.add('theme-light');
+try {
+  if (localStorage.getItem('oussama_dashboard_theme') === 'light') {
+    document.body.classList.add('theme-light');
+  }
+} catch {
+  // Sandboxed sidecar iframe
 }
 
 store.onStatusChange((status, label) => {
