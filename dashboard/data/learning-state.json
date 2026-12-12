@@ -49,7 +49,7 @@
         "note": "Rest & consolidation"
       }
     },
-    "lastUpdated": "2026-12-12T22:54:02.398Z"
+    "lastUpdated": "2026-12-12T23:01:57.303Z"
   },
   "phases": [
     {
@@ -247,7 +247,7 @@
           "week": 3,
           "title": "SOLID Through Refactoring",
           "capstoneProof": "Refactor one real service and document before/after responsibilities.",
-          "capstoneDone": false,
+          "capstoneDone": true,
           "topics": [
             {
               "id": "p1w3-1",
@@ -2426,17 +2426,17 @@
         "pin": 1,
         "name": "Ai-application-assistant",
         "url": "https://github.com/oussama-chajii/Ai-application-assistant",
-        "source": "Capstone (Live)",
+        "source": "Capstone · Python / TypeScript / Docker",
         "status": "public",
-        "proves": "End-to-end AI product: OCR, multi-provider LLMs, PDF export, Docker",
+        "proves": "Multilingual AI form assistant: OCR, multi-provider LLMs (Gemini/Ollama), PDF export, Docker",
         "checklist": [
           {
             "text": "Sync OCR, Azure Doc Intel, Gemini/Ollama & PDF export to main",
             "done": true
           },
           {
-            "text": "Verify green CI on main",
-            "done": true
+            "text": "Fix missing PDF fixture test so GitHub Actions CI is green",
+            "done": false
           },
           {
             "text": "Add Mermaid architecture diagram + Key Decisions & Trade-offs",
@@ -2456,16 +2456,16 @@
         "pin": 2,
         "name": "etsy-automation",
         "url": "https://github.com/oussama-chajii/etsy-automation",
-        "source": "Live",
+        "source": "Active · Python / FastAPI / PostgreSQL / Nuxt 3",
         "status": "public",
-        "proves": "Python/FastAPI/PostgreSQL/Nuxt 3 automation + 98 test files",
+        "proves": "End-to-end AI & workflow automation pipeline for Etsy POD + 98 test files",
         "checklist": [
           {
             "text": "Sync latest reliability & verification commits to main",
             "done": true
           },
           {
-            "text": "Fix failing GitHub Actions CI run on main",
+            "text": "Fix lint, Ruff format & integration CI jobs on main",
             "done": false
           },
           {
@@ -2480,103 +2480,62 @@
       },
       {
         "pin": 3,
-        "name": "webhook-relay",
-        "url": "",
-        "source": "Phase 2 (+ Phase 4 Admin UI)",
-        "status": "locked",
-        "unlockPhase": "phase-2",
-        "proves": "HMAC, idempotency, Messenger retries, DLQ, crash test + Nuxt E2E",
+        "name": "Best-cms",
+        "url": "https://github.com/oussama-chajii/Best-cms",
+        "source": "Active · PHP / Symfony 7.1 / Nuxt 3 / DDEV",
+        "status": "private",
+        "proves": "Multi-Tenant Headless CMS Platform built with Symfony 7.1 & Nuxt 3",
         "checklist": [
           {
-            "text": "Receive webhooks -> verify HMAC -> idempotent storage -> Messenger forward",
+            "text": "Apply Phase 1–2 patterns (Command/Handler, Voters, strict PHPStan L6)",
             "done": false
           },
           {
-            "text": "JWT auth, voters, caching, health check, OpenAPI docs",
+            "text": "Add API integration tests + OpenAPI schema",
             "done": false
           },
           {
-            "text": "Kill-worker crash test with zero lost/duplicate messages",
-            "done": false
-          },
-          {
-            "text": "Add Nuxt admin dashboard with Playwright E2E test",
+            "text": "Prepare clean README & decide if ready to make Public",
             "done": false
           }
         ]
       },
       {
         "pin": 4,
-        "name": "rag-eval-kit",
-        "url": "",
-        "source": "AI Guide (Sec 3, 5, 6)",
-        "status": "locked",
-        "unlockAiSections": [
-          3,
-          5,
-          6
-        ],
-        "proves": "Qdrant dense vs hybrid (BM25 + RRF) vs FlashRank (hit@k, MRR, nDCG)",
+        "name": "docker-mastery",
+        "url": "https://github.com/oussama-chajii/docker-mastery",
+        "source": "Active · TypeScript / Docker / Nginx",
+        "status": "public",
+        "proves": "AI-assisted DevOps & Docker environment generator for multi-service stacks",
         "checklist": [
           {
-            "text": "Golden dataset over public German TYPO3/Symfony docs",
+            "text": "Remove .idea/ from git tracking and add clean .gitignore",
             "done": false
           },
           {
-            "text": "Compare dense vs hybrid (RRF) vs FlashRank in Qdrant",
+            "text": "Add GitHub Actions CI + Dockerfile lint check",
             "done": false
           },
           {
-            "text": "Single CLI command printing hit@k, MRR & nDCG table",
-            "done": false
-          },
-          {
-            "text": "Document 3 worst retrieval misses in README.md",
+            "text": "Document generated multi-service stack example in README",
             "done": false
           }
         ]
       },
       {
         "pin": 5,
-        "name": "symfony-mcp-server",
-        "url": "",
-        "source": "AI Guide (Sec 7–8) + Week 10",
-        "status": "locked",
-        "proves": "Official PHP MCP SDK, read-only default, write approval gate, OAuth, audit log",
+        "name": "Task-list-laravel",
+        "url": "https://github.com/oussama-chajii/Task-list-laravel",
+        "source": "Secondary · PHP / Laravel",
+        "status": "private",
+        "proves": "Laravel fundamentals project (Eloquent, migrations, validation, auth)",
         "checklist": [
           {
-            "text": "Build MCP server in PHP/Symfony with 3 focused tools",
+            "text": "Finish CRUD, validation & clean Blade/API routes",
             "done": false
           },
           {
-            "text": "Read-only by default + human-in-the-loop write approval gate",
-            "done": false
-          },
-          {
-            "text": "OAuth per-user permission enforcement + structured audit log",
-            "done": false
-          }
-        ]
-      },
-      {
-        "pin": 6,
-        "name": "terraform-symfony-fargate",
-        "url": "https://github.com/oussama-chajii/docker-mastery",
-        "source": "Phase 5 + AWS SAA (docker-mastery holds pin meanwhile)",
-        "status": "temp_pin",
-        "unlockPhase": "phase-5",
-        "proves": "Terraform ECS Fargate, RDS, SQS, GitHub OIDC, CloudWatch & cost alarms",
-        "checklist": [
-          {
-            "text": "Temporary pin docker-mastery: remove .idea/ from git tracking",
-            "done": false
-          },
-          {
-            "text": "Deploy webhook-relay via Terraform (ECS Fargate, RDS, SQS, GitHub OIDC)",
-            "done": false
-          },
-          {
-            "text": "CloudWatch dashboard + budget alarm + near-zero cost destroy script",
+            "text": "Add basic feature tests with Pest/PHPUnit",
             "done": false
           }
         ]
@@ -2627,6 +2586,88 @@
         "id": "cap-5",
         "text": "Reproducible with Docker Compose + Terraform; ADRs, threat model & eval report published",
         "done": false
+      }
+    ],
+    "phaseProjects": [
+      {
+        "id": "pp-1",
+        "phaseId": "phase-1",
+        "phaseLabel": "Phase 1 · PHP Foundation",
+        "title": "legacy-invoice-refactor",
+        "repoType": "New focused repo",
+        "stack": "PHP 8.3 · PHPUnit · PHPStan L6 · Infection · SOLID · Hexagonal",
+        "idea": "Take a messy procedural invoice script and refactor it into clean Hexagonal PHP 8.3 using Strategy/Factory/Decorator, strict types, 90%+ unit tests, and Mutation Testing (MSI).",
+        "status": "planned"
+      },
+      {
+        "id": "pp-2",
+        "phaseId": "phase-2",
+        "phaseLabel": "Phase 2 · Symfony, APIs & Data",
+        "title": "webhook-relay (or Best-cms upgrade)",
+        "repoType": "New repo or Best-cms",
+        "stack": "Symfony 7 · Messenger · PostgreSQL · HMAC · JWT · OpenAPI",
+        "idea": "Build a reliable webhook relay receiving signed HMAC events, storing idempotency keys in PostgreSQL, dispatching via Symfony Messenger with retries + DLQ, and surviving worker crashes with zero duplicates.",
+        "status": "planned"
+      },
+      {
+        "id": "pp-3",
+        "phaseId": "phase-3",
+        "phaseLabel": "Phase 3 · TYPO3 Depth",
+        "title": "typo3-seo-check-extension",
+        "repoType": "New Packagist extension",
+        "stack": "TYPO3 v13/v14 · Content Blocks · Site Sets · PSR-14 · PHPStan",
+        "idea": "Publish a small, clean TYPO3 extension that checks pages for missing meta descriptions, duplicate titles, canonical tags, and broken links with a dark-mode-safe backend module.",
+        "status": "planned"
+      },
+      {
+        "id": "pp-4",
+        "phaseId": "phase-4",
+        "phaseLabel": "Phase 4 · TypeScript, Vue & Nuxt",
+        "title": "Best-cms / Webhook Admin UI",
+        "repoType": "Upgrade Best-cms or webhook-relay",
+        "stack": "Nuxt 3 · TypeScript · Pinia · Vitest · Playwright E2E",
+        "idea": "Build a typed Nuxt 3 admin dashboard with live delivery status filters, retry buttons, accessible keyboard navigation, and 3 Playwright end-to-end tests in CI.",
+        "status": "planned"
+      },
+      {
+        "id": "pp-5",
+        "phaseId": "phase-5",
+        "phaseLabel": "Phase 5 · Cloud, AWS & DevOps",
+        "title": "terraform-symfony-fargate",
+        "repoType": "New repo (replaces docker-mastery pin)",
+        "stack": "Terraform · AWS ECS Fargate · RDS · SQS · GitHub OIDC · CloudWatch",
+        "idea": "Deploy your Symfony app + Messenger worker to AWS ECS Fargate with Terraform, RDS, SQS, GitHub Actions OIDC (zero static AWS keys), CloudWatch alarms, and a 1-command destroy script.",
+        "status": "planned"
+      },
+      {
+        "id": "pp-6",
+        "phaseId": "phase-6",
+        "phaseLabel": "Phase 6 · React Native (Optional)",
+        "title": "Form Snap Mobile Companion",
+        "repoType": "Optional mini-app",
+        "stack": "React Native · Expo · TypeScript",
+        "idea": "Small mobile camera app that snaps a photo of a German form, uploads it to your Ai-application-assistant API, and shows plain-language field explanations on your phone.",
+        "status": "planned"
+      },
+      {
+        "id": "pp-7",
+        "phaseId": "phase-7",
+        "phaseLabel": "Phase 7 · Search, AI & MCP",
+        "title": "rag-eval-kit + symfony-mcp-server",
+        "repoType": "2 focused AI repos (or inside Capstone)",
+        "stack": "Qdrant · BM25 + RRF · FlashRank · PHP MCP SDK · OAuth",
+        "idea": "Benchmark dense vs hybrid (RRF) vs FlashRank retrieval on German docs with hit@k/MRR, plus ship a read-only-by-default Symfony MCP server with write-approval gates and audit logs.",
+        "status": "planned"
+      },
+      {
+        "id": "pp-8",
+        "phaseId": "phase-8",
+        "phaseLabel": "Phase 8 · System Design & Launch",
+        "title": "Ai-application-assistant (Senior Capstone)",
+        "repoType": "Capstone polish",
+        "stack": "ADRs · Threat Model · Eval Report · Green CI · EN/DE CV",
+        "idea": "Finalize your flagship repo with Mermaid architecture diagrams, 3 Architecture Decision Records (ADRs), automated LLM eval numbers, green CI, and verified EN/DE CV bullets.",
+        "status": "planned"
       }
     ]
   },
