@@ -49,7 +49,7 @@
         "note": "Rest & consolidation"
       }
     },
-    "lastUpdated": "2026-12-12T19:32:53.946Z"
+    "lastUpdated": "2026-12-12T19:37:39.933Z"
   },
   "phases": [
     {
@@ -2815,138 +2815,330 @@
   "vocabulary": [
     {
       "id": "v-1",
-      "category": "Core LLM",
-      "term": "Context Window",
-      "meaning": "Max input + output tokens an LLM holds in one request.",
-      "analogy": "The size of the AI's desk — too many pages and old ones fall off.",
-      "phrase": "Instead of dumping entire docs into the context window, we retrieve only the top 5 chunks."
+      "category": "Core LLM Terms",
+      "term": "LLM (Large Language Model)",
+      "meaning": "An AI model trained on billions of texts that predicts the next token (word piece).",
+      "analogy": "The world's smartest autocomplete.",
+      "phrase": "An LLM is great at reasoning and language, but it doesn't know our private facts without RAG."
     },
     {
       "id": "v-2",
-      "category": "Core LLM",
-      "term": "Temperature (0.0–1.0)",
-      "meaning": "Controls randomness vs determinism in token selection.",
-      "analogy": "Chef's creativity (0.0 = strict chemist; 0.8 = jazz chef).",
-      "phrase": "For RAG and ticket extraction, we keep temperature near 0.0 for deterministic answers."
+      "category": "Core LLM Terms",
+      "term": "Token",
+      "meaning": "Small chunks of letters/words an AI reads (1 token ≈ 0.75 English words; German compounds use more).",
+      "analogy": "Lego bricks of text (you pay per brick).",
+      "phrase": "We need to keep tool outputs concise so we don't burn through our token budget."
     },
     {
       "id": "v-3",
-      "category": "Core LLM",
-      "term": "Hallucination",
-      "meaning": "Confidently inventing false facts or fake links instead of saying 'I don't know'.",
-      "analogy": "An overconfident student improvising in an oral exam.",
-      "phrase": "We ground the model in retrieved chunks and require verifiable source citations."
+      "category": "Core LLM Terms",
+      "term": "Context Window",
+      "meaning": "Maximum tokens (input + output) the AI can hold in a single request.",
+      "analogy": "The size of the AI's desk. Too many pages and old ones fall off.",
+      "phrase": "Instead of dumping entire documents into the context window, we retrieve only the top 5 chunks."
     },
     {
       "id": "v-4",
-      "category": "Embeddings & Qdrant",
-      "term": "Qdrant Point (ID + Vector + Payload)",
-      "meaning": "One record combining unique ID, numeric vector, and readable metadata backpack.",
-      "analogy": "A hiker with GPS coordinates (Vector) wearing a backpack (Payload).",
-      "phrase": "Numbers cannot be reversed to text, so we store chunk text, URL, and access rights in the payload."
+      "category": "Core LLM Terms",
+      "term": "Temperature (0.0 – 1.0)",
+      "meaning": "Controls randomness (0.0 = strict facts, 0.8 = creative).",
+      "analogy": "The Chef's creativity (0.0 = strict chemist; 0.8 = jazz chef).",
+      "phrase": "For RAG and ticket extraction, we keep temperature near 0.0 for deterministic answers."
     },
     {
       "id": "v-5",
-      "category": "Embeddings & Qdrant",
-      "term": "Hybrid Search + RRF",
-      "meaning": "Running dense semantic + BM25 keyword search together and merging by rank 1/(60+rank).",
-      "analogy": "Two restaurant critics combining top-10 lists by rank position.",
-      "phrase": "Hybrid search with RRF catches both semantic meaning and exact ticket numbers."
+      "category": "Core LLM Terms",
+      "term": "Hallucination",
+      "meaning": "Confidently inventing false facts or fake links instead of saying \"I don't know\".",
+      "analogy": "An overconfident student improvising in an oral exam.",
+      "phrase": "To prevent hallucinations, we ground the model in retrieved chunks and require source citations."
     },
     {
       "id": "v-6",
-      "category": "RAG & Retrieval",
-      "term": "Bi-Encoder vs Cross-Encoder (FlashRank)",
-      "meaning": "Fast vector scout (top 30) paired with careful side-by-side detective (top 5).",
-      "analogy": "The Scout + The Hiring Manager.",
-      "phrase": "When hit@10 is high but MRR is low, a Cross-Encoder re-ranker pushes the best chunk to #1."
+      "category": "Core LLM Terms",
+      "term": "System Prompt vs User Prompt",
+      "meaning": "System Prompt = permanent job rules set by developers; User Prompt = what the human types.",
+      "analogy": "Employee Contract (System) vs Customer Order (User).",
+      "phrase": "Rules and XML formatting belong in the system prompt; dynamic chat input belongs in the user prompt."
     },
     {
       "id": "v-7",
-      "category": "RAG & Retrieval",
-      "term": "Query Rewriting",
-      "meaning": "Turning a chat follow-up into a standalone search query before calling Qdrant.",
-      "analogy": "Cashier translating 'do you have that in 42?' into the exact SKU.",
-      "phrase": "Without query rewriting, multi-turn follow-ups fail retrieval because Qdrant has no chat history."
+      "category": "Embeddings, Qdrant & Search",
+      "term": "Dense Embedding (Vector)",
+      "meaning": "A list of ~1,024 numbers (e.g. bge-m3) representing the meaning of a text.",
+      "analogy": "Meaning GPS coordinates in a supermarket.",
+      "phrase": "We convert documentation chunks into dense embeddings so users can search by meaning in German or English."
     },
     {
       "id": "v-8",
-      "category": "Agents & MCP",
-      "term": "Agent Harness",
-      "meaning": "Runtime loop around the LLM enforcing max_steps, timeouts, permissions and write approvals.",
-      "analogy": "Harness, saddle and reins keeping a racehorse safely on track.",
-      "phrase": "The LLM is just the model; the Agent Harness enforces sandboxing, retries and human approval."
+      "category": "Embeddings, Qdrant & Search",
+      "term": "Vector Database (Qdrant)",
+      "meaning": "A database built to store millions of vectors and find closest meaning matches in milliseconds.",
+      "analogy": "A GPS map database finding the 5 nearest restaurants.",
+      "phrase": "Qdrant stores our vectors alongside a metadata payload for permission filtering."
     },
     {
       "id": "v-9",
-      "category": "Agents & MCP",
-      "term": "MCP (Model Context Protocol)",
-      "meaning": "Open standard connecting any AI client to any tool server uniformly.",
-      "analogy": "USB-C for AI.",
-      "phrase": "We expose internal tools via an MCP server so any AI client connects without custom glue code."
+      "category": "Embeddings, Qdrant & Search",
+      "term": "Qdrant Point (ID + Vector + Payload)",
+      "meaning": "One record: ID + Vector (search numbers) + Payload (text, URL, title, project, access rights).",
+      "analogy": "A hiker with GPS coordinates (Vector) wearing a backpack (Payload) with the readable book.",
+      "phrase": "You cannot reverse numbers back into text, so we store chunk text, URL, and project ID in the Qdrant payload."
     },
     {
       "id": "v-10",
-      "category": "Evaluation",
-      "term": "hit@k vs MRR",
-      "meaning": "hit@k checks if the right doc is anywhere in top k; MRR scores how high it ranks (1/rank).",
-      "analogy": "Is the right book in the stack of 3 (hit@3) vs sitting on top of the pile (MRR)?",
-      "phrase": "Evaluate retrieval first with hit@3 and MRR, then generation with Faithfulness."
+      "category": "Embeddings, Qdrant & Search",
+      "term": "Sparse Vector / BM25",
+      "meaning": "Keyword math scoring exact word matches (rare terms like TICKET-2606 or error 429 score highest).",
+      "analogy": "The index at the back of a textbook (exact terms, not meaning).",
+      "phrase": "Pure vector search misses exact ticket IDs, so we combine it with BM25 sparse vectors."
     },
     {
       "id": "v-11",
-      "category": "Security & Caching",
-      "term": "AuthN vs AuthZ",
-      "meaning": "AuthN = who you are (SSO/login); AuthZ = what rooms/data you can access.",
-      "analogy": "Passport at hotel check-in vs keycard opening only Room 302.",
-      "phrase": "Authorization belongs in the MCP server and Qdrant payload filters, never in the system prompt."
+      "category": "Embeddings, Qdrant & Search",
+      "term": "Hybrid Search + RRF",
+      "meaning": "Running Dense (meaning) + BM25 (exact keywords) together and merging by rank (1 / (60 + rank)).",
+      "analogy": "Two Restaurant Critics merging top-10 lists by rank position.",
+      "phrase": "We use Hybrid Search with RRF in Qdrant to catch both semantic meaning and exact issue numbers."
     },
     {
       "id": "v-12",
-      "category": "Security & Caching",
-      "term": "Direct vs Indirect Prompt Injection",
-      "meaning": "Direct = user overrides rules in chat; Indirect = malicious commands hidden in tickets/webpages.",
-      "analogy": "Sweet-talking the cashier vs a poisoned letter hidden in the inbox pile.",
-      "phrase": "Defend against indirect prompt injection with untrusted-data framing, read-only defaults and write approvals."
+      "category": "Embeddings, Qdrant & Search",
+      "term": "Chunking & Overlap",
+      "meaning": "Splitting long docs by ## Headings / paragraphs with a 10–15% repeated border (Overlap).",
+      "analogy": "Roof tiles overlapping so facts on a cut line never fall through.",
+      "phrase": "We use Markdown heading chunking with overlap so boundary facts aren't cut in half."
     },
     {
       "id": "v-13",
-      "category": "Core PHP & Architecture",
-      "term": "Stub vs Mock vs Fake",
-      "meaning": "Stub returns canned data; Mock verifies calls; Fake is a lightweight working implementation.",
-      "analogy": "Static dummy vs sensor dummy vs indoor go-kart engine.",
-      "phrase": "Use stubs for state, mocks for interactions, and fakes for fast in-memory repositories."
+      "category": "RAG & Advanced Retrieval",
+      "term": "RAG (Retrieval-Augmented Generation)",
+      "meaning": "Search first, answer second: Fetch relevant chunks from Qdrant, paste into prompt, generate grounded answer.",
+      "analogy": "An Open-Book Exam.",
+      "phrase": "We use RAG instead of fine-tuning because tickets change every minute and we need live source citations."
     },
     {
       "id": "v-14",
-      "category": "Core PHP & Architecture",
-      "term": "Mutation Testing (MSI)",
-      "meaning": "Injecting tiny code bugs (> to >=) to check if unit tests actually fail.",
-      "analogy": "Testing a smoke alarm by blowing real smoke at it.",
+      "category": "RAG & Advanced Retrieval",
+      "term": "Fine-Tuning",
+      "meaning": "Retraining model weights to change tone, style, or format (not for fast-changing facts).",
+      "analogy": "Sending a chef to culinary school to learn a cooking style.",
+      "phrase": "Fine-tuning teaches a model how to speak; RAG gives it fresh facts."
+    },
+    {
+      "id": "v-15",
+      "category": "RAG & Advanced Retrieval",
+      "term": "Bi-Encoder vs Cross-Encoder (Re-Ranker / FlashRank)",
+      "meaning": "Bi-Encoder (Qdrant): Fast scout grabbing top 30 candidates. Cross-Encoder: Careful detective reading query + doc side-by-side to pick top 5.",
+      "analogy": "The Scout + The Hiring Manager / Detective.",
+      "phrase": "If hit@10 is high but MRR is low, we add a Cross-Encoder Re-Ranker like FlashRank to push the best chunk to #1."
+    },
+    {
+      "id": "v-16",
+      "category": "RAG & Advanced Retrieval",
+      "term": "Query Rewriting",
+      "meaning": "Turning a follow-up (\"Who is the PM for it?\") into a complete standalone query (\"Project X manager\") before Qdrant.",
+      "analogy": "A cashier translating \"Do you have that in 42?\" into the exact SKU before calling the warehouse.",
+      "phrase": "Without query rewriting, multi-turn follow-ups fail retrieval because Qdrant has no chat history."
+    },
+    {
+      "id": "v-17",
+      "category": "RAG & Advanced Retrieval",
+      "term": "Context Assembly",
+      "meaning": "Selecting top 3–5 re-ranked chunks, deduplicating overlaps, and placing the strongest chunks first within token limits.",
+      "analogy": "Packing a 10 kg carry-on suitcase — only essentials, no duplicates.",
+      "phrase": "During context assembly, we cap chunks at top_k=5 to avoid the 'lost in the middle' effect."
+    },
+    {
+      "id": "v-18",
+      "category": "RAG & Advanced Retrieval",
+      "term": "Grounding & Source Citations",
+      "meaning": "Backing every factual claim with [Title](URL) from retrieved chunks, or saying \"Not found in docs\".",
+      "analogy": "A courtroom lawyer citing only numbered exhibits on the table.",
+      "phrase": "A RAG answer is trustworthy only when grounded with verifiable citations and explicit 'I don't know' handling."
+    },
+    {
+      "id": "v-19",
+      "category": "Agents, Tools, Agent Harness & MCP",
+      "term": "Tool Calling (Function Calling)",
+      "meaning": "The LLM outputs a structured JSON tool request; your server validates and executes it and returns data.",
+      "analogy": "Filling out an order slip — the waiter fetches the ingredient.",
+      "phrase": "The LLM only proposes a tool call; our backend validates arguments and executes the real API call."
+    },
+    {
+      "id": "v-20",
+      "category": "Agents, Tools, Agent Harness & MCP",
+      "term": "Agent vs RAG",
+      "meaning": "RAG reads passive docs. An Agent plans multiple steps, calls tools, checks results, and loops.",
+      "analogy": "RAG = Librarian. Agent = Executive Assistant.",
+      "phrase": "Use simple RAG for Q&A; use an agent loop when tasks need multi-step tool calls."
+    },
+    {
+      "id": "v-21",
+      "category": "Agents, Tools, Agent Harness & MCP",
+      "term": "Agent Harness (Agent Loop / Runtime)",
+      "meaning": "The software runtime around the LLM managing Think → Call Tool → Read → Repeat, max_steps, timeouts, permissions, and approval gates.",
+      "analogy": "The harness, saddle, and reins on a racehorse keeping power safely on track.",
+      "phrase": "The LLM is just the model; the Agent Harness enforces max iterations, sandboxing, retries, and human approval."
+    },
+    {
+      "id": "v-22",
+      "category": "Agents, Tools, Agent Harness & MCP",
+      "term": "MCP (Model Context Protocol)",
+      "meaning": "Open standard letting any AI client connect to any tool server using one universal protocol.",
+      "analogy": "USB-C for AI.",
+      "phrase": "We expose internal tools via an MCP server so any AI client can connect without custom glue code."
+    },
+    {
+      "id": "v-23",
+      "category": "Agents, Tools, Agent Harness & MCP",
+      "term": "Composite Tool",
+      "meaning": "One high-level MCP tool calling 4–5 APIs internally in code instead of 5 separate LLM round-trips.",
+      "analogy": "A Combo Meal button (#1) on a cash register.",
+      "phrase": "Composite tools cut latency, tokens, and tool confusion by orchestrating predictable multi-API fetches in code."
+    },
+    {
+      "id": "v-24",
+      "category": "Agents, Tools, Agent Harness & MCP",
+      "term": "Tool Router / Dynamic Filtering",
+      "meaning": "A gateway gatekeeper showing the LLM only the 3–5 tools relevant to the current question.",
+      "analogy": "A hospital triage nurse sending you straight to the right specialist.",
+      "phrase": "Past 30–40 tools, a router prevents prompt bloat and tool confusion."
+    },
+    {
+      "id": "v-25",
+      "category": "Agents, Tools, Agent Harness & MCP",
+      "term": "Structured Outputs (Pydantic / JSON Schema)",
+      "meaning": "Forcing valid JSON matching a strict schema instead of free text.",
+      "analogy": "A tax form with strict boxes.",
+      "phrase": "We enforce JSON schemas on structured outputs, then validate business content in code."
+    },
+    {
+      "id": "v-26",
+      "category": "Evaluation & Quality Metrics",
+      "term": "Golden Dataset",
+      "meaning": "30–50 real user questions paired with the exact expected document ID / facts.",
+      "analogy": "An official driving test route with an answer key.",
+      "phrase": "We never tune RAG by gut feeling; we benchmark every change against our Golden Dataset."
+    },
+    {
+      "id": "v-27",
+      "category": "Evaluation & Quality Metrics",
+      "term": "hit@k (e.g., hit@3)",
+      "meaning": "Percentage of questions where the right document appears anywhere in the top k results.",
+      "analogy": "Is the right book somewhere in the stack of 3?",
+      "phrase": "Baseline hit@3 is 62%; adding Hybrid Search pushed hit@3 to 81%."
+    },
+    {
+      "id": "v-28",
+      "category": "Evaluation & Quality Metrics",
+      "term": "MRR (Mean Reciprocal Rank)",
+      "meaning": "How high the right doc ranks (1st = 1.0, 2nd = 0.5, 3rd = 0.33, missing = 0).",
+      "analogy": "Is the right book on top of the pile or buried at the bottom?",
+      "phrase": "High hit@3 with low MRR signals we need a re-ranker."
+    },
+    {
+      "id": "v-29",
+      "category": "Evaluation & Quality Metrics",
+      "term": "Faithfulness vs Answer Relevance",
+      "meaning": "Faithfulness: Every claim comes strictly from retrieved chunks. Relevance: Answer actually addresses the question.",
+      "analogy": "Faithfulness: Only real ingredients from the table. Relevance: The dish the customer ordered.",
+      "phrase": "Evaluate retrieval first (hit@3, MRR), then generation (Faithfulness, Answer Relevance)."
+    },
+    {
+      "id": "v-30",
+      "category": "Evaluation & Quality Metrics",
+      "term": "LLM-as-a-Judge",
+      "meaning": "A strict rubric-guided judge prompt scoring faithfulness/relevance across a test set.",
+      "analogy": "A grading assistant checking 50 essays against a rubric.",
+      "phrase": "Use deterministic code assertions for URLs/IDs and LLM-as-a-Judge for semantic faithfulness."
+    },
+    {
+      "id": "v-31",
+      "category": "Security, Caching & Production",
+      "term": "AuthN vs AuthZ",
+      "meaning": "AuthN: Who are you? (Login/SSO). AuthZ: What data/tools may you access?",
+      "analogy": "Passport at check-in (AuthN) vs Keycard for Room 302 (AuthZ).",
+      "phrase": "Authorization must be enforced in the MCP server and Qdrant payload filters, never in the system prompt."
+    },
+    {
+      "id": "v-32",
+      "category": "Security, Caching & Production",
+      "term": "Direct vs Indirect Prompt Injection",
+      "meaning": "Direct: User tries to override rules. Indirect: Malicious instructions hidden inside a ticket, email, or webpage.",
+      "analogy": "Direct: Sweet-talking the cashier. Indirect: A poisoned letter hidden in the inbox pile.",
+      "phrase": "Defend against indirect prompt injection by treating retrieved text as untrusted data, defaulting to read-only tools, and gating writes with human approval."
+    },
+    {
+      "id": "v-33",
+      "category": "Security, Caching & Production",
+      "term": "Semantic Cache vs Prompt Caching",
+      "meaning": "Semantic Cache: Reusing saved answers in Qdrant for near-identical questions. Prompt Caching: Provider discount on repeated static prompt prefixes.",
+      "analogy": "Semantic Cache: Photocopying yesterday's FAQ. Prompt Caching: Keeping the instruction manual open on the counter.",
+      "phrase": "Put static system instructions and tool schemas first to maximize provider prompt caching."
+    },
+    {
+      "id": "v-34",
+      "category": "Core PHP & Architecture Phrases",
+      "term": "Value Object (readonly)",
+      "meaning": "Small immutable object defined by value (EmailAddress, Money), self-validating in the constructor.",
+      "analogy": "A €10 banknote — you replace it instead of erasing the number.",
+      "phrase": "Value objects guarantee valid state at creation and stop invalid primitives leaking into the domain."
+    },
+    {
+      "id": "v-35",
+      "category": "Core PHP & Architecture Phrases",
+      "term": "Stub vs Mock vs Fake",
+      "meaning": "Stub: Returns canned data (createStub()). Mock: Verifies calls (expects(once())). Fake: Working lightweight implementation (InMemoryUserRepository).",
+      "analogy": "Stub: Static dummy. Mock: Sensor dummy. Fake: Indoor go-kart engine.",
+      "phrase": "Use stubs to test returned state, mocks to verify interactions, and fakes for fast in-memory repositories."
+    },
+    {
+      "id": "v-36",
+      "category": "Core PHP & Architecture Phrases",
+      "term": "PHPStan vs PHP-CS-Fixer",
+      "meaning": "PHPStan: Finds type bugs/null issues without executing code. PHP-CS-Fixer: Enforces formatting (@Symfony).",
+      "analogy": "PHPStan = Building Inspector. PHP-CS-Fixer = Painter.",
+      "phrase": "Fix the real type issue PHPStan reports rather than suppressing it; let PHP-CS-Fixer handle style."
+    },
+    {
+      "id": "v-37",
+      "category": "Core PHP & Architecture Phrases",
+      "term": "Mutation Testing",
+      "meaning": "Injecting tiny code bugs (> → >=) to test whether PHPUnit assertions fail (\"kill the mutant\").",
+      "analogy": "Testing a smoke alarm with real smoke.",
       "phrase": "Line coverage only proves code executed; mutation testing proves assertions catch bugs."
     },
     {
-      "id": "v-w4-1",
-      "category": "Core PHP & Architecture",
+      "id": "v-38",
+      "category": "Core PHP & Architecture Phrases",
+      "term": "SOLID & Dependency Injection (DI)",
+      "meaning": "Passing dependencies via __construct(LoggerInterface $logger) instead of calling new FileLogger() inside.",
+      "analogy": "A standard wall socket instead of hard-wiring a lamp to a power plant.",
+      "phrase": "Depend on interfaces and inject dependencies through the constructor so implementations stay swappable and testable."
+    },
+    {
+      "id": "v-39",
+      "category": "Core PHP & Architecture Phrases",
       "term": "Strategy & Factory",
-      "meaning": "Strategy = different classes doing the same job behind one interface; Factory = one helper picking and returning the right Strategy.",
-      "analogy": "Google Maps route mode (Car/Bike/Walk) + hotel reception calling the right car for you.",
+      "meaning": "Strategy: different classes doing the same job behind one interface. Factory: one helper picking and returning the right Strategy.",
+      "analogy": "Google Maps route mode (Car/Bike/Walk) + hotel reception calling the right car.",
       "phrase": "We pick Gemini or Ollama at runtime using a Factory wired with Symfony #[AutowireIterator]."
     },
     {
-      "id": "v-w4-2",
-      "category": "Core PHP & Architecture",
+      "id": "v-40",
+      "category": "Core PHP & Architecture Phrases",
       "term": "Adapter vs. Decorator",
-      "meaning": "Adapter translates a different third-party SDK interface into your clean interface; Decorator wraps the same interface to add logging or caching.",
-      "analogy": "Travel plug adapter (translates) vs warm sleeve on a coffee cup (same cup, extra layer).",
+      "meaning": "Adapter: translates a different vendor SDK interface into your clean interface. Decorator: wraps the same interface to add logging or caching.",
+      "analogy": "Travel plug adapter (translates) vs. warm sleeve on a coffee cup (same cup, extra layer).",
       "phrase": "We isolate each AI SDK behind an Adapter and add logging or caching around it with a Decorator."
     },
     {
-      "id": "v-w4-3",
-      "category": "Core PHP & Architecture",
-      "term": "Rethrowing Exceptions (throw $e)",
-      "meaning": "After logging an error inside catch, passing the error upward so the caller or Messenger worker knows it failed.",
-      "analogy": "Waiter telling the kitchen the plate broke instead of bringing an empty plate and saying all done.",
+      "id": "v-41",
+      "category": "Core PHP & Architecture Phrases",
+      "term": "Rethrowing Exceptions (throw $e;)",
+      "meaning": "After logging an error inside catch, re-sending the error upward so the caller or queue worker knows it failed.",
+      "analogy": "Waiter telling the kitchen the plate broke instead of bringing an empty plate and saying \"All done!\"",
       "phrase": "A logging Decorator must log the failure and rethrow $e so Messenger retries and fallbacks still trigger."
     }
   ],
