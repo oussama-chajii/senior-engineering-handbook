@@ -187,7 +187,7 @@ export function renderOverview(store) {
         <button class="track-row" type="button" data-nav="roadmap" data-sub="ai">
           <span class="track-icon-box">${icon('cpu', 16)}</span>
           <span class="track-body">
-            <span class="track-title" style="display:block;">AI engineering · Section ${s.aiTrack.currentSection} (AI for SEO)</span>
+            <span class="track-title" style="display:block;">AI engineering · Section ${m.activeAiSection.number} (${esc(m.activeAiSection.title)})</span>
             <span class="track-sub" style="display:block;">${m.aiDone} learned · ${m.aiGap} concepts waiting for code &amp; metrics</span>
           </span>
           <span class="track-right mono">${m.aiPercent}% ${icon('chevronRight', 15)}</span>

@@ -961,6 +961,19 @@ document.getElementById('sidebarBackdrop').addEventListener('click', () => {
 document.getElementById('modalClose').addEventListener('click', closeModal);
 document.getElementById('btnQuickLog').addEventListener('click', (e) => showLogSessionModal(e.currentTarget));
 
+document.getElementById('btnPushGithub')?.addEventListener('click', async (e) => {
+  const btn = e.currentTarget;
+  btn.disabled = true;
+  try {
+    const res = await store.pushGithub();
+    toast(res.message || 'Synced with GitHub');
+  } catch (err) {
+    toast(err.message || 'GitHub push failed', { isError: true });
+  } finally {
+    btn.disabled = false;
+  }
+});
+
 document.getElementById('btnSyncObsidian').addEventListener('click', async () => {
   try {
     const res = await store.syncObsidian();

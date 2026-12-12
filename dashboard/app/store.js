@@ -146,6 +146,17 @@ export class LearningStore {
     return payload;
   }
 
+  async pushGithub() {
+    if (!this.repoBacked) {
+      throw new Error('Start Learning OS server to push progress to GitHub.');
+    }
+    await this.persistNow();
+    const res = await apiFetch('/api/git-sync', { method: 'POST' });
+    const payload = await res.json();
+    if (!res.ok) throw new Error(payload.error || 'GitHub push failed');
+    return payload;
+  }
+
   async fetchLabFiles() {
     if (!this.repoBacked) return {};
     try {
@@ -297,6 +308,18 @@ export class LearningStore {
       return scoreB - scoreA;
     });
     const nextTrackObj = rankedTracks[0] || { track: 'Core Roadmap', daysAgo: null };
+    const aiSections = s.aiTrack.sections || [];
+    const currentAiSecObj =
+      aiSections.find(
+        (sec) => sec.number === s.aiTrack.currentSection && (sec.items || []).some((it) => it.status !== 'done')
+      ) ||
+      aiSections.find((sec) => (sec.items || []).some((it) => it.status !== 'done')) ||
+      aiSections[aiSections.length - 1] || { number: s.aiTrack.currentSection || 1, title: 'AI Engineering' };
+    const activeAiSection = {
+      number: currentAiSecObj.number,
+      title: String(currentAiSecObj.title || 'AI Engineering').replace(/\s*\(Current\)\s*/i, '').trim(),
+    };
+
     const nextMap = {
       'Core Roadmap': {
         activeLabel: currentCoreTopic
@@ -305,7 +328,7 @@ export class LearningStore {
         navSub: 'core',
       },
       'AI Engineering': {
-        activeLabel: `Section ${s.aiTrack.currentSection} — AI for SEO (${aiGap} build gaps open)`,
+        activeLabel: `Section ${activeAiSection.number} — ${activeAiSection.title} (${aiGap} build gaps open)`,
         navSub: 'ai',
       },
       'AWS SAA': {
@@ -375,6 +398,7 @@ export class LearningStore {
       aiGap,
       aiPercent: aiTotal ? Math.round((aiDone / aiTotal) * 100) : 0,
       aiBuildGaps,
+      activeAiSection,
       awsPercent: s.awsTrack.percent,
       beDone,
       beTotal,
