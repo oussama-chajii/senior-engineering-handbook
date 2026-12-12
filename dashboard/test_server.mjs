@@ -16,14 +16,21 @@ fs.mkdirSync(tmpObsidianDir, { recursive: true });
 
 fs.copyFileSync(realStatePath, tmpStatePath);
 
+const tmpAiCachePath = path.join(tmpDir, 'ai-cache.json');
+let aiRunnerCalls = 0;
+let lastPromptSeen = '';
+
 const server = createDashboardServer({
   staticDir: __dirname,
   repoRoot: tmpDir,
   statePath: tmpStatePath,
+  aiCachePath: tmpAiCachePath,
   weakPointsMdPath: tmpMdPath,
   obsidianWeakPointsDir: tmpObsidianDir,
   aiRunner: async (prompt) => {
-    if (prompt.includes('Generate EXACTLY 5')) {
+    aiRunnerCalls++;
+    lastPromptSeen = prompt;
+    if (prompt.includes('Generate EXACTLY 5') || prompt.includes('Generate EXACTLY 3')) {
       return {
         questions: [
           {
@@ -47,6 +54,40 @@ const server = createDashboardServer({
         issue: 'No critical bugs found.',
         refactor: 'Add constructor readonly types.',
         criteriaSummary: 'All criteria met.',
+      };
+    }
+    if (prompt.includes('Include 2 to 3 keyTerms and EXACTLY 4 quiz questions')) {
+      return {
+        title: 'Command / Handler Pattern',
+        analogy: 'Like handing a written order ticket to the kitchen chef.',
+        explanation: ['A Command is a small data object.', 'A Handler runs one command cleanly.'],
+        beforeCode: 'class Controller { public function run() {} }',
+        afterCode: 'final readonly class CreateInvoiceCommand {}',
+        codeExplanation: 'Separates HTTP input from business logic.',
+        keyTerms: [
+          {
+            category: 'Core PHP & Architecture',
+            term: 'Command Bus',
+            meaning: 'Routes command objects to their handler.',
+            analogy: 'Restaurant order rail.',
+            phrase: 'We dispatch write commands through Symfony Messenger.',
+          },
+        ],
+        quiz: [
+          {
+            question: 'What does a Command object hold?',
+            options: ['Input data only', 'SQL queries', 'HTML templates', 'Routes'],
+            correctIndex: 0,
+            explanation: 'Commands are immutable DTOs describing intent.',
+            rule: 'Keep Commands data-only and logic inside Handlers.',
+          },
+        ],
+      };
+    }
+    if (prompt.includes('Student question:')) {
+      return {
+        reply: 'A Command only carries the data for one action, like a form order.',
+        example: 'new SendInvoiceCommand($invoiceId);',
       };
     }
     if (prompt.includes('30-second Senior developer refresher') || prompt.includes('simplest possible everyday')) {
@@ -250,6 +291,7 @@ try {
   const autoSession = afterDurAdd.studySessions.find((s) => String(s.id).startsWith('ss-udemy-auto-aws-'));
   assert.ok(autoSession, 'Expected daily auto-logged Udemy study session');
   assert.equal(autoSession.hours, 0.2);
+  assert.equal(afterDurAdd.awsTrack.lastCompletedLecture.quizDone, false);
 
   const durSubRes = await fetch(`${base}/api/udemy-sync`, {
     method: 'POST',
@@ -315,17 +357,19 @@ try {
   assert.equal(okAiJson.result.verdict, 'Correct');
   assert.equal(okAiJson.result.suggestedGrade, 'easy');
 
-  // 14. AI quiz generator appends validated questions into learning-state.json
+  // 14. AI quiz generator appends validated questions and marks AWS post-lecture quiz done
   const beforeQuizCount = JSON.parse(fs.readFileSync(tmpStatePath, 'utf-8')).quizzes.length;
   const quizGenRes = await fetch(`${base}/api/ai-quiz-generate`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ track: 'AWS SAA' }),
+    body: JSON.stringify({ track: 'AWS SAA', topic: '51. Elastic Network Interfaces', count: 3, markAwsQuizDone: true }),
   });
   assert.equal(quizGenRes.status, 200);
   const quizGenJson = await quizGenRes.json();
   assert.equal(quizGenJson.added, 1);
   assert.equal(quizGenJson.totalQuizzes, beforeQuizCount + 1);
+  const afterQuizGen = JSON.parse(fs.readFileSync(tmpStatePath, 'utf-8'));
+  assert.equal(afterQuizGen.awsTrack.lastCompletedLecture.quizDone, true);
 
   // 15. AI lab code review handles missing file (400) and real exercises/ file (200)
   const secondLab = JSON.parse(fs.readFileSync(tmpStatePath, 'utf-8')).microLabs[1];
@@ -348,7 +392,8 @@ try {
   const okLabJson = await okLabRes.json();
   assert.equal(okLabJson.review.verdict, 'Pass');
 
-  // 16. AI explain endpoint (cheatsheet + simpler mode)
+  // 16. AI explain endpoint (cheatsheet + simpler mode + 0-token cache hit)
+  const callsBeforeExplain = aiRunnerCalls;
   const explainRes = await fetch(`${base}/api/ai-explain`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -357,6 +402,69 @@ try {
   assert.equal(explainRes.status, 200);
   const explainJson = await explainRes.json();
   assert.ok(explainJson.result.analogy.includes('Google Maps'));
+  assert.equal(explainJson.cached, false);
+  assert.ok(lastPromptSeen.includes('LEARNER PROFILE & LIVE PROGRESSION'), 'Expected learner progression context in prompt');
+
+  const explainCachedRes = await fetch(`${base}/api/ai-explain`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mode: 'cheatsheet', topic: 'Strategy Pattern', track: 'Core Roadmap' }),
+  });
+  assert.equal(explainCachedRes.status, 200);
+  const explainCachedJson = await explainCachedRes.json();
+  assert.equal(explainCachedJson.cached, true);
+  assert.equal(aiRunnerCalls, callsBeforeExplain + 1, 'Expected 0-token cache hit on second explain call');
+
+  // 17. AI Study Room lesson generator + 0-token disk cache + forceRefresh
+  const callsBeforeLesson = aiRunnerCalls;
+  const lessonRes = await fetch(`${base}/api/ai-lesson`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ topic: 'Command/Handler', track: 'Core Roadmap' }),
+  });
+  assert.equal(lessonRes.status, 200);
+  const lessonJson = await lessonRes.json();
+  assert.equal(lessonJson.lesson.title, 'Command / Handler Pattern');
+  assert.equal(lessonJson.cached, false);
+  assert.ok(lessonJson.lessonKey);
+
+  const lessonCachedRes = await fetch(`${base}/api/ai-lesson`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ topic: 'Command/Handler', track: 'Core Roadmap' }),
+  });
+  const lessonCachedJson = await lessonCachedRes.json();
+  assert.equal(lessonCachedJson.cached, true);
+  assert.equal(aiRunnerCalls, callsBeforeLesson + 1, 'Expected 0-token cache hit on repeated lesson');
+
+  // 18. AI Study Room chat + quizAnswers persistence across refresh
+  const chatRes = await fetch(`${base}/api/ai-chat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      topic: 'Command/Handler',
+      lessonKey: lessonJson.lessonKey,
+      message: 'What does a command hold?',
+    }),
+  });
+  assert.equal(chatRes.status, 200);
+  const chatJson = await chatRes.json();
+  assert.ok(chatJson.answer.reply.includes('Command'));
+
+  const putRoomRes = await fetch(`${base}/api/study-room`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lessonKey: lessonJson.lessonKey, quizAnswers: { 0: 0 }, hours: 1.5 }),
+  });
+  assert.equal(putRoomRes.status, 200);
+
+  const getRoomRes = await fetch(`${base}/api/study-room`);
+  assert.equal(getRoomRes.status, 200);
+  const getRoomJson = await getRoomRes.json();
+  assert.equal(getRoomJson.activeRoom.lessonKey, lessonJson.lessonKey);
+  assert.equal(getRoomJson.activeRoom.quizAnswers['0'], 0);
+  assert.equal(getRoomJson.activeRoom.hours, 1.5);
+  assert.equal(getRoomJson.activeRoom.chat.length, 2);
 
   const badCourseRes = await fetch(`${base}/api/udemy-sync`, {
     method: 'POST',
@@ -365,7 +473,7 @@ try {
   });
   assert.equal(badCourseRes.status, 400);
 
-  console.log('PASS: All 17 dashboard server, persistence, lab-file, Obsidian, weekly review, AI tools & Udemy sync assertions succeeded.');
+  console.log('PASS: All 22 dashboard server, cache-aside, learner context, Study Room persistence & Udemy sync assertions succeeded.');
 } finally {
   server.close();
   fs.rmSync(tmpDir, { recursive: true, force: true });

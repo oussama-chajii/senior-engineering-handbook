@@ -12,6 +12,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '..');
 const DEFAULT_STATE_PATH = path.join(__dirname, 'data', 'learning-state.json');
+const DEFAULT_AI_CACHE_PATH = path.join(__dirname, 'data', 'ai-cache.json');
 const DEFAULT_WEAK_POINTS_MD = path.join(REPO_ROOT, 'tracker', 'WEAK_POINTS.md');
 const DEFAULT_OBSIDIAN_WP_DIR =
   process.env.OBSIDIAN_WEAK_POINTS_DIR || '/Users/oussama/Documents/ObsidianVault/Programme/Weak Points';
@@ -434,7 +435,9 @@ function extractJsonObject(text) {
   return JSON.parse(cleaned.slice(start, end + 1));
 }
 
-async function runGeminiCliJson(prompt, repoRoot, timeoutMs = 45000) {
+const ALLOWED_MODELS = new Set(['flash', 'auto']);
+
+async function runGeminiCliJson(prompt, repoRoot, timeoutMs = 45000, modelPref = 'flash') {
   const bin = resolveGeminiBin();
   const extraPaths = [
     path.dirname(process.execPath),
@@ -442,29 +445,122 @@ async function runGeminiCliJson(prompt, repoRoot, timeoutMs = 45000) {
     '/opt/homebrew/bin',
   ];
   const envPath = [...extraPaths, process.env.PATH || ''].filter(Boolean).join(':');
+  const chosenModel = ALLOWED_MODELS.has(modelPref) ? modelPref : 'flash';
 
-  const { stdout } = await execFileAsync(
-    bin,
-    ['--skip-trust', '--approval-mode', 'plan', '-o', 'json', '-p', prompt],
-    {
+  async function invoke(modelFlag) {
+    const args = ['--skip-trust', '--approval-mode', 'plan', '-o', 'json'];
+    if (modelFlag && modelFlag !== 'auto') {
+      args.push('-m', modelFlag);
+    }
+    args.push('-p', prompt);
+    const t0 = Date.now();
+    const { stdout } = await execFileAsync(bin, args, {
       cwd: repoRoot,
       env: { ...process.env, PATH: envPath, NO_COLOR: '1' },
       timeout: timeoutMs,
       maxBuffer: 2 * 1024 * 1024,
+    });
+    const envelope = extractJsonObject(stdout);
+    if (envelope.error) {
+      throw new Error(envelope.error.message || 'Gemini CLI returned an error.');
     }
-  );
-
-  const envelope = extractJsonObject(stdout);
-  if (envelope.error) {
-    throw new Error(envelope.error.message || 'Gemini CLI returned an error.');
+    const parsed = extractJsonObject(envelope.response || '');
+    const modelNames = Object.keys(envelope.stats?.models || {});
+    const usedModel = modelNames[modelNames.length - 1] || modelFlag || 'auto';
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      parsed._meta = { model: usedModel, latencyMs: Date.now() - t0 };
+    }
+    return parsed;
   }
-  return extractJsonObject(envelope.response || '');
+
+  try {
+    return await invoke(chosenModel);
+  } catch (err) {
+    // Auto-fallback to CLI default if a pinned preview model rotates or returns 404
+    if (chosenModel !== 'auto') {
+      return await invoke('auto');
+    }
+    throw err;
+  }
 }
 
-async function gradeFlashcardWithGeminiCli({ term, userAnswer, meaning, analogy, phrase }, repoRoot, aiRunner = runGeminiCliJson) {
+function readAiCache(cachePath) {
+  try {
+    if (!fs.existsSync(cachePath)) {
+      return { lessons: {}, explains: {}, activeRoomKey: null };
+    }
+    const parsed = JSON.parse(fs.readFileSync(cachePath, 'utf-8'));
+    return {
+      lessons: parsed?.lessons && typeof parsed.lessons === 'object' ? parsed.lessons : {},
+      explains: parsed?.explains && typeof parsed.explains === 'object' ? parsed.explains : {},
+      activeRoomKey: typeof parsed?.activeRoomKey === 'string' ? parsed.activeRoomKey : null,
+    };
+  } catch {
+    return { lessons: {}, explains: {}, activeRoomKey: null };
+  }
+}
+
+function writeAiCache(cachePath, cache) {
+  atomicWrite(cachePath, JSON.stringify(cache, null, 2) + '\n');
+}
+
+function makeCacheKey(...parts) {
+  return parts
+    .map((p) => String(p || '').trim().toLowerCase().replace(/\s+/g, ' '))
+    .join('::');
+}
+
+function buildLearnerContextBlock(state) {
+  if (!state) return '';
+  let coreDone = 0;
+  let coreTotal = 0;
+  const recentCore = [];
+  let activeTopic = '';
+  for (const p of state.phases || []) {
+    for (const w of p.weeks || []) {
+      for (const t of w.topics || []) {
+        if (!p.optional) {
+          coreTotal++;
+          if (t.status === 'done') {
+            coreDone++;
+            recentCore.push(`W${w.week}: ${t.title}`);
+          }
+        }
+        if (t.isCurrent) activeTopic = `Phase ${p.number} Week ${w.week}: ${t.title}`;
+      }
+    }
+  }
+  let aiDone = 0;
+  let aiTotal = 0;
+  for (const sec of state.aiTrack?.sections || []) {
+    for (const it of sec.items || []) {
+      aiTotal++;
+      if (it.status === 'done') aiDone++;
+    }
+  }
+  const shakyWeak = (state.weakPoints || [])
+    .filter((w) => Number(w.confidence || 1) <= 2)
+    .slice(0, 4)
+    .map((w) => w.topic);
+
+  return [
+    'LEARNER PROFILE & LIVE PROGRESSION (keep answers relevant to this):',
+    `- Stack: PHP 8.2 / Symfony 7, TYPO3, Python/FastAPI, Qdrant/RAG, AWS SAA-C03. English level: B1 (use short, simple sentences).`,
+    `- Core Roadmap: ${coreDone}/${coreTotal} done (${coreTotal ? Math.round((coreDone / coreTotal) * 100) : 0}%). Active: ${activeTopic || 'Phase 1'}.`,
+    recentCore.length ? `- Recently learned: ${recentCore.slice(-4).join(' | ')}.` : '',
+    `- AI Engineering: ${aiDone}/${aiTotal} verified (Section ${state.aiTrack?.currentSection || 9}).`,
+    `- AWS SAA-C03: Lecture ${state.awsTrack?.currentLecture || 0}/${state.awsTrack?.totalLectures || 428} (${state.awsTrack?.percent || 0}%, Stage ${state.awsTrack?.currentStage || 3}, next: ${state.awsTrack?.nextLecture || ''}).`,
+    shakyWeak.length ? `- Current weak points to reinforce: ${shakyWeak.join(' | ')}.` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+async function gradeFlashcardWithGeminiCli({ term, userAnswer, meaning, analogy, phrase }, repoRoot, aiRunner = runGeminiCliJson, learnerContext = '') {
   const prompt = [
     'You are a friendly Senior Backend & AI Engineer mentor.',
     'Use very easy B1 English (short, simple sentences).',
+    learnerContext,
     'Grade the student flashcard answer against the official meaning. The student may write in English or German.',
     `Term: ${term}`,
     `Official meaning: ${meaning}`,
@@ -489,7 +585,11 @@ async function gradeFlashcardWithGeminiCli({ term, userAnswer, meaning, analogy,
   };
 }
 
-async function generateQuizWithGeminiCli(state, trackFilter, repoRoot, aiRunner = runGeminiCliJson) {
+async function generateQuizWithGeminiCli(state, options = {}, repoRoot, aiRunner = runGeminiCliJson) {
+  const trackFilter = typeof options === 'string' ? options : String(options.track || 'all');
+  const focusTopic = typeof options === 'object' && options.topic ? String(options.topic).trim().slice(0, 200) : '';
+  const desiredCount = Math.max(1, Math.min(5, Math.round(Number((typeof options === 'object' && options.count) || 5))));
+
   const weakTopics = (state.weakPoints || [])
     .filter((w) => w.confidence <= 2)
     .slice(0, 6)
@@ -512,11 +612,15 @@ async function generateQuizWithGeminiCli(state, trackFilter, repoRoot, aiRunner 
     'You are a Senior Backend, AI & AWS mentor writing practical multiple-choice quiz questions.',
     'Use very easy B1 English (short, clear sentences).',
     `Focus track: ${targetTrack}`,
-    weakTopics.length ? `Student weak points to target: ${weakTopics.join(' | ')}` : '',
-    recentCore.length ? `Recently completed Core topics: ${recentCore.slice(-6).join(', ')}` : '',
-    `Current AWS lecture: ${state.awsTrack?.nextLecture || 'EC2 / ENI / Placement Groups'}`,
+    focusTopic
+      ? `STRICT FOCUS TOPIC: Every question MUST test "${focusTopic}" (real exam/practical scenarios from this exact lecture/topic).`
+      : weakTopics.length
+      ? `Student weak points to target: ${weakTopics.join(' | ')}`
+      : '',
+    !focusTopic && recentCore.length ? `Recently completed Core topics: ${recentCore.slice(-6).join(', ')}` : '',
+    !focusTopic ? `Current AWS lecture: ${state.awsTrack?.nextLecture || 'EC2 / ENI / Placement Groups'}` : '',
     existingTitles.length ? `Do NOT repeat these recent questions: ${existingTitles.join(' ; ')}` : '',
-    'Generate EXACTLY 5 brand-new multiple-choice questions.',
+    `Generate EXACTLY ${desiredCount} brand-new multiple-choice questions.`,
     'Return ONLY a single valid JSON object (no markdown) with this exact shape:',
     '{"questions":[{"track":"Core Roadmap"|"AI Engineering"|"AWS SAA","difficulty":"Intermediate"|"Senior","topic":"Short topic name","question":"Clear question in easy English","codeSnippet":"optional short code or empty string","options":["Option A","Option B","Option C","Option D"],"correctIndex":0,"explanation":"2 short sentences explaining why in easy English","rule":"1 short memorable rule"}]}',
   ]
@@ -529,7 +633,7 @@ async function generateQuizWithGeminiCli(state, trackFilter, repoRoot, aiRunner 
   const stamp = Date.now();
   const normalized = [];
 
-  for (let i = 0; i < list.length && normalized.length < 5; i++) {
+  for (let i = 0; i < list.length && normalized.length < desiredCount; i++) {
     const item = list[i];
     if (!item || typeof item.question !== 'string' || !Array.isArray(item.options) || item.options.length < 4) {
       continue;
@@ -544,7 +648,7 @@ async function generateQuizWithGeminiCli(state, trackFilter, repoRoot, aiRunner 
       id: `q-ai-${stamp}-${i + 1}`,
       track,
       difficulty: item.difficulty === 'Senior' ? 'Senior' : 'Intermediate',
-      topic: String(item.topic || track).slice(0, 90),
+      topic: String(item.topic || focusTopic || track).slice(0, 90),
       question: String(item.question).trim().slice(0, 420),
       codeSnippet: typeof item.codeSnippet === 'string' && item.codeSnippet.trim() ? item.codeSnippet.slice(0, 600) : '',
       options: item.options.slice(0, 4).map((o) => String(o || '').trim().slice(0, 220)),
@@ -560,11 +664,12 @@ async function generateQuizWithGeminiCli(state, trackFilter, repoRoot, aiRunner 
   return normalized;
 }
 
-async function reviewMicroLabWithGeminiCli(lab, fileContent, repoRoot, aiRunner = runGeminiCliJson) {
+async function reviewMicroLabWithGeminiCli(lab, fileContent, repoRoot, aiRunner = runGeminiCliJson, learnerContext = '') {
   const criteriaText = (lab.criteria || []).map((c, i) => `${i + 1}. ${c.text}`).join('\n');
   const prompt = [
     'You are a kind, direct Senior Engineer doing a short PR code review on a student exercise.',
     'Use very easy B1 English (short, clear sentences).',
+    learnerContext,
     `Lab title: ${lab.title} (${lab.track})`,
     `Lab goal: ${lab.goal}`,
     `File path: ${lab.filePath}`,
@@ -588,7 +693,7 @@ async function reviewMicroLabWithGeminiCli(lab, fileContent, repoRoot, aiRunner 
   };
 }
 
-async function explainTopicWithGeminiCli({ mode, topic, track, context }, repoRoot, aiRunner = runGeminiCliJson) {
+async function explainTopicWithGeminiCli({ mode, topic, track, context }, repoRoot, aiRunner = runGeminiCliJson, learnerContext = '') {
   const styleLine =
     mode === 'simpler'
       ? 'The student found this concept confusing. Explain it in the simplest possible everyday B1 English with a brand-new real-life analogy.'
@@ -596,6 +701,7 @@ async function explainTopicWithGeminiCli({ mode, topic, track, context }, repoRo
   const prompt = [
     'You are a clear Senior Backend, AI & AWS tutor.',
     styleLine,
+    learnerContext,
     `Topic: ${topic}`,
     track ? `Track: ${track}` : '',
     context ? `Extra context / gap: ${context}` : '',
@@ -615,10 +721,110 @@ async function explainTopicWithGeminiCli({ mode, topic, track, context }, repoRo
   };
 }
 
+async function generateLessonWithGeminiCli({ topic, track, context, mode = 'lesson', model = 'flash' }, repoRoot, aiRunner = runGeminiCliJson, learnerContext = '') {
+  const modeGoal =
+    mode === 'lab'
+      ? 'This is a hands-on 45-minute coding micro-lab. Show clear starter/before code and clean Senior solution/after code with short comments.'
+      : 'Teach this topic step by step like a friendly Senior Backend, AI & AWS mentor. Connect it briefly to what the learner already finished when helpful.';
+
+  const stackHint = /ai|rag|llm|qdrant|python|mcp|seo/i.test(`${track} ${topic}`)
+    ? 'Use clean modern Python 3.12+ (type hints, dataclasses/Pydantic, async/FastAPI) for code examples.'
+    : 'Use clean modern PHP 8.2+ and Symfony 7 (declare(strict_types=1), final readonly class, constructor property promotion, strict types, Symfony attributes like #[AsMessageHandler] or EventSubscriberInterface) for code examples — NEVER old untyped PHP 7 code.';
+
+  const prompt = [
+    'You are a friendly Senior Backend, AI & AWS mentor teaching a developer whose English is B1 level.',
+    'STRICT LANGUAGE RULE: Always use very easy, short English sentences and everyday words. Avoid heavy academic words.',
+    learnerContext,
+    modeGoal,
+    stackHint,
+    `Topic: ${topic}`,
+    track ? `Track: ${track}` : '',
+    context ? `Context: ${context}` : '',
+    'Return ONLY a single valid JSON object (no markdown, no extra text) with this exact shape:',
+    '{"title":"Short clear lesson title","analogy":"2-3 simple sentences with a memorable real-life analogy","whenNot":"1-2 simple sentences on when NOT to use this pattern or the #1 mistake juniors make","explanation":["Short point 1 in easy English","Short point 2 in easy English","Short point 3 in easy English"],"beforeCode":"Realistic messy code snippet (10-18 lines)","afterCode":"Clean modern Senior code snippet (12-24 lines, properly typed)","codeExplanation":"2-3 simple sentences explaining why After is better than Before","codeHighlights":["Short note 1 on a key line in After","Short note 2 on a key line in After","Short note 3 on a key line in After"],"keyTerms":[{"category":"Short category","term":"Term name","meaning":"1 short simple sentence","analogy":"1 short real-life analogy","phrase":"1 natural sentence to say in a work meeting"}],"quiz":[{"question":"Clear question in easy English","options":["Option A","Option B","Option C","Option D"],"correctIndex":0,"explanation":"1-2 simple sentences explaining why","rule":"1 short rule to remember"}]}',
+    'Include 2 to 3 keyTerms and EXACTLY 4 quiz questions.',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const raw = await aiRunner(prompt, repoRoot, 65000, model);
+  const explanation = Array.isArray(raw.explanation)
+    ? raw.explanation.slice(0, 6).map((x) => String(x || '').trim()).filter(Boolean)
+    : [String(raw.explanation || 'Review the analogy and code below.').trim()];
+  const codeHighlights = Array.isArray(raw.codeHighlights)
+    ? raw.codeHighlights.slice(0, 4).map((x) => String(x || '').trim()).filter(Boolean)
+    : [];
+
+  const keyTerms = (Array.isArray(raw.keyTerms) ? raw.keyTerms : [])
+    .slice(0, 4)
+    .filter((t) => t && t.term)
+    .map((t) => ({
+      category: String(t.category || track || 'Core Engineering').slice(0, 60),
+      term: String(t.term).trim().slice(0, 120),
+      meaning: String(t.meaning || '').trim().slice(0, 320),
+      analogy: String(t.analogy || '').trim().slice(0, 260),
+      phrase: String(t.phrase || '').trim().slice(0, 280),
+    }));
+
+  const quiz = (Array.isArray(raw.quiz) ? raw.quiz : [])
+    .slice(0, 4)
+    .filter((q) => q && q.question && Array.isArray(q.options) && q.options.length >= 4)
+    .map((q, idx) => ({
+      id: `lesson-q-${Date.now()}-${idx + 1}`,
+      question: String(q.question).trim().slice(0, 360),
+      options: q.options.slice(0, 4).map((o) => String(o || '').trim().slice(0, 220)),
+      correctIndex: Math.max(0, Math.min(3, Math.round(Number(q.correctIndex || 0)))),
+      explanation: String(q.explanation || 'Check the rule below.').trim().slice(0, 360),
+      rule: String(q.rule || topic).trim().slice(0, 220),
+    }));
+
+  return {
+    title: String(raw.title || topic).slice(0, 140),
+    analogy: String(raw.analogy || '').slice(0, 600),
+    whenNot: String(raw.whenNot || '').slice(0, 420),
+    explanation,
+    beforeCode: String(raw.beforeCode || '').slice(0, 2600),
+    afterCode: String(raw.afterCode || '').slice(0, 2800),
+    codeExplanation: String(raw.codeExplanation || '').slice(0, 600),
+    codeHighlights,
+    keyTerms,
+    quiz,
+    meta: raw._meta || null,
+  };
+}
+
+async function chatWithTutorGeminiCli({ topic, track, lessonSummary, history, message, model = 'flash' }, repoRoot, aiRunner = runGeminiCliJson, learnerContext = '') {
+  const recentHistory = (Array.isArray(history) ? history : [])
+    .slice(-6)
+    .map((m) => `${m.role === 'user' ? 'Student' : 'Tutor'}: ${String(m.text || '').slice(0, 300)}`)
+    .join('\n');
+
+  const prompt = [
+    'You are a patient Senior Backend, AI & AWS tutor.',
+    'STRICT LANGUAGE RULE: Reply in very easy B1 English (short, simple sentences). The student may ask in English or German.',
+    learnerContext,
+    `Current lesson topic: ${topic} (${track || 'Engineering'})`,
+    lessonSummary ? `Lesson summary: ${lessonSummary.slice(0, 500)}` : '',
+    recentHistory ? `Recent chat:\n${recentHistory}` : '',
+    `Student question: ${message}`,
+    'Return ONLY a single valid JSON object (no markdown) with these exact keys:',
+    '{"reply":"Clear answer in 2-5 very simple sentences","example":"Optional short real-life example or 2-5 line code snippet, or empty string"}',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const raw = await aiRunner(prompt, repoRoot, 45000, model);
+  return {
+    reply: String(raw.reply || 'Let me explain that more simply.').trim().slice(0, 1400),
+    example: typeof raw.example === 'string' ? raw.example.trim().slice(0, 900) : '',
+  };
+}
+
 export function createDashboardServer({
   staticDir = __dirname,
   repoRoot = REPO_ROOT,
   statePath = DEFAULT_STATE_PATH,
+  aiCachePath = DEFAULT_AI_CACHE_PATH,
   weakPointsMdPath = DEFAULT_WEAK_POINTS_MD,
   obsidianWeakPointsDir = DEFAULT_OBSIDIAN_WP_DIR,
   obsidianWeeklyReviewsDir = path.resolve(obsidianWeakPointsDir, '..', 'Weekly Reviews'),
@@ -719,6 +925,21 @@ export function createDashboardServer({
           }
           if (safeUrl) {
             state.awsTrack.resumeUrl = safeUrl;
+          }
+
+          // Track the exact Udemy lecture just finished so Learning OS can pop a 3-question quiz
+          if (delta > 0) {
+            const doneTitle =
+              typeof body.completedLecture === 'string' && body.completedLecture.trim()
+                ? body.completedLecture.trim()
+                : state.awsTrack.nextLecture;
+            state.awsTrack.lastCompletedLecture = {
+              title: doneTitle,
+              completedAt: new Date().toISOString(),
+              quizDone: false,
+            };
+          } else if (delta < 0 && state.awsTrack.lastCompletedLecture) {
+            state.awsTrack.lastCompletedLecture.quizDone = true;
           }
 
           // Auto-sync Stage 2 <-> Stage 3 boundary (Lecture 49+ = Placement Groups / ENI / EBS / EFS)
@@ -853,6 +1074,45 @@ export function createDashboardServer({
         });
       }
 
+      if (pathname === '/api/study-room' && req.method === 'GET') {
+        const cache = readAiCache(aiCachePath);
+        const activeRoom = cache.activeRoomKey ? cache.lessons[cache.activeRoomKey] || null : null;
+        return sendJson(res, 200, {
+          ok: true,
+          activeRoom,
+          cachedLessonCount: Object.keys(cache.lessons).length,
+          cachedExplainCount: Object.keys(cache.explains).length,
+        });
+      }
+
+      if (pathname === '/api/study-room' && req.method === 'PUT') {
+        const rawBody = await readRequestBody(req);
+        let body = {};
+        try {
+          body = rawBody ? JSON.parse(rawBody) : {};
+        } catch {
+          return sendJson(res, 400, { ok: false, error: 'Invalid JSON body.' });
+        }
+        const cache = readAiCache(aiCachePath);
+        if (body.activeRoomKey === null) {
+          cache.activeRoomKey = null;
+        } else if (typeof body.activeRoomKey === 'string' && cache.lessons[body.activeRoomKey]) {
+          cache.activeRoomKey = body.activeRoomKey;
+        }
+        if (typeof body.lessonKey === 'string' && cache.lessons[body.lessonKey]) {
+          const entry = cache.lessons[body.lessonKey];
+          if (body.quizAnswers && typeof body.quizAnswers === 'object') {
+            entry.quizAnswers = body.quizAnswers;
+          }
+          if (Number.isFinite(Number(body.hours)) && Number(body.hours) > 0) {
+            entry.hours = Number(body.hours);
+          }
+          entry.updatedAt = new Date().toISOString();
+        }
+        writeAiCache(aiCachePath, cache);
+        return sendJson(res, 200, { ok: true, activeRoomKey: cache.activeRoomKey });
+      }
+
       if (pathname === '/api/ai-grade' && req.method === 'POST') {
         const rawBody = await readRequestBody(req);
         let body;
@@ -870,9 +1130,11 @@ export function createDashboardServer({
           return sendJson(res, 400, { ok: false, error: 'Type your answer first before checking with Gemini.' });
         }
         try {
+          const state = fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, 'utf-8')) : null;
+          const learnerCtx = buildLearnerContextBlock(state);
           const result = aiGrader
             ? await aiGrader({ term, userAnswer, meaning, analogy, phrase }, repoRoot)
-            : await gradeFlashcardWithGeminiCli({ term, userAnswer, meaning, analogy, phrase }, repoRoot, aiRunner);
+            : await gradeFlashcardWithGeminiCli({ term, userAnswer, meaning, analogy, phrase }, repoRoot, aiRunner, learnerCtx);
           return sendJson(res, 200, { ok: true, result });
         } catch (err) {
           return sendJson(res, 502, {
@@ -892,8 +1154,20 @@ export function createDashboardServer({
         }
         try {
           const state = JSON.parse(fs.readFileSync(statePath, 'utf-8'));
-          const questions = await generateQuizWithGeminiCli(state, String(body.track || 'all'), repoRoot, aiRunner);
+          const questions = await generateQuizWithGeminiCli(
+            state,
+            {
+              track: String(body.track || 'all'),
+              topic: typeof body.topic === 'string' ? body.topic : '',
+              count: body.count ? Number(body.count) : 5,
+            },
+            repoRoot,
+            aiRunner
+          );
           state.quizzes = [...(state.quizzes || []), ...questions];
+          if (body.markAwsQuizDone && state.awsTrack?.lastCompletedLecture) {
+            state.awsTrack.lastCompletedLecture.quizDone = true;
+          }
           const savedAt = new Date().toISOString();
           state.meta = { ...(state.meta || {}), lastUpdated: savedAt };
           atomicWrite(statePath, JSON.stringify(state, null, 2) + '\n');
@@ -943,12 +1217,149 @@ export function createDashboardServer({
           if (!content.trim()) {
             return sendJson(res, 400, { ok: false, error: `${lab.filePath} is empty.` });
           }
-          const review = await reviewMicroLabWithGeminiCli(lab, content, repoRoot, aiRunner);
+          const learnerCtx = buildLearnerContextBlock(state);
+          const review = await reviewMicroLabWithGeminiCli(lab, content, repoRoot, aiRunner, learnerCtx);
           return sendJson(res, 200, { ok: true, filePath: lab.filePath, review });
         } catch (err) {
           return sendJson(res, 502, {
             ok: false,
             error: err.message || 'Gemini CLI could not review this file.',
+          });
+        }
+      }
+
+      if (pathname === '/api/ai-lesson' && req.method === 'POST') {
+        const rawBody = await readRequestBody(req);
+        let body;
+        try {
+          body = JSON.parse(rawBody || '{}');
+        } catch {
+          return sendJson(res, 400, { ok: false, error: 'Invalid JSON body.' });
+        }
+        const topic = String(body.topic || '').trim().slice(0, 220);
+        if (!topic) {
+          return sendJson(res, 400, { ok: false, error: 'Topic is required.' });
+        }
+        const track = String(body.track || '').trim().slice(0, 80);
+        const context = String(body.context || '').trim().slice(0, 600);
+        const mode = body.mode === 'lab' ? 'lab' : 'lesson';
+        const model = String(body.model || 'flash').trim();
+        const forceRefresh = Boolean(body.forceRefresh);
+        const lessonKey = makeCacheKey(mode, track, topic);
+
+        const cache = readAiCache(aiCachePath);
+        if (!forceRefresh && cache.lessons[lessonKey]?.lesson) {
+          cache.activeRoomKey = lessonKey;
+          writeAiCache(aiCachePath, cache);
+          const entry = cache.lessons[lessonKey];
+          return sendJson(res, 200, {
+            ok: true,
+            cached: true,
+            lessonKey,
+            lesson: entry.lesson,
+            quizAnswers: entry.quizAnswers || {},
+            chat: entry.chat || [],
+            hours: entry.hours || 1,
+            model: entry.model || model,
+          });
+        }
+
+        try {
+          const state = fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, 'utf-8')) : null;
+          const learnerCtx = buildLearnerContextBlock(state);
+          const lesson = await generateLessonWithGeminiCli(
+            { topic, track, context, mode, model },
+            repoRoot,
+            aiRunner,
+            learnerCtx
+          );
+          const nowIso = new Date().toISOString();
+          cache.lessons[lessonKey] = {
+            lessonKey,
+            topic,
+            track,
+            context,
+            mode,
+            model,
+            phaseId: String(body.phaseId || ''),
+            weekNum: body.weekNum ? Number(body.weekNum) : null,
+            topicId: String(body.topicId || ''),
+            aiSection: body.aiSection ? Number(body.aiSection) : null,
+            aiItemId: String(body.aiItemId || ''),
+            labId: String(body.labId || ''),
+            hours: 1,
+            lesson,
+            quizAnswers: {},
+            chat: [],
+            savedAt: nowIso,
+            updatedAt: nowIso,
+          };
+          cache.activeRoomKey = lessonKey;
+          writeAiCache(aiCachePath, cache);
+          return sendJson(res, 200, {
+            ok: true,
+            cached: false,
+            lessonKey,
+            lesson,
+            quizAnswers: {},
+            chat: [],
+            hours: 1,
+            model,
+          });
+        } catch (err) {
+          return sendJson(res, 502, {
+            ok: false,
+            error: err.message || 'Gemini CLI could not build this lesson right now.',
+          });
+        }
+      }
+
+      if (pathname === '/api/ai-chat' && req.method === 'POST') {
+        const rawBody = await readRequestBody(req);
+        let body;
+        try {
+          body = JSON.parse(rawBody || '{}');
+        } catch {
+          return sendJson(res, 400, { ok: false, error: 'Invalid JSON body.' });
+        }
+        const message = String(body.message || '').trim().slice(0, 1200);
+        const topic = String(body.topic || 'General engineering').trim().slice(0, 220);
+        if (!message) {
+          return sendJson(res, 400, { ok: false, error: 'Type a question first.' });
+        }
+        try {
+          const state = fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, 'utf-8')) : null;
+          const learnerCtx = buildLearnerContextBlock(state);
+          const answer = await chatWithTutorGeminiCli(
+            {
+              topic,
+              track: String(body.track || '').trim().slice(0, 80),
+              lessonSummary: String(body.lessonSummary || '').trim().slice(0, 600),
+              history: Array.isArray(body.history) ? body.history : [],
+              message,
+              model: String(body.model || 'flash').trim(),
+            },
+            repoRoot,
+            aiRunner,
+            learnerCtx
+          );
+          if (typeof body.lessonKey === 'string' && body.lessonKey) {
+            const cache = readAiCache(aiCachePath);
+            if (cache.lessons[body.lessonKey]) {
+              cache.lessons[body.lessonKey].chat = [
+                ...(cache.lessons[body.lessonKey].chat || []),
+                { role: 'user', text: message },
+                { role: 'tutor', text: answer.reply, example: answer.example || '' },
+              ];
+              cache.lessons[body.lessonKey].updatedAt = new Date().toISOString();
+              writeAiCache(aiCachePath, cache);
+            }
+          }
+          return sendJson(res, 200, { ok: true, answer });
+        } catch (err) {
+          return sendJson(res, 502, {
+            ok: false,
+            error: err.message || 'Gemini CLI could not answer right now.',
           });
         }
       }
@@ -968,9 +1379,20 @@ export function createDashboardServer({
         const mode = body.mode === 'simpler' ? 'simpler' : 'cheatsheet';
         const track = String(body.track || '').trim().slice(0, 80);
         const context = String(body.context || '').trim().slice(0, 600);
+        const forceRefresh = Boolean(body.forceRefresh);
+        const expKey = makeCacheKey(mode, track, topic);
+
+        const cache = readAiCache(aiCachePath);
+        if (!forceRefresh && cache.explains[expKey]?.result) {
+          return sendJson(res, 200, { ok: true, cached: true, result: cache.explains[expKey].result });
+        }
         try {
-          const result = await explainTopicWithGeminiCli({ mode, topic, track, context }, repoRoot, aiRunner);
-          return sendJson(res, 200, { ok: true, result });
+          const state = fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, 'utf-8')) : null;
+          const learnerCtx = buildLearnerContextBlock(state);
+          const result = await explainTopicWithGeminiCli({ mode, topic, track, context }, repoRoot, aiRunner, learnerCtx);
+          cache.explains[expKey] = { result, savedAt: new Date().toISOString() };
+          writeAiCache(aiCachePath, cache);
+          return sendJson(res, 200, { ok: true, cached: false, result });
         } catch (err) {
           return sendJson(res, 502, {
             ok: false,
