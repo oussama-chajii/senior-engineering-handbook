@@ -721,39 +721,63 @@ async function explainTopicWithGeminiCli({ mode, topic, track, context }, repoRo
   };
 }
 
-async function generateLessonWithGeminiCli({ topic, track, context, mode = 'lesson', model = 'flash' }, repoRoot, aiRunner = runGeminiCliJson, learnerContext = '') {
+async function generateLessonWithGeminiCli({ topic, track, context, mode = 'lesson', model = 'auto' }, repoRoot, aiRunner = runGeminiCliJson, learnerContext = '') {
   const modeGoal =
     mode === 'lab'
-      ? 'This is a hands-on 45-minute coding micro-lab. Show clear starter/before code and clean Senior solution/after code with short comments.'
-      : 'Teach this topic step by step like a friendly Senior Backend, AI & AWS mentor. Connect it briefly to what the learner already finished when helpful.';
+      ? 'This is a hands-on 45-minute coding micro-lab. Show complete messy starter code (beforeCode), complete clean Senior solution code (afterCode), and how to run/call it (usageCode).'
+      : 'Teach this topic deeply and clearly like a Senior Backend, AI & AWS mentor writing a practical study guide. Cover EVERY sub-concept named in the topic individually — never write generic fluff like "patterns are proven solutions".';
 
   const stackHint = /ai|rag|llm|qdrant|python|mcp|seo/i.test(`${track} ${topic}`)
-    ? 'Use clean modern Python 3.12+ (type hints, dataclasses/Pydantic, async/FastAPI) for code examples.'
-    : 'Use clean modern PHP 8.2+ and Symfony 7 (declare(strict_types=1), final readonly class, constructor property promotion, strict types, Symfony attributes like #[AsMessageHandler] or EventSubscriberInterface) for code examples — NEVER old untyped PHP 7 code.';
+    ? 'Use complete, realistic Python 3.12+ (type hints, Pydantic/dataclasses, FastAPI/Qdrant/Async) code connected to an AI Document/RAG Assistant.'
+    : 'Use complete, realistic PHP 8.2+ and Symfony 7 (declare(strict_types=1), final readonly class, constructor property promotion, typed args/returns, Symfony #[AsMessageHandler] / #[AutowireIterator] / EventSubscriberInterface) connected to Oussama\'s real apps (AI Application Assistant or TYPO3/Symfony backend).';
 
   const prompt = [
-    'You are a friendly Senior Backend, AI & AWS mentor teaching a developer whose English is B1 level.',
-    'STRICT LANGUAGE RULE: Always use very easy, short English sentences and everyday words. Avoid heavy academic words.',
+    'You are a Senior Backend, AI & AWS mentor teaching Oussama, whose English is B1 level.',
+    'STRICT LANGUAGE RULE: Always use very easy, short, plain English sentences and everyday words. Zero academic jargon.',
+    'STRICT QUALITY RULES:',
+    '- NEVER write shallow generic filler like "Patterns are proven solutions to common problems."',
+    '- Break down EACH distinct concept in the topic into its own object inside "concepts" (2 to 4 concepts). Every concept MUST have simpleMeaning, a concrete realLife analogy, and a specific inYourApp example.',
+    '- NEVER write lazy code placeholders like "/* logic here */" or "// 10 lines of API logic". Write REAL, complete, clean working code showing ALL concepts in the topic working together.',
     learnerContext,
     modeGoal,
     stackHint,
     `Topic: ${topic}`,
     track ? `Track: ${track}` : '',
     context ? `Context: ${context}` : '',
-    'Return ONLY a single valid JSON object (no markdown, no extra text) with this exact shape:',
-    '{"title":"Short clear lesson title","analogy":"2-3 simple sentences with a memorable real-life analogy","whenNot":"1-2 simple sentences on when NOT to use this pattern or the #1 mistake juniors make","explanation":["Short point 1 in easy English","Short point 2 in easy English","Short point 3 in easy English"],"beforeCode":"Realistic messy code snippet (10-18 lines)","afterCode":"Clean modern Senior code snippet (12-24 lines, properly typed)","codeExplanation":"2-3 simple sentences explaining why After is better than Before","codeHighlights":["Short note 1 on a key line in After","Short note 2 on a key line in After","Short note 3 on a key line in After"],"keyTerms":[{"category":"Short category","term":"Term name","meaning":"1 short simple sentence","analogy":"1 short real-life analogy","phrase":"1 natural sentence to say in a work meeting"}],"quiz":[{"question":"Clear question in easy English","options":["Option A","Option B","Option C","Option D"],"correctIndex":0,"explanation":"1-2 simple sentences explaining why","rule":"1 short rule to remember"}]}',
-    'Include 2 to 3 keyTerms and EXACTLY 4 quiz questions.',
+    'Return ONLY a single valid JSON object (no markdown fences, no extra text) with this exact shape:',
+    '{"title":"Clear descriptive lesson title","concepts":[{"name":"Concept name","tagline":"Short memorable 4-8 word summary","simpleMeaning":"2 clear plain-English sentences explaining what it does and how","realLife":"Concrete everyday analogy (e.g. Google Maps, travel plug, pizza ticket)","inYourApp":"Concrete example inside AI Application Assistant or Symfony/TYPO3 backend"}],"keyDifference":{"title":"The One Difference You Must Remember","left":"Concept A: clear contrast in 1 simple sentence","right":"Concept B: clear contrast in 1 simple sentence"},"whenNot":"2 clear sentences on when NOT to use this and the #1 mistake to avoid","beforeCode":"Complete messy real code showing the pain clearly (15-25 lines, NO placeholders)","afterCode":"Complete clean Senior code showing ALL concepts working together (30-65 lines, strict types, NO placeholders)","usageCode":"Short 8-15 line example showing how a Controller or Service wires and calls the clean After code","codeExplanation":"2-3 simple sentences explaining why After is easier to test and change","codeHighlights":["Concrete explanation of part 1 in After code","Concrete explanation of part 2 in After code","Concrete explanation of part 3 in After code"],"meetingSentence":"1 natural, impressive but simple English sentence Oussama can say in a Senior developer meeting","keyTerms":[{"category":"Short category","term":"Term name","meaning":"1 short simple sentence","analogy":"1 short real-life analogy","phrase":"1 natural sentence to say in a work meeting"}],"quiz":[{"question":"Practical scenario question in easy English","options":["Option A","Option B","Option C","Option D"],"correctIndex":0,"explanation":"1-2 simple sentences explaining why","rule":"1 short rule to remember"}]}',
+    'Include 2 to 4 concepts, 2 to 3 keyTerms, and EXACTLY 4 practical quiz questions.',
   ]
     .filter(Boolean)
     .join('\n');
 
-  const raw = await aiRunner(prompt, repoRoot, 65000, model);
+  const raw = await aiRunner(prompt, repoRoot, 90000, model);
+  const concepts = (Array.isArray(raw.concepts) ? raw.concepts : [])
+    .slice(0, 6)
+    .filter((c) => c && c.name)
+    .map((c) => ({
+      name: String(c.name).trim().slice(0, 100),
+      tagline: String(c.tagline || '').trim().slice(0, 140),
+      simpleMeaning: String(c.simpleMeaning || '').trim().slice(0, 480),
+      realLife: String(c.realLife || '').trim().slice(0, 380),
+      inYourApp: String(c.inYourApp || '').trim().slice(0, 380),
+    }));
+
   const explanation = Array.isArray(raw.explanation)
     ? raw.explanation.slice(0, 6).map((x) => String(x || '').trim()).filter(Boolean)
-    : [String(raw.explanation || 'Review the analogy and code below.').trim()];
-  const codeHighlights = Array.isArray(raw.codeHighlights)
-    ? raw.codeHighlights.slice(0, 4).map((x) => String(x || '').trim()).filter(Boolean)
     : [];
+  const codeHighlights = Array.isArray(raw.codeHighlights)
+    ? raw.codeHighlights.slice(0, 5).map((x) => String(x || '').trim()).filter(Boolean)
+    : [];
+
+  const keyDifference =
+    raw.keyDifference && (raw.keyDifference.left || raw.keyDifference.right)
+      ? {
+          title: String(raw.keyDifference.title || 'The One Difference You Must Remember').slice(0, 120),
+          left: String(raw.keyDifference.left || '').slice(0, 320),
+          right: String(raw.keyDifference.right || '').slice(0, 320),
+        }
+      : null;
 
   const keyTerms = (Array.isArray(raw.keyTerms) ? raw.keyTerms : [])
     .slice(0, 4)
@@ -780,13 +804,17 @@ async function generateLessonWithGeminiCli({ topic, track, context, mode = 'less
 
   return {
     title: String(raw.title || topic).slice(0, 140),
+    concepts,
+    keyDifference,
     analogy: String(raw.analogy || '').slice(0, 600),
-    whenNot: String(raw.whenNot || '').slice(0, 420),
+    whenNot: String(raw.whenNot || '').slice(0, 500),
     explanation,
-    beforeCode: String(raw.beforeCode || '').slice(0, 2600),
-    afterCode: String(raw.afterCode || '').slice(0, 2800),
-    codeExplanation: String(raw.codeExplanation || '').slice(0, 600),
+    beforeCode: String(raw.beforeCode || '').slice(0, 6000),
+    afterCode: String(raw.afterCode || '').slice(0, 8000),
+    usageCode: String(raw.usageCode || '').slice(0, 3000),
+    codeExplanation: String(raw.codeExplanation || '').slice(0, 700),
     codeHighlights,
+    meetingSentence: String(raw.meetingSentence || '').slice(0, 400),
     keyTerms,
     quiz,
     meta: raw._meta || null,
@@ -1243,7 +1271,7 @@ export function createDashboardServer({
         const track = String(body.track || '').trim().slice(0, 80);
         const context = String(body.context || '').trim().slice(0, 600);
         const mode = body.mode === 'lab' ? 'lab' : 'lesson';
-        const model = String(body.model || 'flash').trim();
+        const model = String(body.model || 'auto').trim();
         const forceRefresh = Boolean(body.forceRefresh);
         const lessonKey = makeCacheKey(mode, track, topic);
 

@@ -56,14 +56,37 @@ const server = createDashboardServer({
         criteriaSummary: 'All criteria met.',
       };
     }
-    if (prompt.includes('Include 2 to 3 keyTerms and EXACTLY 4 quiz questions')) {
+    if (prompt.includes('Include 2 to 4 concepts')) {
       return {
         title: 'Command / Handler Pattern',
-        analogy: 'Like handing a written order ticket to the kitchen chef.',
-        explanation: ['A Command is a small data object.', 'A Handler runs one command cleanly.'],
+        concepts: [
+          {
+            name: 'Command',
+            tagline: 'An order ticket describing one action',
+            simpleMeaning: 'A small readonly object holding input data for one write action.',
+            realLife: 'A written pizza order ticket handed to the chef.',
+            inYourApp: 'ExtractPdfFieldsCommand holding the uploaded PDF path and user ID.',
+          },
+          {
+            name: 'Event Subscriber',
+            tagline: 'Automatic listener after work finishes',
+            simpleMeaning: 'A class that reacts after an event happens without coupling to the handler.',
+            realLife: 'A delivery driver who leaves as soon as the pizza bell rings.',
+            inYourApp: 'AuditLogSubscriber listening to PdfExtractedEvent.',
+          },
+        ],
+        keyDifference: {
+          title: 'The One Difference You Must Remember',
+          left: 'Command: asks the system to DO something (1 handler).',
+          right: 'Event: announces something ALREADY happened (0..N subscribers).',
+        },
+        whenNot: 'Skip this for trivial 1-line reads; use it for real write workflows.',
         beforeCode: 'class Controller { public function run() {} }',
         afterCode: 'final readonly class CreateInvoiceCommand {}',
+        usageCode: '$bus->dispatch(new CreateInvoiceCommand($id));',
         codeExplanation: 'Separates HTTP input from business logic.',
+        codeHighlights: ['Command carries strict typed data.', 'Handler stays easy to unit test.'],
+        meetingSentence: 'We dispatch write commands through Symfony Messenger and react to side effects with Event Subscribers.',
         keyTerms: [
           {
             category: 'Core PHP & Architecture',
@@ -425,6 +448,9 @@ try {
   assert.equal(lessonRes.status, 200);
   const lessonJson = await lessonRes.json();
   assert.equal(lessonJson.lesson.title, 'Command / Handler Pattern');
+  assert.equal(lessonJson.lesson.concepts.length, 2);
+  assert.ok(lessonJson.lesson.usageCode.includes('dispatch'));
+  assert.ok(lessonJson.lesson.meetingSentence.includes('Symfony Messenger'));
   assert.equal(lessonJson.cached, false);
   assert.ok(lessonJson.lessonKey);
 
