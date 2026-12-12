@@ -49,7 +49,7 @@
         "note": "Rest & consolidation"
       }
     },
-    "lastUpdated": "2026-12-12T22:36:27.850Z"
+    "lastUpdated": "2026-12-12T22:54:02.398Z"
   },
   "phases": [
     {
@@ -2106,9 +2106,9 @@
   "awsTrack": {
     "courseTitle": "Ultimate AWS Certified Solutions Architect Associate 2027 (SAA-C03)",
     "percent": 12,
-    "currentLecture": 52,
+    "currentLecture": 51,
     "totalLectures": 428,
-    "nextLecture": "51. Elastic Network Interfaces (ENI) - Overview",
+    "nextLecture": "49. EC2 Placement Groups",
     "currentStage": 3,
     "examWeights": [
       {
@@ -2214,7 +2214,12 @@
         "status": "todo"
       }
     ],
-    "resumeUrl": "https://www.udemy.com/course/aws-certified-solutions-architect-associate-saa-c03/learn/lecture/18077955#overview"
+    "resumeUrl": "https://www.udemy.com/course/aws-certified-solutions-architect-associate-saa-c03/learn/lecture/13528080#overview",
+    "lastCompletedLecture": {
+      "title": "51. Elastic Network Interfaces (ENI) - Overview",
+      "completedAt": "2026-12-12T22:53:30.093Z",
+      "quizDone": true
+    }
   },
   "dynamicsPhase9": {
     "backendPrereqs": [
