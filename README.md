@@ -23,11 +23,30 @@
 
 ---
 
+## 🖥️ Local Learning Command Center (Web Dashboard)
+
+Run the persistent, Corona-styled local web dashboard (zero `npm install`, auto-saves directly to [dashboard/data/learning-state.json](dashboard/data/learning-state.json)):
+
+```bash
+./dashboard/start.sh
+# or: node dashboard/server.mjs
+```
+
+Then open **http://localhost:4173** — includes all 40 weeks, AI Build Gaps (`🔨`), spaced-recall Weak Points flashcards, AWS SAA & Phase 9 Dynamics unlock gate, 6-pin GitHub portfolio tracker, 2-hour study loop timer, weekly hours chart, and one-click **Export MD** to [tracker/WEAK_POINTS.md](tracker/WEAK_POINTS.md).
+
+---
+
 ## 🏗️ Workspace Architecture
 
 ```text
 senior-engineering-handbook/
 ├── README.md                                       <-- Central Hub & Current Position Dashboard
+├── dashboard/                                      <-- Local Web Learning Command Center (Corona Dark)
+│   ├── server.mjs                                  <-- Zero-dependency Node.js server (auto-save + MD export)
+│   ├── start.sh                                    <-- One-command launcher (http://localhost:4173)
+│   ├── index.html & styles.css                     <-- Corona Dark Admin UI (dark/light toggle)
+│   ├── app/                                        <-- store.js, charts.js, views.js, main.js
+│   └── data/learning-state.json                    <-- Git-tracked persistent state
 ├── .vscode/
 │   └── settings.json                               <-- Workspace settings
 ├── curriculum/
@@ -45,6 +64,7 @@ senior-engineering-handbook/
 │   └── FREE_VIDEO_COURSES.md                       <-- Curated Video Masterclasses & Official Docs
 ├── tracker/
 │   ├── PROGRESS_TRACKER.md                         <-- Granular Checklist, Study Notes, Unlock Checklist & Study Log
+│   ├── WEAK_POINTS.md                              <-- Spaced-Recall Weak Points & Build Gap (🔨) Snapshot
 │   └── PORTFOLIO_TRACKER.md                        <-- Target 6-Pin GitHub Portfolio & One-Project-Per-Phase Queue
 └── exercises/
     └── week-01/
@@ -92,24 +112,19 @@ Full breakdown, layer-to-week mapping, Definition of Done, and Phase 9 Dataverse
 
 ---
 
-## 🗓️ Weekly Cadence & Study Rules
+## 🗓️ Flexible Cadence & Study Rules
 
-### Active Weekly Schedule (Mix Rule — since 13 Nov 2026)
+### Flexible Rotation Model (Working-Engineer Schedule)
 
-| Day | Time | Focus |
-| :--- | :--- | :--- |
-| **Monday** | 2h | AI Engineering track ([AI_ENGINEERING_GUIDE.md](curriculum/AI_ENGINEERING_GUIDE.md)) |
-| **Tuesday** | 2h | AI Engineering track |
-| **Wednesday** | 2h | AWS SAA course & lab ([AWS_SAA_COMPANION.md](curriculum/AWS_SAA_COMPANION.md)) |
-| **Thursday** | 2h | Core roadmap (PHP → Symfony → …) |
-| **Friday** | 1h + 1h | AWS review + Core review |
-| **Saturday** | 2h | Secondary course block (Laravel Project 1) |
-| **Sunday** | — | Rest & consolidation |
+Instead of rigid weekday assignments that create study debt during busy workweeks, rotate across your 3 core tracks whenever you have time:
 
-- **Capacity:** 12h max / 10h busy-week minimum (drop Saturday before reducing Core/AWS; no study debt).
-- **After Phase 9 prerequisites unlock:** Backend/Cloud/AI **8h** (Mon, Tue, Thu, Fri) + Dynamics 365 **4h** (Wed, Sat).
-- **2-Hour Study Loop:** 10 min active recall → 35 min reading/video → 55 min code/lab/design → 15 min connect to production & capstone → 5 min four-point summary (what, why, when not to use, real example).
-- **Progress Rules:** Reading-first; checkboxes mark completed reading/understanding; a core topic advances only after explicit **"I'm finished."**; every phase produces verifiable evidence.
+1. **Rotation Queue:** **Core PHP/Symfony → AI Engineering → AWS SAA → repeat** (always pick whichever track has waited the longest).
+2. **Two Session Sizes:**
+   - **Light workday (15–20 min):** 3–5 Practice Quiz questions or 2 Weak Point flashcards in `Learning OS`.
+   - **Normal / weekend session (60–90 min):** 1 full topic lesson + quiz, or 1 45-minute Micro-Lab in `exercises/`.
+3. **Weekly Target:** **6–10h / 3–4 sessions** (heavy-week floor: **2 sessions + two 15-min quizzes**; zero missed-day guilt).
+4. **Optional Tracks:** Laravel & WordPress stay strictly optional for spare weekends; Dynamics 365 unlocks only after Phase 9 prerequisites complete.
+5. **Progress Rules:** Reading-first; advance a topic only after explicit **"I'm finished."**; every phase produces verifiable evidence.
 
 ---
 
@@ -117,7 +132,9 @@ Full breakdown, layer-to-week mapping, Definition of Done, and Phase 9 Dataverse
 
 | Category | Document | Purpose |
 | :--- | :--- | :--- |
+| **Dashboard** | [dashboard/start.sh](dashboard/start.sh) | Local Corona Dark web command center (`http://localhost:4173`) |
 | **Progress** | [tracker/PROGRESS_TRACKER.md](tracker/PROGRESS_TRACKER.md) | 40-week + Phase 9 checklists, study notes, unlock gate & study log |
+| **Weak Points** | [tracker/WEAK_POINTS.md](tracker/WEAK_POINTS.md) | Spaced-recall weak points, quiz misses & `🔨` build gap queue |
 | **Portfolio** | [tracker/PORTFOLIO_TRACKER.md](tracker/PORTFOLIO_TRACKER.md) | 6-pin GitHub portfolio plan & one-project-per-phase build queue |
 | **Master Curriculum** | [curriculum/LEARNING_ROADMAP.md](curriculum/LEARNING_ROADMAP.md) | Complete Phases 1–9 syllabus, T-shaped model, cadence & 52-week view |
 | **AI & Phase 7** | [curriculum/AI_ENGINEERING_GUIDE.md](curriculum/AI_ENGINEERING_GUIDE.md) | 11-section AI checklist, Weeks 35–37, analogies, action items & Q&A |
