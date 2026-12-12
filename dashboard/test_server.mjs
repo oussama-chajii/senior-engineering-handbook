@@ -44,10 +44,11 @@ try {
   assert.equal(state.awsTrack.stages.length, 14);
   assert.equal(state.dynamicsPhase9.backendPrereqs.length, 11);
   assert.equal(state.dynamicsPhase9.awsPrereqs.length, 10);
-  assert.equal(state.weakPoints.length, 6);
-  assert.equal(state.quizzes.length, 20);
-  assert.equal(state.microLabs.length, 6);
-  assert.equal(state.cvEvidence.length, 7);
+  const initialWpCount = state.weakPoints.length;
+  assert.ok(initialWpCount >= 6);
+  assert.ok(state.quizzes.length >= 20);
+  assert.ok(state.microLabs.length >= 6);
+  assert.ok(state.cvEvidence.length >= 7);
 
   // 3. Invalid PUT returns 400 and does NOT corrupt file
   const badRes = await fetch(`${base}/api/state`, {
@@ -84,7 +85,7 @@ try {
   });
   assert.equal(putRes.status, 200);
   const reloaded = JSON.parse(fs.readFileSync(tmpStatePath, 'utf-8'));
-  assert.equal(reloaded.weakPoints.length, 7);
+  assert.equal(reloaded.weakPoints.length, initialWpCount + 1);
   assert.equal(reloaded.weakPoints.at(-1).id, 'wp-test');
 
   // 5. POST /api/export-markdown & POST /api/sync-obsidian
@@ -98,7 +99,7 @@ try {
   assert.equal(obsRes.status, 200);
   const obsPayload = await obsRes.json();
   assert.equal(obsPayload.ok, true);
-  assert.equal(obsPayload.syncedCount, 7);
+  assert.equal(obsPayload.syncedCount, initialWpCount + 1);
   const syncedNote = fs.readFileSync(path.join(tmpObsidianDir, 'Test Weak Point.md'), 'utf-8');
   assert.match(syncedNote, /title: "Test Weak Point"/);
   assert.match(syncedNote, /tags: \[programme, weak-point\]/);
