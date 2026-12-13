@@ -245,7 +245,7 @@ export function renderOverview(store) {
           </div>
           ${m.quizAccuracy !== null ? `<span class="badge badge-success mono">Quiz ${m.quizAccuracy}%</span>` : ''}
         </div>
-        ${renderActivityHeatmap(s.studySessions, 16)}
+        ${renderActivityHeatmap(s.studySessions, 26)}
       </div>
 
       <div class="card">
@@ -358,7 +358,7 @@ function renderRoadmapCore(store, ui) {
                     ${t.isCurrent ? `<span class="badge badge-accent" style="margin-right:6px;">Active</span>` : ''}
                     ${t.isNew ? `<span class="badge" style="margin-right:6px;">New</span>` : ''}
                     ${esc(t.title)}
-                    ${t.completedDate ? `<span class="mono text-muted" style="font-size:11.5px;margin-left:6px;">${esc(t.completedDate)}</span>` : ''}
+                    ${t.completedDate ? `<span class="mono text-muted" style="font-size:11.5px;margin-left:6px;white-space:nowrap;">${esc(t.completedDate)}</span>` : ''}
                   </div>
                   <div class="topic-actions">
                     <button class="btn btn-xs" type="button" data-action="ai-cheatsheet" data-topic="${esc(t.title)}" data-track="Core Roadmap" data-context="${esc(`Phase ${p.number} Week ${w.week}: ${w.title}`)}" title="Instant 30-second cheat sheet via Gemini CLI">
@@ -443,7 +443,7 @@ function renderRoadmapAi(store, ui) {
             <div class="text-muted" style="font-size:12px;">Section ${section.number} · ${esc(section.title)}</div>
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <input class="input" style="width:220px;" placeholder="Measured proof (e.g. hit@3 62% -> 81%)" value="${esc(item.metricProof || '')}" data-action="ai-metric-input" data-section="${section.number}" data-item="${item.id}" />
+            <input class="input" style="width:210px;max-width:100%;" placeholder="e.g. hit@3 62% -> 81%" value="${esc(item.metricProof || '')}" data-action="ai-metric-input" data-section="${section.number}" data-item="${item.id}" />
             <button class="btn btn-xs btn-primary" type="button" data-action="open-study-room" data-mode="lab" data-topic="${esc(item.title)}" data-track="AI Engineering" data-context="${esc(`Section ${section.number} (${section.title}) — close build gap with runnable code & measured proof`)}" data-section="${section.number}" data-item="${esc(item.id)}" title="Open interactive AI lab guide inside Learning OS">${icon('sparkles', 12)} Study &amp; build</button>
             <button class="btn btn-success btn-sm" data-action="graduate-ai-gap" data-section="${section.number}" data-item="${item.id}">${icon('check', 13)} Mark mastered</button>
           </div>
@@ -778,8 +778,8 @@ export function renderWeakPoints(store, ui) {
           <td style="color:var(--text-primary);font-weight:500;">${esc(w.topic)}</td>
           <td><span class="badge">${esc(w.track)}</span></td>
           <td>${confidenceBadge(w.confidence)}</td>
-          <td class="mono">${esc(w.nextReview || 'Today')}</td>
-          <td style="max-width:300px;">${esc(w.rule)}</td>
+          <td class="mono" style="white-space:nowrap;">${esc(w.nextReview || 'Today')}</td>
+          <td style="min-width:180px;">${esc(w.rule)}</td>
           <td style="white-space:nowrap;">
             <button class="btn btn-xs" data-action="review-wp" data-id="${w.id}">Practice</button>
             <button class="icon-btn" data-action="delete-wp" data-id="${w.id}" aria-label="Delete weak point" title="Delete (with Undo)">${icon('trash', 15)}</button>
@@ -964,15 +964,8 @@ export function renderPortfolioView(store, ui) {
     .map((pin) => {
       const doneChecks = pin.checklist.filter((c) => c.done).length;
       const pct = pin.checklist.length ? Math.round((doneChecks / pin.checklist.length) * 100) : 0;
-      let unlockHint = '';
-      if (pin.unlockPhase && phaseMap[pin.unlockPhase]) {
-        const ps = phaseMap[pin.unlockPhase];
-        unlockHint = `Phase ${ps.number}: ${ps.done}/${ps.total} done`;
-      }
-      const badgeCls =
-        pin.status === 'public' ? 'badge-success' : pin.status === 'temp_pin' ? 'badge-warning' : '';
-      const badgeTxt =
-        pin.status === 'public' ? 'Public' : pin.status === 'temp_pin' ? 'Temp pin' : 'Locked';
+      const badgeCls = pin.status === 'public' ? 'badge-success' : '';
+      const badgeTxt = pin.status === 'public' ? 'Public' : 'Private';
 
       const ci = ciMap[pin.name];
       let ciBadge = '';
@@ -981,9 +974,9 @@ export function renderPortfolioView(store, ui) {
           ciBadge = `<a class="badge badge-success" href="${esc(ci.runUrl)}" target="_blank" rel="noopener">${icon('checkCircle', 12)} CI passing${ci.pushedAt ? ` · ${esc(ci.pushedAt)}` : ''}</a>`;
         } else if (ci.conclusion === 'failure' || ci.conclusion === 'cancelled') {
           ciBadge = `<a class="badge badge-danger" href="${esc(ci.runUrl)}" target="_blank" rel="noopener">${icon('alertCircle', 12)} CI failing${ci.pushedAt ? ` · ${esc(ci.pushedAt)}` : ''}</a>`;
-        } else if (ci.error) {
+        } else if (ci.error && pin.status === 'public') {
           ciBadge = `<span class="badge badge-warning">CI: ${esc(ci.error)}</span>`;
-        } else {
+        } else if (pin.status === 'public') {
           ciBadge = `<span class="badge">CI: ${esc(ci.conclusion)}${ci.pushedAt ? ` · ${esc(ci.pushedAt)}` : ''}</span>`;
         }
       }
@@ -992,27 +985,24 @@ export function renderPortfolioView(store, ui) {
         <div class="card">
           <div class="card-header" style="margin-bottom:8px;">
             <div>
-              <div class="mono text-muted" style="font-size:11px;">Pin #${pin.pin}</div>
-              <h2 class="card-title" style="margin-top:2px;">
+              <h2 class="card-title">
                 ${pin.url ? `<a href="${esc(pin.url)}" target="_blank" rel="noopener">${esc(pin.name)} ${icon('externalLink', 13)}</a>` : esc(pin.name)}
               </h2>
+              <div class="text-muted" style="font-size:12px;margin-top:2px;">${esc(pin.source)}</div>
             </div>
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
               ${ciBadge}
               <span class="badge ${badgeCls}">${badgeTxt}</span>
             </div>
           </div>
-          <p class="text-secondary" style="font-size:13px;margin:0 0 8px;">${esc(pin.proves)}</p>
-          <div class="text-muted" style="font-size:12px;margin-bottom:10px;">
-            ${esc(pin.source)}${unlockHint ? ` · <strong>${esc(unlockHint)}</strong>` : ''}
-          </div>
+          <p class="text-secondary" style="font-size:13px;margin:0 0 10px;">${esc(pin.proves)}</p>
           <div class="progress-track" style="margin-bottom:10px;">
             <div class="progress-fill" style="width:${pct}%;background:var(--success);"></div>
           </div>
           ${pin.checklist
             .map(
               (c, i) => `
-              <label style="display:flex;align-items:flex-start;gap:8px;padding:5px 0;font-size:12.5px;cursor:pointer;">
+              <label style="display:flex;align-items:flex-start;gap:8px;padding:4px 0;font-size:12.5px;cursor:pointer;">
                 <input type="checkbox" ${c.done ? 'checked' : ''} data-action="toggle-pin-check" data-pin="${pin.pin}" data-idx="${i}" style="margin-top:2px;" />
                 <span class="${c.done ? 'text-muted' : ''}" style="${c.done ? 'text-decoration:line-through;' : ''}">${esc(c.text)}</span>
               </label>
@@ -1024,15 +1014,30 @@ export function renderPortfolioView(store, ui) {
     })
     .join('');
 
-  const capDodHtml = s.portfolio.capstoneDod
-    .map(
-      (c) => `
-        <label style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-default);cursor:pointer;">
-          <input type="checkbox" ${c.done ? 'checked' : ''} data-action="toggle-cap-dod" data-id="${c.id}" />
-          <span class="${c.done ? 'text-success' : ''}">${esc(c.text)}</span>
-        </label>
-      `
-    )
+  const phaseProjectRows = (s.portfolio.phaseProjects || [])
+    .map((proj) => {
+      const ps = phaseMap[proj.phaseId];
+      const phasePct = ps ? ps.percent : 0;
+      const statusCls =
+        proj.status === 'shipped' ? 's-done' : proj.status === 'building' ? 's-built_gap' : 's-todo';
+      const statusLabel =
+        proj.status === 'shipped' ? 'Shipped' : proj.status === 'building' ? 'Building' : 'Planned';
+      return `
+        <div style="padding:14px 16px;border:1px solid var(--border-default);border-radius:var(--radius-sm);background:var(--bg-inset);">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;flex:1;">
+              <button class="status-cycle-btn ${statusCls}" type="button" data-action="cycle-phase-project" data-id="${esc(proj.id)}" title="Click to change status">${statusLabel}</button>
+              <strong style="color:var(--text-primary);font-size:14px;">${esc(proj.title)}</strong>
+              <span class="badge badge-accent">${esc(proj.phaseLabel)}${ps ? ` (${phasePct}%)` : ''}</span>
+              <span class="badge">${esc(proj.repoType)}</span>
+            </div>
+            <button class="btn btn-xs" type="button" style="flex-shrink:0;" data-action="open-study-room" data-mode="lab" data-topic="${esc(`${proj.title} (${proj.phaseLabel})`)}" data-track="Core Roadmap" data-context="${esc(`Project idea: ${proj.idea}. Stack: ${proj.stack}`)}">${icon('sparkles', 12)} Build guide</button>
+          </div>
+          <div class="text-secondary" style="font-size:13px;line-height:1.5;margin-bottom:4px;">${esc(proj.idea)}</div>
+          <div class="mono text-muted" style="font-size:11.5px;">${esc(proj.stack)}</div>
+        </div>
+      `;
+    })
     .join('');
 
   const cvRows = (s.cvEvidence || [])
@@ -1043,8 +1048,8 @@ export function renderPortfolioView(store, ui) {
             <div style="font-weight:500;color:var(--text-primary);">${esc(c.claim)}</div>
             <div class="text-muted" style="font-size:11.5px;">${esc(c.builtIn)} · ${esc(c.proofArtifact)}</div>
           </td>
-          <td style="min-width:250px;">
-            <input class="input" placeholder="${esc(c.metricLabel)}" value="${esc(c.metricValue || '')}" data-action="cv-metric-input" data-id="${esc(c.id)}" />
+          <td style="min-width:190px;width:36%;">
+            <input class="input" placeholder="Enter real metric…" title="${esc(c.metricLabel)}" value="${esc(c.metricValue || '')}" data-action="cv-metric-input" data-id="${esc(c.id)}" />
           </td>
           <td>
             ${c.metricValue?.trim() ? `<span class="badge badge-success">${icon('checkCircle', 12)} Measured</span>` : `<span class="badge">Pending</span>`}
@@ -1073,44 +1078,27 @@ export function renderPortfolioView(store, ui) {
 
     <section class="card">
       <div class="card-header">
-        <div>
-          <h2 class="card-title">${icon('award', 16)} Live EN / DE CV evidence builder (${m.cvMeasured}/${m.cvTotal} measured)</h2>
-          <div class="card-subtitle">Enter real measurements once — copy ready-to-paste English or German CV bullets with zero invented numbers</div>
-        </div>
+        <h2 class="card-title">${icon('folderGit', 16)} Phase project ideas (Phases 1–8)</h2>
+        <span class="card-subtitle">${(s.portfolio.phaseProjects || []).filter((p) => p.status === 'shipped').length}/${(s.portfolio.phaseProjects || []).length} shipped</span>
+      </div>
+      <div style="display:grid;gap:10px;">
+        ${phaseProjectRows}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">${icon('award', 16)} CV evidence (${m.cvMeasured}/${m.cvTotal} measured)</h2>
         <div class="filter-bar">
-          <button class="btn btn-sm" data-action="copy-cv" data-lang="en">${icon('copy', 13)} Copy EN bullets</button>
-          <button class="btn btn-sm" data-action="copy-cv" data-lang="de">${icon('copy', 13)} Copy DE bullets</button>
+          <button class="btn btn-sm" data-action="copy-cv" data-lang="en">${icon('copy', 13)} Copy EN</button>
+          <button class="btn btn-sm" data-action="copy-cv" data-lang="de">${icon('copy', 13)} Copy DE</button>
         </div>
       </div>
       <div class="table-wrap">
         <table class="data-table">
-          <thead><tr><th>CV claim &amp; proof artifact</th><th>Measured number</th><th>Status</th></tr></thead>
+          <thead><tr><th>CV claim</th><th>Measured number</th><th>Status</th></tr></thead>
           <tbody>${cvRows}</tbody>
         </table>
-      </div>
-    </section>
-
-    <section class="grid-2">
-      <div class="card">
-        <div class="card-header"><h2 class="card-title">Capstone definition of done</h2></div>
-        ${capDodHtml}
-      </div>
-
-      <div class="card">
-        <div class="card-header"><h2 class="card-title">Supporting repositories</h2></div>
-        ${s.portfolio.supportingRepos
-          .map(
-            (r) => `
-            <div class="inset-row">
-              <div>
-                <div style="font-weight:500;color:var(--text-primary);">${esc(r.name)}</div>
-                <div class="text-muted" style="font-size:12px;">${esc(r.stack)} · Unlocks: ${esc(r.unlock)}</div>
-              </div>
-              <span class="badge">${esc(r.status)}</span>
-            </div>
-          `
-          )
-          .join('')}
       </div>
     </section>
   `;
@@ -1148,9 +1136,9 @@ export function renderStudyView(store, ui) {
     .map(
       (ss) => `
         <tr>
-          <td class="mono">${esc(ss.date)}</td>
+          <td class="mono" style="white-space:nowrap;">${esc(ss.date)}</td>
           <td><span class="badge">${esc(ss.track)}</span></td>
-          <td class="mono">${ss.hours}h</td>
+          <td class="mono" style="white-space:nowrap;">${ss.hours}h</td>
           <td style="color:var(--text-primary);font-weight:500;">${esc(ss.topic)}</td>
           <td>${esc(ss.notes || '—')}</td>
         </tr>
@@ -1189,11 +1177,11 @@ export function renderStudyView(store, ui) {
         return `
           <tr>
             <td class="mono text-muted" style="font-size:12px;white-space:nowrap;">${esc(v.learnedDate || '—')}</td>
-            <td><span class="badge">${esc(v.category)}</span></td>
-            <td style="color:var(--text-primary);font-weight:500;">${esc(v.term)}<div style="margin-top:4px;">${intervalBadge}</div></td>
-            <td>${esc(v.meaning)}</td>
-            <td>${esc(v.analogy)}</td>
-            <td style="font-style:italic;color:var(--text-primary);">"${esc(v.phrase)}"</td>
+            <td style="white-space:nowrap;"><span class="badge">${esc(v.category)}</span></td>
+            <td style="color:var(--text-primary);font-weight:500;min-width:140px;">${esc(v.term)}<div style="margin-top:4px;">${intervalBadge}</div></td>
+            <td style="min-width:190px;">${esc(v.meaning)}</td>
+            <td style="min-width:170px;">${esc(v.analogy)}</td>
+            <td style="font-style:italic;color:var(--text-primary);min-width:190px;">"${esc(v.phrase)}"</td>
           </tr>
         `;
       }

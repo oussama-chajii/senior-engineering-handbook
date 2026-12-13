@@ -633,6 +633,15 @@ document.addEventListener('click', (e) => {
     return;
   }
 
+  if (action === 'cycle-phase-project') {
+    const nextMap = { planned: 'building', building: 'shipped', shipped: 'planned' };
+    store.mutate((s) => {
+      const proj = (s.portfolio.phaseProjects || []).find((p) => p.id === act.dataset.id);
+      if (proj) proj.status = nextMap[proj.status] || 'planned';
+    });
+    return;
+  }
+
   if (action === 'check-github-ci') {
     ui.githubCiLoading = true;
     render();

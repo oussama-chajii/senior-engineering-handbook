@@ -348,8 +348,9 @@ code {
   border: 1px solid var(--border-default);
   border-radius: var(--radius-sm);
   color: var(--text-primary);
-  padding: 7px 28px 7px 32px;
+  padding: 7px 34px 7px 32px;
   font-size: 13px;
+  text-overflow: ellipsis;
   outline: none;
   transition: border-color 120ms ease;
 }
@@ -454,6 +455,7 @@ code {
   border-radius: var(--radius);
   padding: 20px;
   min-width: 0;
+  overflow: hidden;
 }
 
 .card-header {
@@ -693,7 +695,12 @@ code {
 .icon-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
 
 /* Data Tables */
-.table-wrap { overflow-x: auto; }
+.table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 table.data-table th {
   text-align: left;
@@ -709,6 +716,7 @@ table.data-table td {
   border-bottom: 1px solid var(--border-default);
   vertical-align: middle;
   color: var(--text-secondary);
+  overflow-wrap: break-word;
 }
 table.data-table tbody tr:last-child td { border-bottom: none; }
 table.data-table tbody tr:hover { background: var(--bg-hover); }
