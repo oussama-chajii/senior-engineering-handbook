@@ -16,7 +16,18 @@ import {
   pushProgressToGithub,
   applyUdemySync,
 } from './integrations.mjs';
-import { readAiCache, writeAiCache, makeCacheKey, buildLearnerContextBlock } from './ai-engine.mjs';
+import {
+  readAiCache,
+  writeAiCache,
+  makeCacheKey,
+  buildLearnerContextBlock,
+  recordAiUsage,
+  clearAiUsage,
+  getAiUsageSummary,
+  getAiSettings,
+  setAiProvider,
+  fetchAgyQuota,
+} from './ai-engine.mjs';
 import {
   gradeFlashcardWithGeminiCli,
   generateQuizWithGeminiCli,
@@ -39,6 +50,23 @@ export function createApiRouter(ctx) {
   } = ctx;
 
   const getLearnerCtx = () => buildLearnerContextBlock(readStateFile(statePath));
+
+  const trackedRunner = (feature, topic, track = '') => async (prompt, root, timeoutMs, modelPref) => {
+    const providerPref = getAiSettings(aiCachePath).provider;
+    const t0 = Date.now();
+    const raw = await aiRunner(prompt, root, timeoutMs, modelPref, providerPref);
+    recordAiUsage(aiCachePath, {
+      feature,
+      topic,
+      track,
+      cached: false,
+      model: raw?._meta?.model || modelPref || providerPref,
+      provider: raw?._meta?.provider || (providerPref === 'claude' ? 'claude-subscription' : 'agy-subscription'),
+      latencyMs: raw?._meta?.latencyMs || Date.now() - t0,
+      usage: raw?._meta?.usage || null,
+    });
+    return raw;
+  };
 
   const routes = {
     'GET /api/health': async (_req, res) =>
@@ -185,6 +213,32 @@ export function createApiRouter(ctx) {
       return sendJson(res, 200, { ok: true, activeRoomKey: cache.activeRoomKey });
     },
 
+    'GET /api/ai-usage': async (req, res) => {
+      const reqUrl = new URL(req.url || '/', 'http://127.0.0.1');
+      const includeQuota = reqUrl.searchParams.get('quota') !== '0';
+      const forceQuota = reqUrl.searchParams.get('force') === '1';
+      const summary = getAiUsageSummary(aiCachePath);
+      const settings = getAiSettings(aiCachePath);
+      const quota = includeQuota ? await fetchAgyQuota(repoRoot, { force: forceQuota }) : null;
+      return sendJson(res, 200, { ok: true, settings, summary, quota });
+    },
+
+    'PUT /api/ai-provider': async (req, res) => {
+      const body = await readJsonBody(req, res, { allowEmpty: false });
+      if (!body) return;
+      const provider = String(body.provider || '').toLowerCase();
+      if (!['agy', 'claude'].includes(provider)) {
+        return sendJson(res, 400, { ok: false, error: 'provider must be "agy" or "claude".' });
+      }
+      const settings = setAiProvider(aiCachePath, provider);
+      return sendJson(res, 200, { ok: true, settings, summary: getAiUsageSummary(aiCachePath) });
+    },
+
+    'DELETE /api/ai-usage': async (_req, res) => {
+      clearAiUsage(aiCachePath);
+      return sendJson(res, 200, { ok: true, settings: getAiSettings(aiCachePath), summary: getAiUsageSummary(aiCachePath) });
+    },
+
     'POST /api/ai-grade': async (req, res) => {
       const body = await readJsonBody(req, res);
       if (!body) return;
@@ -202,7 +256,7 @@ export function createApiRouter(ctx) {
           : await gradeFlashcardWithGeminiCli(
               { term, userAnswer, meaning, analogy, phrase },
               repoRoot,
-              aiRunner,
+              trackedRunner('Check answer', term),
               getLearnerCtx()
             );
         return sendJson(res, 200, { ok: true, result });
@@ -224,7 +278,7 @@ export function createApiRouter(ctx) {
             count: body.count ? Number(body.count) : 5,
           },
           repoRoot,
-          aiRunner
+          trackedRunner(body.topic ? 'AWS lecture quiz' : 'Fresh quiz generator', body.topic || body.track || 'All tracks')
         );
         state.quizzes = [...(state.quizzes || []), ...questions];
         if (body.markAwsQuizDone && state.awsTrack?.lastCompletedLecture) {
@@ -271,7 +325,13 @@ export function createApiRouter(ctx) {
         if (!content.trim()) {
           return sendJson(res, 400, { ok: false, error: `${lab.filePath} is empty.` });
         }
-        const review = await reviewMicroLabWithGeminiCli(lab, content, repoRoot, aiRunner, buildLearnerContextBlock(state));
+        const review = await reviewMicroLabWithGeminiCli(
+          lab,
+          content,
+          repoRoot,
+          trackedRunner('Micro-lab review', lab.title),
+          buildLearnerContextBlock(state)
+        );
         return sendJson(res, 200, { ok: true, filePath: lab.filePath, review });
       } catch (err) {
         return sendJson(res, 502, { ok: false, error: err.message || 'Gemini CLI could not review this file.' });
@@ -292,14 +352,28 @@ export function createApiRouter(ctx) {
       const lessonKey = makeCacheKey(mode, track, topic);
 
       const cache = readAiCache(aiCachePath);
-      if (!forceRefresh && cache.lessons[lessonKey]?.lesson) {
-        cache.activeRoomKey = lessonKey;
+      const matchedLessonKey =
+        cache.lessons[lessonKey]?.lesson
+          ? lessonKey
+          : !track
+          ? Object.keys(cache.lessons).find((k) => k.endsWith(`::${makeCacheKey(topic)}`) && cache.lessons[k]?.lesson)
+          : null;
+      if (!forceRefresh && matchedLessonKey && cache.lessons[matchedLessonKey]?.lesson) {
+        cache.activeRoomKey = matchedLessonKey;
         writeAiCache(aiCachePath, cache);
-        const entry = cache.lessons[lessonKey];
+        const entry = cache.lessons[matchedLessonKey];
+        recordAiUsage(aiCachePath, {
+          feature: mode === 'lab' ? 'Build guide' : 'Study Room lesson',
+          topic,
+          track: entry.track || track,
+          cached: true,
+          model: entry.lesson?.meta?.model || entry.model || 'disk-cache',
+          latencyMs: 1,
+        });
         return sendJson(res, 200, {
           ok: true,
           cached: true,
-          lessonKey,
+          lessonKey: matchedLessonKey,
           lesson: entry.lesson,
           quizAnswers: entry.quizAnswers || {},
           chat: entry.chat || [],
@@ -312,7 +386,7 @@ export function createApiRouter(ctx) {
         const lesson = await generateLessonWithGeminiCli(
           { topic, track, context, mode, model },
           repoRoot,
-          aiRunner,
+          trackedRunner(mode === 'lab' ? 'Build guide' : 'Study Room lesson', topic, track),
           getLearnerCtx()
         );
         const nowIso = new Date().toISOString();
@@ -374,7 +448,7 @@ export function createApiRouter(ctx) {
             model: String(body.model || 'flash').trim(),
           },
           repoRoot,
-          aiRunner,
+          trackedRunner('Tutor chat', topic),
           getLearnerCtx()
         );
         if (typeof body.lessonKey === 'string' && body.lessonKey) {
@@ -408,11 +482,32 @@ export function createApiRouter(ctx) {
       const expKey = makeCacheKey(mode, track, topic);
 
       const cache = readAiCache(aiCachePath);
-      if (!forceRefresh && cache.explains[expKey]?.result) {
-        return sendJson(res, 200, { ok: true, cached: true, result: cache.explains[expKey].result });
+      const matchedExpKey =
+        cache.explains[expKey]?.result
+          ? expKey
+          : !track
+          ? Object.keys(cache.explains).find(
+              (k) => k.startsWith(`${mode}::`) && k.endsWith(`::${makeCacheKey(topic)}`) && cache.explains[k]?.result
+            )
+          : null;
+      if (!forceRefresh && matchedExpKey && cache.explains[matchedExpKey]?.result) {
+        recordAiUsage(aiCachePath, {
+          feature: mode === 'simpler' ? 'Explain simpler' : '30s cheat sheet',
+          topic,
+          track,
+          cached: true,
+          model: 'disk-cache',
+          latencyMs: 1,
+        });
+        return sendJson(res, 200, { ok: true, cached: true, result: cache.explains[matchedExpKey].result });
       }
       try {
-        const result = await explainTopicWithGeminiCli({ mode, topic, track, context }, repoRoot, aiRunner, getLearnerCtx());
+        const result = await explainTopicWithGeminiCli(
+          { mode, topic, track, context },
+          repoRoot,
+          trackedRunner(mode === 'simpler' ? 'Explain simpler' : '30s cheat sheet', topic, track),
+          getLearnerCtx()
+        );
         cache.explains[expKey] = { result, savedAt: new Date().toISOString() };
         writeAiCache(aiCachePath, cache);
         return sendJson(res, 200, { ok: true, cached: false, result });
