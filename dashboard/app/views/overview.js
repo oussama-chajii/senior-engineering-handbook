@@ -171,6 +171,18 @@ export function renderOverview(store) {
           </span>
           <span class="track-right mono">${m.dynPercent}% ${icon('chevronRight', 15)}</span>
         </button>
+
+        <div class="track-row" style="cursor:pointer;" data-nav="portfolio">
+          <span class="track-icon-box">${icon('folderGit', 16)}</span>
+          <span class="track-body">
+            <span class="track-title" style="display:block;">Learning OS · senior-engineering-handbook</span>
+            <span class="track-sub" style="display:block;">${(s.portfolio?.pins || []).length} active repos · Multi-CLI AI dashboard</span>
+          </span>
+          <span class="track-right mono" style="gap:8px;">
+            <a class="btn btn-xs" href="https://github.com/oussama-chajii/senior-engineering-handbook" target="_blank" rel="noopener" onclick="event.stopPropagation()">GitHub ${icon('externalLink', 12)}</a>
+            ${icon('chevronRight', 15)}
+          </span>
+        </div>
       </div>
 
       <div class="card">
