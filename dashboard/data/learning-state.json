@@ -49,7 +49,7 @@
         "note": "Rest & consolidation"
       }
     },
-    "lastUpdated": "2026-12-13T00:30:24.248Z"
+    "lastUpdated": "2026-12-13T01:17:36.330Z"
   },
   "phases": [
     {
@@ -2780,10 +2780,15 @@
       "status": "build-gap",
       "gap": "Knows the 4 intent classes; not yet built with Pydantic schema + labelled test set evaluation.",
       "rule": "Enforce structured output schema, then score accuracy and inspect the confusion matrix on a labelled dataset.",
-      "confidence": 1,
-      "nextReview": "2026-12-13",
-      "reviewCount": 0,
-      "history": []
+      "confidence": 3,
+      "nextReview": "2027-01-12",
+      "reviewCount": 1,
+      "history": [
+        {
+          "date": "2026-12-13",
+          "grade": "mastered"
+        }
+      ]
     },
     {
       "id": "wp-6",
