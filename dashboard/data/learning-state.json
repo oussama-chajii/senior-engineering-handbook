@@ -49,7 +49,7 @@
         "note": "Rest & consolidation"
       }
     },
-    "lastUpdated": "2026-12-13T01:17:36.330Z"
+    "lastUpdated": "2026-12-13T01:53:58.494Z"
   },
   "phases": [
     {
@@ -3299,7 +3299,15 @@
       "a": "Treat retrieved text as untrusted data (<untrusted_data>), enforce AuthZ in backend/MCP code, default to read-only tools, and require human approval for writes."
     }
   ],
-  "quizHistory": [],
+  "quizHistory": [
+    {
+      "date": "2026-12-13",
+      "track": "Core Roadmap",
+      "score": 1,
+      "total": 1,
+      "missedIds": []
+    }
+  ],
   "quizzes": [
     {
       "id": "q-php-1",
@@ -3316,7 +3324,9 @@
       ],
       "correctIndex": 1,
       "explanation": "Use a Stub to control return values (state testing), a Mock to verify interactions (expects(once())->with(...)), and a Fake for a lightweight working implementation like an InMemoryRepository.",
-      "rule": "Stub = state/return values; Mock = verify interactions/calls; Fake = working in-memory implementation."
+      "rule": "Stub = state/return values; Mock = verify interactions/calls; Fake = working in-memory implementation.",
+      "lastResult": "correct",
+      "lastAnswered": "2026-12-13"
     },
     {
       "id": "q-php-2",
