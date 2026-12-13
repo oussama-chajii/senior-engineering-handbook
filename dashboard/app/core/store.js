@@ -1,34 +1,6 @@
+import { safeStorageGet, safeStorageSet, apiFetch, toLocalIso, addDaysIso } from './utils.js';
+
 const STORAGE_KEY = 'oussama_learning_state_v1';
-
-function safeStorageGet(key) {
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function safeStorageSet(key, value) {
-  try {
-    window.localStorage.setItem(key, value);
-  } catch {
-    // Sandboxed / SafeContentFrame iframes disallow localStorage; repo-backed API persists state.
-  }
-}
-
-function apiFetch(url, options) {
-  if (typeof window !== 'undefined' && window.sidecar && typeof window.sidecar.fetch === 'function') {
-    return window.sidecar.fetch(url, options);
-  }
-  return fetch(url, options);
-}
-
-function toLocalIso(d) {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
 
 export class LearningStore {
   constructor() {
@@ -38,6 +10,10 @@ export class LearningStore {
     this.listeners = new Set();
     this.statusListeners = new Set();
     this.saveState = 'loading'; // loading | saved | saving | offline | error
+    this._stateRev = 0;
+    this._metricsCache = null;
+    this._metricsCacheKey = '';
+    this._stateEtag = null;
   }
 
   subscribe(fn) {
@@ -65,7 +41,9 @@ export class LearningStore {
       if (healthRes.ok) {
         const res = await apiFetch('/api/state', { cache: 'no-store' });
         if (res.ok) {
+          this._stateEtag = res.headers?.get?.('etag') || null;
           this.state = await res.json();
+          this._stateRev++;
           this.repoBacked = true;
           safeStorageSet(STORAGE_KEY, JSON.stringify(this.state));
           this.setSaveStatus('saved', 'Saved to repo');
@@ -93,6 +71,8 @@ export class LearningStore {
   mutate(updater) {
     updater(this.state);
     this.state.meta.lastUpdated = new Date().toISOString();
+    this._stateRev++;
+    this._stateEtag = null;
     safeStorageSet(STORAGE_KEY, JSON.stringify(this.state));
     this.notify();
     this.scheduleSave();
@@ -307,11 +287,15 @@ export class LearningStore {
   async reloadFromServer() {
     if (!this.repoBacked || this.saveState === 'saving') return false;
     try {
-      const res = await apiFetch('/api/state', { cache: 'no-store' });
+      const headers = this._stateEtag ? { 'If-None-Match': this._stateEtag } : undefined;
+      const res = await apiFetch('/api/state', { cache: 'no-store', headers });
+      if (res.status === 304) return false;
       if (!res.ok) return false;
+      this._stateEtag = res.headers?.get?.('etag') || null;
       const fresh = await res.json();
       if (fresh?.meta?.lastUpdated && fresh.meta.lastUpdated !== this.state?.meta?.lastUpdated) {
         this.state = fresh;
+        this._stateRev++;
         safeStorageSet(STORAGE_KEY, JSON.stringify(this.state));
         this.notify();
         return true;
@@ -324,16 +308,22 @@ export class LearningStore {
 
   replaceState(newState) {
     this.state = newState;
+    this._stateRev++;
+    this._stateEtag = null;
     safeStorageSet(STORAGE_KEY, JSON.stringify(this.state));
     this.notify();
     this.scheduleSave();
   }
 
-  // Computed metrics
+  // Computed metrics (memoized per state revision + day)
   getMetrics() {
     const s = this.state;
     const now = new Date();
     const today = toLocalIso(now);
+    const cacheKey = `${this._stateRev}:${today}`;
+    if (this._metricsCache && this._metricsCacheKey === cacheKey) {
+      return this._metricsCache;
+    }
 
     let coreTotal = 0;
     let coreDone = 0;
@@ -611,7 +601,7 @@ export class LearningStore {
       awsStage3EtaWeeks,
     };
 
-    return {
+    const result = {
       today,
       todayName,
       todayMix,
@@ -659,11 +649,8 @@ export class LearningStore {
       vocabDueCount,
       vocabMasteredCount,
     };
+    this._metricsCache = result;
+    this._metricsCacheKey = cacheKey;
+    return result;
   }
-}
-
-export function addDaysIso(days) {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return toLocalIso(d);
 }

@@ -1,6 +1,6 @@
 // Crisp 1.75px-stroke Lucide-style monochrome inline SVG icons (zero external dependencies)
 
-const PATHS = {
+const ICON_PATHS = {
   dashboard: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
   map: '<polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/>',
   alertCircle: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
@@ -45,6 +45,6 @@ const PATHS = {
 };
 
 export function icon(name, size = 16, cls = '') {
-  const path = PATHS[name] || PATHS.circle;
+  const path = ICON_PATHS[name] || ICON_PATHS.circle;
   return `<svg class="ico ${cls}" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
 }
