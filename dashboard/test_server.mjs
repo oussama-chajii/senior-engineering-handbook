@@ -512,7 +512,43 @@ try {
   assert.ok(classicBundle.length > 50000);
   new Function(classicBundle);
 
-  console.log('PASS: All 24 dashboard server, ETag, sidecar bundle, cache-aside, learner context & Udemy sync assertions succeeded.');
+  // 25. AI usage summary tracks live + cached calls and supports DELETE reset
+  const usageRes = await fetch(`${base}/api/ai-usage?quota=0`);
+  assert.equal(usageRes.status, 200);
+  const usageJson = await usageRes.json();
+  assert.equal(usageJson.ok, true);
+  assert.ok(usageJson.summary.liveCalls >= 1, 'Expected live AI calls recorded in usage summary');
+  assert.ok(usageJson.summary.cacheHits >= 1, 'Expected cached AI hits recorded in usage summary');
+  assert.ok(usageJson.summary.recent.length >= 2, 'Expected recent AI usage entries');
+
+  const clearRes = await fetch(`${base}/api/ai-usage`, { method: 'DELETE' });
+  assert.equal(clearRes.status, 200);
+  const clearJson = await clearRes.json();
+  assert.equal(clearJson.summary.liveCalls, 0);
+  assert.equal(clearJson.summary.cacheHits, 0);
+
+  // 26. Switch AI CLI provider between claude and agy and persist in ai-cache.json
+  const setClaudeRes = await fetch(`${base}/api/ai-provider`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ provider: 'claude' }),
+  });
+  assert.equal(setClaudeRes.status, 200);
+  const setClaudeJson = await setClaudeRes.json();
+  assert.equal(setClaudeJson.settings.provider, 'claude');
+
+  const checkUsageRes = await fetch(`${base}/api/ai-usage?quota=0`);
+  const checkUsageJson = await checkUsageRes.json();
+  assert.equal(checkUsageJson.settings.provider, 'claude');
+
+  const badProvRes = await fetch(`${base}/api/ai-provider`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ provider: 'invalid' }),
+  });
+  assert.equal(badProvRes.status, 400);
+
+  console.log('PASS: All 26 dashboard server, multi-CLI switcher, AI usage, ETag, sidecar bundle & Udemy sync assertions succeeded.');
 } finally {
   server.close();
   fs.rmSync(tmpDir, { recursive: true, force: true });
