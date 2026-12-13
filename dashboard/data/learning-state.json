@@ -2562,7 +2562,7 @@
           },
           {
             "text": "Add GitHub Actions CI workflow running node dashboard/test_server.mjs",
-            "done": false
+            "done": true
           }
         ]
       }
