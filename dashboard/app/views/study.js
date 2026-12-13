@@ -1,8 +1,9 @@
 import { icon } from '../core/icons.js';
-import { esc, addDaysIso } from '../core/utils.js';
+import { esc, addDaysIso, statusDotContent, getAiBranding } from '../core/utils.js';
 
 export function renderStudyView(store, ui) {
   const s = store.state;
+  const ai = getAiBranding(ui);
   const q = ui.search.trim().toLowerCase();
 
   const sessionRows = [...s.studySessions]
@@ -93,12 +94,12 @@ export function renderStudyView(store, ui) {
               ${
                 ui.vocabAiLoading
                   ? `<div style="margin-bottom:12px;padding:12px 14px;border-radius:var(--radius-sm);background:var(--bg-card);border:1px solid var(--border-default);color:var(--text-secondary);font-size:13px;display:flex;align-items:center;gap:8px;">
-                       <span class="ai-spinner ai-spinner-sm" aria-hidden="true"></span> Checking your answer with Gemini CLI&hellip;
+                       <span class="ai-spinner ai-spinner-sm" aria-hidden="true"></span> Checking with ${esc(ai.cliName)}&hellip;
                      </div>`
                   : ui.vocabAiResult
                   ? `<div style="margin-bottom:12px;padding:14px 16px;border-radius:var(--radius-sm);background:var(--bg-card);border:1px solid ${ui.vocabAiResult.verdict === 'Correct' ? 'var(--success-border)' : ui.vocabAiResult.verdict === 'Almost' ? 'var(--warning-border)' : 'var(--danger-border)'};">
                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-                         <span style="font-size:12px;font-weight:600;color:var(--text-primary);display:inline-flex;align-items:center;gap:6px;">${icon('sparkles', 13)} Gemini feedback</span>
+                         <span style="font-size:12px;font-weight:600;color:var(--text-primary);display:inline-flex;align-items:center;gap:6px;">${icon('sparkles', 13)} ${esc(ai.name)} feedback</span>
                          <span class="badge ${ui.vocabAiResult.verdict === 'Correct' ? 'badge-success' : ui.vocabAiResult.verdict === 'Almost' ? 'badge-warning' : 'badge-danger'}">${esc(ui.vocabAiResult.verdict)}</span>
                        </div>
                        <div style="font-size:13px;color:var(--text-primary);margin-bottom:4px;"><strong>Right:</strong> ${esc(ui.vocabAiResult.right)}</div>
@@ -130,18 +131,18 @@ export function renderStudyView(store, ui) {
                 </div>
                 ${
                   ui.vocabCardAnswer && ui.vocabCardAnswer.trim() && !ui.vocabAiResult && !ui.vocabAiLoading
-                    ? `<button class="btn btn-xs" type="button" data-action="vocab-ai-grade" data-idx="${activeVocabCard._idx}">${icon('sparkles', 12)} Check with Gemini</button>`
+                    ? `<button class="btn btn-xs" type="button" data-action="vocab-ai-grade" data-idx="${activeVocabCard._idx}">${icon('sparkles', 12)} Check (${esc(ai.name)})</button>`
                     : ''
                 }
               </div>
             `
             : `
               <div style="margin-bottom:12px;">
-                <textarea class="textarea" id="vocabAnswerInput" rows="2" style="min-height:68px;" placeholder="Type your 1-sentence answer here (optional — or say it out loud)..." data-action="vocab-answer-input">${esc(ui.vocabCardAnswer || '')}</textarea>
+                <textarea class="textarea" id="vocabAnswerInput" rows="2" style="min-height:68px;" placeholder="Type your 1-sentence answer here (optional — or say it out loud)...">${esc(ui.vocabCardAnswer || '')}</textarea>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                <button class="btn btn-primary btn-sm" type="button" data-action="vocab-ai-grade" data-idx="${activeVocabCard._idx}" ${ui.vocabAiLoading ? 'disabled' : ''}>${ui.vocabAiLoading ? '<span class="ai-spinner ai-spinner-sm" aria-hidden="true"></span> Checking…' : `${icon('sparkles', 14)} Check with Gemini`}</button>
-                <button class="btn btn-sm" type="button" data-action="vocab-reveal">${icon('bookOpen', 14)} Show answer</button>
+                <button class="btn btn-primary btn-sm" type="button" data-action="vocab-ai-grade" data-idx="${activeVocabCard._idx}" ${ui.vocabAiLoading ? 'disabled' : ''}>${ui.vocabAiLoading ? '<span class="ai-spinner ai-spinner-sm" aria-hidden="true"></span> Checking…' : `${icon('sparkles', 14)} Check (${esc(ai.name)})`}</button>
+                <button class="btn btn-sm" type="button" data-action="vocab-reveal">${icon('bookOpen', 14)} Reveal</button>
               </div>
             `
         }
@@ -156,48 +157,23 @@ export function renderStudyView(store, ui) {
       </div>
     `;
 
-  const reviewsHtml = [...(s.weeklyReviews || [])]
-    .reverse()
-    .slice(0, 4)
-    .map(
-      (r) => `
-        <div class="inset-row" style="flex-direction:column;align-items:stretch;gap:4px;">
-          <div style="display:flex;justify-content:space-between;">
-            <strong>Week of ${esc(r.weekOf)}</strong>
-            <span class="mono text-success">${r.hoursLogged}h</span>
-          </div>
-          <div style="font-size:12.5px;"><strong>Wins:</strong> ${esc(r.wins)}</div>
-          <div style="font-size:12.5px;"><strong>Weak points:</strong> ${esc(r.topWeakPoints)}</div>
-          <div style="font-size:12.5px;color:var(--accent);"><strong>Monday action:</strong> ${esc(r.mondayNextAction)}</div>
-        </div>
-      `
-    )
-    .join('');
-
   const labsHtml = (s.microLabs || [])
     .map((lab) => {
       const statusLabel = lab.status === 'done' ? 'Verified' : lab.status === 'in_progress' ? 'In progress' : 'To do';
-      const statusCls = lab.status === 'done' ? 's-done' : lab.status === 'in_progress' ? 's-built_gap' : 's-todo';
+      const dotStatus = lab.status === 'done' ? 'done' : lab.status === 'in_progress' ? 'built_gap' : 'todo';
       const fileInfo = ui.labFiles?.[lab.id];
-      const fileBadge = fileInfo
-        ? fileInfo.exists
-          ? `<span class="badge badge-success">${icon('checkCircle', 11)} File ready</span>`
-          : `<span class="badge">Not created yet</span>`
-        : '';
-      const prompt = `Use engineering-programme-tutor: Guide me step by step to build the 45-minute micro-lab "${lab.title}" at ${lab.filePath}. Goal: ${lab.goal}. Acceptance criteria: ${lab.criteria.map((c) => c.text).join('; ')}. Let me write or review each part and verify all checks.`;
       return `
         <div class="week-block">
           <div class="week-header">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <button class="status-cycle-btn ${statusCls}" data-action="cycle-lab-status" data-id="${esc(lab.id)}">${statusLabel}</button>
+              <button class="status-dot-btn s-${dotStatus}" data-action="cycle-lab-status" data-id="${esc(lab.id)}" title="${statusLabel} — click to change" aria-label="${statusLabel}">${statusDotContent(dotStatus)}</button>
               <strong>${esc(lab.title)}</strong>
-              <span class="badge">${esc(lab.track)}</span>
-              ${fileBadge}
-              <span class="mono text-muted" style="font-size:11.5px;">${esc(lab.duration)}</span>
+              <span class="text-muted" style="font-size:12px;">${esc(lab.track)} · ${esc(lab.duration)}</span>
+              ${fileInfo?.exists ? `<span class="badge badge-success">${icon('checkCircle', 11)} File ready</span>` : ''}
             </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button class="btn btn-xs ${fileInfo?.exists ? 'btn-primary' : ''}" type="button" data-action="ai-review-lab" data-id="${esc(lab.id)}" title="Run read-only Senior code review on this file via Gemini CLI">${icon('terminal', 12)} Review my code</button>
-              <button class="btn btn-xs" type="button" data-action="open-study-room" data-mode="lab" data-topic="${esc(lab.title)}" data-track="${esc(lab.track)}" data-context="${esc(`Micro-lab at ${lab.filePath}. Goal: ${lab.goal}. Criteria: ${lab.criteria.map((c) => c.text).join('; ')}`)}" data-lab-id="${esc(lab.id)}">${icon('sparkles', 12)} Study lab</button>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button class="icon-btn" type="button" data-action="ai-review-lab" data-id="${esc(lab.id)}" title="Review my code (${esc(ai.name)})" aria-label="Review code" ${fileInfo?.exists ? 'style="color:var(--accent);"' : ''}>${icon('terminal', 15)}</button>
+              <button class="btn btn-xs" type="button" data-action="open-study-room" data-mode="lab" data-topic="${esc(lab.title)}" data-track="${esc(lab.track)}" data-context="${esc(`Micro-lab at ${lab.filePath}. Goal: ${lab.goal}. Criteria: ${lab.criteria.map((c) => c.text).join('; ')}`)}" data-lab-id="${esc(lab.id)}" title="Open lab guide (${esc(ai.name)})">${icon('sparkles', 12)} Guide</button>
             </div>
           </div>
           <div class="text-secondary" style="font-size:12.5px;margin-bottom:6px;">${esc(lab.goal)} · <code>${esc(lab.filePath)}</code></div>

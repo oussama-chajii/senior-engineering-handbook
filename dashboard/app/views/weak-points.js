@@ -1,9 +1,10 @@
 import { icon } from '../core/icons.js';
-import { esc, addDaysIso, confidenceBadge } from '../core/utils.js';
+import { esc, addDaysIso, confidenceBadge, getAiBranding } from '../core/utils.js';
 
 export function renderWeakPoints(store, ui) {
   const s = store.state;
   const m = store.getMetrics();
+  const ai = getAiBranding(ui);
   const sub = ui.wpSub || 'recall';
 
   const header = `
@@ -71,12 +72,12 @@ export function renderWeakPoints(store, ui) {
               ${
                 ui.wpAiLoading
                   ? `<div style="text-align:left;max-width:680px;margin:12px auto 0;padding:12px 14px;border-radius:var(--radius-sm);background:var(--bg-card);border:1px solid var(--border-default);color:var(--text-secondary);font-size:13px;display:flex;align-items:center;gap:8px;">
-                       <span class="ai-spinner ai-spinner-sm" aria-hidden="true"></span> Asking Gemini CLI&hellip;
+                       <span class="ai-spinner ai-spinner-sm" aria-hidden="true"></span> Asking ${esc(ai.cliName)}&hellip;
                      </div>`
                   : ui.wpAiGrade
                   ? `<div style="text-align:left;max-width:680px;margin:12px auto 0;padding:14px 16px;border-radius:var(--radius-sm);background:var(--bg-card);border:1px solid ${ui.wpAiGrade.verdict === 'Correct' ? 'var(--success-border)' : ui.wpAiGrade.verdict === 'Almost' ? 'var(--warning-border)' : 'var(--danger-border)'};">
                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-                         <span style="font-size:12px;font-weight:600;color:var(--text-primary);display:inline-flex;align-items:center;gap:6px;">${icon('sparkles', 13)} Gemini feedback</span>
+                         <span style="font-size:12px;font-weight:600;color:var(--text-primary);display:inline-flex;align-items:center;gap:6px;">${icon('sparkles', 13)} ${esc(ai.name)} feedback</span>
                          <span class="badge ${ui.wpAiGrade.verdict === 'Correct' ? 'badge-success' : ui.wpAiGrade.verdict === 'Almost' ? 'badge-warning' : 'badge-danger'}">${esc(ui.wpAiGrade.verdict)}</span>
                        </div>
                        <div style="font-size:13px;color:var(--text-primary);margin-bottom:4px;"><strong>Right:</strong> ${esc(ui.wpAiGrade.right)}</div>
@@ -105,7 +106,7 @@ export function renderWeakPoints(store, ui) {
                 <button class="btn btn-warning btn-sm" data-action="rate-wp" data-id="${activeCard.id}" data-grade="hard">Hard (3d)</button>
                 <button class="btn btn-sm" data-action="rate-wp" data-id="${activeCard.id}" data-grade="good">Good (10d)</button>
                 <button class="btn btn-success btn-sm" data-action="rate-wp" data-id="${activeCard.id}" data-grade="mastered">Mastered (30d)</button>
-                <button class="btn btn-sm" type="button" data-action="wp-ai-explain" data-id="${activeCard.id}" ${ui.wpAiLoading ? 'disabled' : ''}>${icon('sparkles', 13)} Explain simpler</button>
+                <button class="btn btn-sm" type="button" data-action="wp-ai-explain" data-id="${activeCard.id}" ${ui.wpAiLoading ? 'disabled' : ''} title="Explain in simpler English (${esc(ai.name)})">${icon('sparkles', 13)} Simpler</button>
               </div>
             `
             : `
@@ -113,9 +114,9 @@ export function renderWeakPoints(store, ui) {
                 <textarea class="textarea" id="wpAnswerInput" rows="2" style="min-height:68px;" placeholder="Type your recall answer in simple English or German (optional)...">${esc(ui.wpAnswer || '')}</textarea>
               </div>
               <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
-                <button class="btn btn-primary btn-sm" type="button" data-action="wp-ai-grade" data-id="${activeCard.id}" ${ui.wpAiLoading ? 'disabled' : ''}>${ui.wpAiLoading ? '<span class="ai-spinner ai-spinner-sm" aria-hidden="true"></span> Checking…' : `${icon('sparkles', 13)} Check with Gemini`}</button>
-                <button class="btn btn-sm" type="button" data-action="reveal-flashcard">Reveal rule</button>
-                <button class="btn btn-sm" type="button" data-action="wp-ai-explain" data-id="${activeCard.id}" ${ui.wpAiLoading ? 'disabled' : ''}>${icon('bookOpen', 13)} Explain simpler</button>
+                <button class="btn btn-primary btn-sm" type="button" data-action="wp-ai-grade" data-id="${activeCard.id}" ${ui.wpAiLoading ? 'disabled' : ''}>${ui.wpAiLoading ? '<span class="ai-spinner ai-spinner-sm" aria-hidden="true"></span> Checking…' : `${icon('sparkles', 13)} Check (${esc(ai.name)})`}</button>
+                <button class="btn btn-sm" type="button" data-action="reveal-flashcard">Reveal</button>
+                <button class="icon-btn" type="button" data-action="wp-ai-explain" data-id="${activeCard.id}" ${ui.wpAiLoading ? 'disabled' : ''} title="Explain simpler (${esc(ai.name)})" aria-label="Explain simpler">${icon('bookOpen', 15)}</button>
               </div>
             `
         }
@@ -133,7 +134,7 @@ export function renderWeakPoints(store, ui) {
           <td class="mono" style="white-space:nowrap;">${esc(w.nextReview || 'Today')}</td>
           <td style="min-width:180px;">${esc(w.rule)}</td>
           <td style="white-space:nowrap;">
-            <button class="btn btn-xs" data-action="review-wp" data-id="${w.id}">Practice</button>
+            <button class="icon-btn" data-action="review-wp" data-id="${w.id}" title="Practice this weak point" aria-label="Practice">${icon('play', 14)}</button>
             <button class="icon-btn" data-action="delete-wp" data-id="${w.id}" aria-label="Delete weak point" title="Delete (with Undo)">${icon('trash', 15)}</button>
           </td>
         </tr>
@@ -179,6 +180,7 @@ export function renderWeakPoints(store, ui) {
 function renderPracticeQuiz(store, ui) {
   const s = store.state;
   const m = store.getMetrics();
+  const ai = getAiBranding(ui);
   const trackFilter = ui.quizTrack || 'all';
   const basePool = (s.quizzes || []).filter((q) => {
     if (trackFilter !== 'all' && q.track !== trackFilter) return false;
@@ -263,19 +265,20 @@ function renderPracticeQuiz(store, ui) {
           ${trackPills}
           <button class="pill-tab ${ui.quizOnlyUnseen ? 'active' : ''}" data-action="quiz-toggle-unseen">Only missed / unseen</button>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <span class="badge mono">Q ${idx + 1} / ${pool.length}</span>
-          ${m.quizAccuracy !== null ? `<span class="badge badge-success mono">${m.quizAccuracy}% accuracy</span>` : ''}
-          <button class="btn btn-xs" data-action="quiz-shuffle" title="Shuffle question order">${icon('shuffle', 12)} Shuffle</button>
-          <button class="btn btn-primary btn-xs" type="button" data-action="ai-generate-quiz" ${ui.quizGenerating ? 'disabled' : ''} title="Generate 5 brand-new questions from your weak points and recent topics using Gemini CLI">${ui.quizGenerating ? '<span class="ai-spinner ai-spinner-sm" aria-hidden="true"></span> Generating…' : `${icon('sparkles', 12)} Generate 5 AI Qs`}</button>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <span class="mono text-muted" style="font-size:12px;">${idx + 1}/${pool.length}${m.quizAccuracy !== null ? ` · ${m.quizAccuracy}%` : ''}</span>
+          <button class="icon-btn" data-action="quiz-shuffle" title="Shuffle question order" aria-label="Shuffle">${icon('shuffle', 14)}</button>
+          <button class="btn btn-primary btn-xs" type="button" data-action="ai-generate-quiz" ${ui.quizGenerating ? 'disabled' : ''} title="Generate 5 new questions via ${esc(ai.cliName)}">${ui.quizGenerating ? '<span class="ai-spinner ai-spinner-sm" aria-hidden="true"></span> Generating…' : `${icon('sparkles', 12)} +5 ${esc(ai.name)} Qs`}</button>
         </div>
       </div>
 
-      <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-        <span class="badge badge-accent">${esc(current.track)}</span>
-        <span class="badge">${esc(current.difficulty)}</span>
-        <span class="badge">${esc(current.topic)}</span>
-        ${current.lastResult === 'wrong' ? '<span class="badge badge-danger">Previously missed</span>' : current.lastResult === 'correct' ? '<span class="badge badge-success">Answered right before</span>' : ''}
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap;font-size:12px;color:var(--text-muted);">
+        <span style="color:var(--accent);font-weight:500;">${esc(current.track)}</span>
+        <span>&middot;</span>
+        <span>${esc(current.difficulty)}</span>
+        <span>&middot;</span>
+        <span>${esc(current.topic)}</span>
+        ${current.lastResult === 'wrong' ? '<span class="badge badge-danger">Missed before</span>' : current.lastResult === 'correct' ? '<span class="badge badge-success">Correct before</span>' : ''}
       </div>
 
       <h2 style="margin:8px 0 6px;font-size:16px;font-weight:600;line-height:1.4;">${esc(current.question)}</h2>

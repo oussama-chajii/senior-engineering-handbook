@@ -1,5 +1,5 @@
 import { icon } from '../core/icons.js';
-import { esc } from '../core/utils.js';
+import { esc, statusDotContent } from '../core/utils.js';
 
 export function renderPortfolioView(store, ui) {
   const s = store.state;
@@ -65,20 +65,18 @@ export function renderPortfolioView(store, ui) {
     .map((proj) => {
       const ps = phaseMap[proj.phaseId];
       const phasePct = ps ? ps.percent : 0;
-      const statusCls =
-        proj.status === 'shipped' ? 's-done' : proj.status === 'building' ? 's-built_gap' : 's-todo';
+      const dotStatus = proj.status === 'shipped' ? 'done' : proj.status === 'building' ? 'built_gap' : 'todo';
       const statusLabel =
         proj.status === 'shipped' ? 'Shipped' : proj.status === 'building' ? 'Building' : 'Planned';
       return `
         <div style="padding:14px 16px;border:1px solid var(--border-default);border-radius:var(--radius-sm);background:var(--bg-inset);">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;flex:1;">
-              <button class="status-cycle-btn ${statusCls}" type="button" data-action="cycle-phase-project" data-id="${esc(proj.id)}" title="Click to change status">${statusLabel}</button>
+              <button class="status-dot-btn s-${dotStatus}" type="button" data-action="cycle-phase-project" data-id="${esc(proj.id)}" title="${statusLabel} — click to change" aria-label="${statusLabel}">${statusDotContent(dotStatus)}</button>
               <strong style="color:var(--text-primary);font-size:14px;">${esc(proj.title)}</strong>
-              <span class="badge badge-accent">${esc(proj.phaseLabel)}${ps ? ` (${phasePct}%)` : ''}</span>
-              <span class="badge">${esc(proj.repoType)}</span>
+              <span class="mono text-muted" style="font-size:11.5px;">${esc(proj.phaseLabel)}${ps ? ` · ${phasePct}%` : ''}</span>
             </div>
-            <button class="btn btn-xs" type="button" style="flex-shrink:0;" data-action="open-study-room" data-mode="lab" data-topic="${esc(`${proj.title} (${proj.phaseLabel})`)}" data-track="Core Roadmap" data-context="${esc(`Project idea: ${proj.idea}. Stack: ${proj.stack}`)}">${icon('sparkles', 12)} Build guide</button>
+            <button class="btn btn-xs" type="button" style="flex-shrink:0;" data-action="open-study-room" data-mode="lab" data-topic="${esc(`${proj.title} (${proj.phaseLabel})`)}" data-track="Core Roadmap" data-context="${esc(`Project idea: ${proj.idea}. Stack: ${proj.stack}`)}">${icon('sparkles', 12)} Guide</button>
           </div>
           <div class="text-secondary" style="font-size:13px;line-height:1.5;margin-bottom:4px;">${esc(proj.idea)}</div>
           <div class="mono text-muted" style="font-size:11.5px;">${esc(proj.stack)}</div>

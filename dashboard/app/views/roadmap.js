@@ -1,5 +1,5 @@
 import { icon } from '../core/icons.js';
-import { esc, statusButtonContent } from '../core/utils.js';
+import { esc, statusDotContent, statusLabelText, getAiBranding } from '../core/utils.js';
 
 export function renderRoadmap(store, ui) {
   const m = store.getMetrics();
@@ -31,6 +31,7 @@ export function renderRoadmap(store, ui) {
 
 function renderRoadmapCore(store, ui) {
   const s = store.state;
+  const ai = getAiBranding(ui);
   const q = ui.search.trim().toLowerCase();
   const statusFilter = ui.roadmapStatus || 'all';
 
@@ -67,30 +68,29 @@ function renderRoadmapCore(store, ui) {
               const hasNotes = Boolean(t.notes?.what || t.notes?.why || t.notes?.whenNot || t.notes?.example);
               return `
                 <div class="topic-row ${t.isCurrent ? 'is-current' : ''}">
-                  <button class="status-cycle-btn s-${t.status}" data-action="cycle-core-status" data-phase="${p.id}" data-week="${w.week}" data-topic="${t.id}" title="Click to change status">
-                    ${statusButtonContent(t.status)}
+                  <button class="status-dot-btn s-${t.status}" data-action="cycle-core-status" data-phase="${p.id}" data-week="${w.week}" data-topic="${t.id}" title="${statusLabelText(t.status)} — click to change" aria-label="${statusLabelText(t.status)}">
+                    ${statusDotContent(t.status)}
                   </button>
                   <div class="topic-title">
                     ${t.isCurrent ? `<span class="badge badge-accent" style="margin-right:6px;">Active</span>` : ''}
-                    ${t.isNew ? `<span class="badge" style="margin-right:6px;">New</span>` : ''}
                     ${esc(t.title)}
                     ${t.completedDate ? `<span class="mono text-muted" style="font-size:11.5px;margin-left:6px;white-space:nowrap;">${esc(t.completedDate)}</span>` : ''}
                   </div>
                   <div class="topic-actions">
-                    <button class="btn btn-xs" type="button" data-action="ai-cheatsheet" data-topic="${esc(t.title)}" data-track="Core Roadmap" data-context="${esc(`Phase ${p.number} Week ${w.week}: ${w.title}`)}" title="Instant 30-second cheat sheet via Gemini CLI">
-                      ${icon('bookOpen', 12)} 30s sheet
+                    <button class="icon-btn" type="button" data-action="ai-cheatsheet" data-topic="${esc(t.title)}" data-track="Core Roadmap" data-context="${esc(`Phase ${p.number} Week ${w.week}: ${w.title}`)}" title="30-second cheat sheet (${ai.name})" aria-label="30-second cheat sheet">
+                      ${icon('bookOpen', 14)}
                     </button>
-                    <button class="btn btn-xs btn-primary" type="button" data-action="open-study-room" data-topic="${esc(t.title)}" data-track="Core Roadmap" data-context="${esc(`Phase ${p.number} Week ${w.week}: ${w.title}`)}" data-phase="${esc(p.id)}" data-week="${w.week}" data-topic-id="${esc(t.id)}" title="Start full interactive AI lesson right inside Learning OS">
-                      ${icon('sparkles', 12)} Study now
-                    </button>
-                    <button class="btn btn-xs" data-action="edit-topic-note" data-phase="${p.id}" data-week="${w.week}" data-topic="${t.id}">
-                      ${icon('fileText', 12)} ${hasNotes ? 'Note' : 'Add note'}
+                    <button class="icon-btn ${hasNotes ? 'is-accent' : ''}" type="button" data-action="edit-topic-note" data-phase="${p.id}" data-week="${w.week}" data-topic="${t.id}" title="${hasNotes ? 'Edit 4-point note' : 'Add 4-point note'}" aria-label="4-point note">
+                      ${icon('fileText', 14)}
                     </button>
                     ${
                       t.isCurrent
                         ? ''
-                        : `<button class="btn btn-ghost btn-xs" data-action="set-current-core" data-phase="${p.id}" data-week="${w.week}" data-topic="${t.id}">Set active</button>`
+                        : `<button class="icon-btn" type="button" data-action="set-current-core" data-phase="${p.id}" data-week="${w.week}" data-topic="${t.id}" title="Set as active topic" aria-label="Set as active topic">${icon('target', 14)}</button>`
                     }
+                    <button class="btn btn-xs ${t.isCurrent ? 'btn-primary' : ''}" type="button" data-action="open-study-room" data-topic="${esc(t.title)}" data-track="Core Roadmap" data-context="${esc(`Phase ${p.number} Week ${w.week}: ${w.title}`)}" data-phase="${esc(p.id)}" data-week="${w.week}" data-topic-id="${esc(t.id)}" title="Open interactive lesson (${ai.name})">
+                      ${icon('sparkles', 12)} Study
+                    </button>
                   </div>
                 </div>
               `;
@@ -148,20 +148,21 @@ function renderRoadmapCore(store, ui) {
 function renderRoadmapAi(store, ui) {
   const s = store.state;
   const m = store.getMetrics();
+  const ai = getAiBranding(ui);
   const q = ui.search.trim().toLowerCase();
 
   const buildGapCards = m.aiBuildGaps
     .map(
       ({ section, item }) => `
         <div class="inset-row" style="flex-wrap:wrap;">
-          <div style="flex:1;min-width:240px;">
+          <div style="flex:1;min-width:220px;">
             <div style="font-weight:600;color:var(--text-primary);">${esc(item.title)}</div>
             <div class="text-muted" style="font-size:12px;">Section ${section.number} · ${esc(section.title)}</div>
           </div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <input class="input" style="width:210px;max-width:100%;" placeholder="e.g. hit@3 62% -> 81%" value="${esc(item.metricProof || '')}" data-action="ai-metric-input" data-section="${section.number}" data-item="${item.id}" />
-            <button class="btn btn-xs btn-primary" type="button" data-action="open-study-room" data-mode="lab" data-topic="${esc(item.title)}" data-track="AI Engineering" data-context="${esc(`Section ${section.number} (${section.title}) — close build gap with runnable code & measured proof`)}" data-section="${section.number}" data-item="${esc(item.id)}" title="Open interactive AI lab guide inside Learning OS">${icon('sparkles', 12)} Study &amp; build</button>
-            <button class="btn btn-success btn-sm" data-action="graduate-ai-gap" data-section="${section.number}" data-item="${item.id}">${icon('check', 13)} Mark mastered</button>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <input class="input" style="width:200px;max-width:100%;" placeholder="e.g. hit@3 62% -> 81%" value="${esc(item.metricProof || '')}" data-action="ai-metric-input" data-section="${section.number}" data-item="${item.id}" />
+            <button class="btn btn-xs btn-primary" type="button" data-action="open-study-room" data-mode="lab" data-topic="${esc(item.title)}" data-track="AI Engineering" data-context="${esc(`Section ${section.number} (${section.title}) — close build gap with runnable code & measured proof`)}" data-section="${section.number}" data-item="${esc(item.id)}" title="Open lab guide (${ai.name})">${icon('sparkles', 12)} Build</button>
+            <button class="icon-btn" type="button" data-action="graduate-ai-gap" data-section="${section.number}" data-item="${item.id}" title="Mark as mastered" aria-label="Mark as mastered" style="color:var(--success);">${icon('checkCircle', 16)}</button>
           </div>
         </div>
       `
@@ -176,22 +177,22 @@ function renderRoadmapAi(store, ui) {
         <div class="week-block">
           <div class="week-header">
             <strong>Section ${sec.number} · ${esc(sec.title)}</strong>
-            ${sec.number === s.aiTrack.currentSection ? '<span class="badge badge-accent">Active section</span>' : ''}
+            ${sec.number === s.aiTrack.currentSection ? '<span class="badge badge-accent">Active</span>' : ''}
           </div>
           ${items
             .map(
               (it) => `
               <div class="topic-row">
-                <button class="status-cycle-btn s-${it.status}" data-action="cycle-ai-status" data-section="${sec.number}" data-item="${it.id}">
-                  ${statusButtonContent(it.status)}
+                <button class="status-dot-btn s-${it.status}" data-action="cycle-ai-status" data-section="${sec.number}" data-item="${it.id}" title="${statusLabelText(it.status)} — click to change" aria-label="${statusLabelText(it.status)}">
+                  ${statusDotContent(it.status)}
                 </button>
                 <div class="topic-title">
                   ${esc(it.title)}
-                  ${it.metricProof ? `<span class="badge badge-success" style="margin-left:8px;">Proof: ${esc(it.metricProof)}</span>` : ''}
+                  ${it.metricProof ? `<span class="mono text-success" style="font-size:11.5px;margin-left:8px;">✓ ${esc(it.metricProof)}</span>` : ''}
                 </div>
                 <div class="topic-actions">
-                  <button class="btn btn-xs" type="button" data-action="ai-cheatsheet" data-topic="${esc(it.title)}" data-track="AI Engineering" data-context="${esc(`Section ${sec.number}: ${sec.title}`)}" title="Instant 30-second cheat sheet via Gemini CLI">
-                    ${icon('bookOpen', 12)} 30s sheet
+                  <button class="icon-btn" type="button" data-action="ai-cheatsheet" data-topic="${esc(it.title)}" data-track="AI Engineering" data-context="${esc(`Section ${sec.number}: ${sec.title}`)}" title="30-second cheat sheet (${ai.name})" aria-label="30-second cheat sheet">
+                    ${icon('bookOpen', 14)}
                   </button>
                 </div>
               </div>

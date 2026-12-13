@@ -1,12 +1,14 @@
 import { icon } from '../core/icons.js';
-import { esc, highlightCode } from '../core/utils.js';
+import { esc, highlightCode, getAiBranding } from '../core/utils.js';
 
 export function renderStudyRoom(store, ui) {
   const room = ui.studyRoom;
   if (!room) return '';
 
+  const ai = getAiBranding(ui);
   const letters = ['A', 'B', 'C', 'D'];
   const lesson = room.lesson;
+  const activeModeLabel = (room.model || 'auto') === 'flash' ? ai.fastLabel : ai.deepLabel;
 
   if (room.loading) {
     const elapsed = Number(room.elapsedSec || 0);
@@ -32,9 +34,9 @@ export function renderStudyRoom(store, ui) {
     return `
       <div class="page-header">
         <div>
-          <button class="btn btn-xs" type="button" data-action="close-study-room" style="margin-bottom:8px;">&larr; Back to dashboard</button>
+          <button class="btn btn-xs" type="button" data-action="close-study-room" style="margin-bottom:8px;">&larr; Back</button>
           <h1 class="page-title">${esc(room.topic)}</h1>
-          <p class="page-subtitle">${esc(room.track)} &middot; Running local Gemini CLI (${esc(room.model || 'flash')})&hellip;</p>
+          <p class="page-subtitle">${esc(room.track)} &middot; ${esc(ai.cliName)} (${esc(activeModeLabel)})&hellip;</p>
         </div>
       </div>
       <section class="card">
@@ -63,7 +65,7 @@ export function renderStudyRoom(store, ui) {
         <div class="empty-state">
           ${icon('alertCircle', 28)}
           <h3>Could not load lesson</h3>
-          <p>${esc(room.error || 'Gemini CLI did not respond.')}</p>
+          <p>${esc(room.error || `${ai.cliName} did not respond.`)}</p>
           <button class="btn btn-primary btn-sm" type="button" style="margin-top:10px;" data-action="study-regenerate">Try again</button>
         </div>
       </section>
@@ -118,7 +120,7 @@ export function renderStudyRoom(store, ui) {
     .map(
       (msg) => `
         <div style="padding:10px 14px;border-radius:var(--radius-sm);margin-bottom:8px;background:${msg.role === 'user' ? 'var(--accent-soft)' : 'var(--bg-inset)'};border:1px solid ${msg.role === 'user' ? 'var(--accent-border)' : 'var(--border-default)'};">
-          <div class="text-muted" style="font-size:11px;font-weight:600;text-transform:uppercase;margin-bottom:3px;">${msg.role === 'user' ? 'You' : 'Gemini Tutor'}</div>
+          <div class="text-muted" style="font-size:11px;font-weight:600;text-transform:uppercase;margin-bottom:3px;">${msg.role === 'user' ? 'You' : `${ai.name} Tutor`}</div>
           <div style="font-size:13.5px;color:var(--text-primary);line-height:1.5;white-space:pre-wrap;">${esc(msg.text)}</div>
           ${msg.example ? `<pre class="quiz-code" style="margin:8px 0 0;">${esc(msg.example)}</pre>` : ''}
         </div>
@@ -152,10 +154,10 @@ export function renderStudyRoom(store, ui) {
         </div>
         <h1 class="page-title">${esc(lesson.title)}</h1>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <select class="select" id="studyRoomModel" data-action="study-model-select" style="width:auto;padding:6px 10px;font-size:12.5px;" aria-label="Gemini model">
-          <option value="auto" ${(room.model || 'auto') === 'auto' ? 'selected' : ''}>Deep (Pro · Best guide)</option>
-          <option value="flash" ${room.model === 'flash' ? 'selected' : ''}>Fast (Flash)</option>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <select class="select" id="studyRoomModel" data-action="study-model-select" style="width:auto;padding:6px 10px;font-size:12.5px;" aria-label="${esc(ai.name)} model">
+          <option value="auto" ${(room.model || 'auto') === 'auto' ? 'selected' : ''}>${esc(ai.deepLabel)}</option>
+          <option value="flash" ${room.model === 'flash' ? 'selected' : ''}>${esc(ai.fastLabel)}</option>
         </select>
         <select class="select" id="studyRoomHours" style="width:auto;padding:6px 10px;font-size:12.5px;" aria-label="Study hours">
           <option value="0.5" ${room.hours === 0.5 ? 'selected' : ''}>0.5h</option>
@@ -163,8 +165,8 @@ export function renderStudyRoom(store, ui) {
           <option value="1.5" ${room.hours === 1.5 ? 'selected' : ''}>1.5h</option>
           <option value="2" ${room.hours === 2 ? 'selected' : ''}>2.0h</option>
         </select>
-        <button class="btn btn-xs" type="button" data-action="study-regenerate" title="Generate a fresh explanation">${icon('refreshCw', 12)} Regenerate</button>
-        <button class="btn btn-primary btn-sm" type="button" data-action="study-finish-save">${icon('check', 14)} I'm finished — Save progress</button>
+        <button class="icon-btn" type="button" data-action="study-regenerate" title="Regenerate lesson (${esc(ai.name)})" aria-label="Regenerate lesson">${icon('refreshCw', 15)}</button>
+        <button class="btn btn-primary btn-sm" type="button" data-action="study-finish-save">${icon('check', 14)} Finish &amp; save</button>
       </div>
     </div>
 
@@ -340,7 +342,7 @@ export function renderStudyRoom(store, ui) {
     <section class="card">
       <div class="card-header">
         <div>
-          <h2 class="card-title">${icon('sparkles', 16)} Ask Gemini Tutor</h2>
+          <h2 class="card-title">${icon('sparkles', 16)} Ask ${esc(ai.name)} Tutor</h2>
           <div class="card-subtitle">Confused about any line or word? Ask in English or German right here.</div>
         </div>
       </div>

@@ -284,6 +284,42 @@ export class LearningStore {
     return res.json();
   }
 
+  async fetchAiUsage({ forceQuota = false, includeQuota = true } = {}) {
+    if (!this.repoBacked) {
+      throw new Error('Start Learning OS server to view AI usage.');
+    }
+    const params = new URLSearchParams();
+    if (!includeQuota) params.set('quota', '0');
+    if (forceQuota) params.set('force', '1');
+    const qs = params.toString() ? `?${params.toString()}` : '';
+    const res = await apiFetch(`/api/ai-usage${qs}`, { cache: 'no-store' });
+    const payload = await res.json();
+    if (!res.ok) throw new Error(payload.error || 'Could not load AI usage.');
+    return payload;
+  }
+
+  async clearAiUsage() {
+    if (!this.repoBacked) return null;
+    const res = await apiFetch('/api/ai-usage', { method: 'DELETE' });
+    const payload = await res.json();
+    if (!res.ok) throw new Error(payload.error || 'Could not clear AI usage log.');
+    return payload;
+  }
+
+  async setAiProvider(provider) {
+    if (!this.repoBacked) {
+      throw new Error('Start Learning OS server to switch AI CLI.');
+    }
+    const res = await apiFetch('/api/ai-provider', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ provider }),
+    });
+    const payload = await res.json();
+    if (!res.ok) throw new Error(payload.error || 'Could not switch AI CLI.');
+    return payload;
+  }
+
   async reloadFromServer() {
     if (!this.repoBacked || this.saveState === 'saving') return false;
     try {

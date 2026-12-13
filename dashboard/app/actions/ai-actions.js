@@ -1,4 +1,4 @@
-import { esc, addDaysIso, copyText } from '../core/utils.js';
+import { esc, addDaysIso, copyText, getAiBranding } from '../core/utils.js';
 
 export function createAiActions({
   store,
@@ -10,8 +10,146 @@ export function createAiActions({
   startStudyLoadingTicker,
   stopStudyLoadingTicker,
   setView,
+  refreshAiUsage,
 }) {
   function handleAiClick(action, act) {
+    if (action === 'refresh-ai-usage') {
+      refreshAiUsage({ forceQuota: true });
+      return true;
+    }
+
+    if (action === 'set-ai-provider') {
+      const provider = act.dataset.provider === 'claude' ? 'claude' : 'agy';
+      store
+        .setAiProvider(provider)
+        .then((res) => {
+          ui.aiProvider = res.settings?.provider || provider;
+          ui.aiUsage = { ...(ui.aiUsage || {}), settings: res.settings, summary: res.summary };
+          render();
+          toast(
+            provider === 'claude'
+              ? 'Switched to Claude Code CLI (Haiku fast / Sonnet deep · --safe-mode)'
+              : 'Switched to Antigravity CLI (Gemini 4 Hydrogen / Carbon)'
+          );
+        })
+        .catch((err) => toast(err.message || 'Could not switch AI CLI', { isError: true }));
+      return true;
+    }
+
+    if (action === 'clear-ai-usage') {
+      store
+        .clearAiUsage()
+        .then((res) => {
+          if (ui.aiUsage && res?.summary) {
+            ui.aiUsage = { ...ui.aiUsage, summary: res.summary };
+          }
+          render();
+          toast('Cleared local AI usage log');
+        })
+        .catch((err) => toast(err.message || 'Could not clear log', { isError: true }));
+      return true;
+    }
+
+    if (action === 'open-usage-call') {
+      const feature = act.dataset.feature || '';
+      const topic = act.dataset.topic || '';
+      const track = act.dataset.track || '';
+
+      if (feature === 'Explain simpler' || feature === '30s cheat sheet') {
+        const mode = feature === 'Explain simpler' ? 'simpler' : 'cheatsheet';
+        const titlePrefix = mode === 'simpler' ? 'Simpler explanation' : '30-Second Cheat Sheet';
+        openModal(
+          `${titlePrefix} — ${topic}`,
+          `<div style="padding:18px 0;text-align:center;">
+             <span class="ai-spinner" aria-hidden="true"></span>
+             <div style="margin-top:10px;color:var(--text-primary);font-weight:600;">Loading saved explanation&hellip;</div>
+             <div class="ai-progress-track"><div class="ai-progress-bar"></div></div>
+           </div>`,
+          act
+        );
+        store
+          .explainTopicWithAi({ mode, topic, track, context: '' })
+          .then((res) => {
+            el.modalBody.innerHTML = `
+              <div style="display:grid;gap:12px;">
+                <div class="inset-row" style="flex-direction:column;align-items:stretch;gap:4px;">
+                  <div class="text-muted" style="font-size:11px;font-weight:600;text-transform:uppercase;">What it is</div>
+                  <div style="font-size:13.5px;color:var(--text-primary);">${esc(res.what)}</div>
+                </div>
+                <div class="inset-row" style="flex-direction:column;align-items:stretch;gap:4px;">
+                  <div class="text-muted" style="font-size:11px;font-weight:600;text-transform:uppercase;">Why teams use it</div>
+                  <div style="font-size:13.5px;color:var(--text-primary);">${esc(res.why)}</div>
+                </div>
+                <div class="inset-row" style="flex-direction:column;align-items:stretch;gap:4px;">
+                  <div class="text-muted" style="font-size:11px;font-weight:600;text-transform:uppercase;">Real-life analogy</div>
+                  <div style="font-size:13.5px;color:var(--text-secondary);">${esc(res.analogy)}</div>
+                </div>
+                <div class="inset-row" style="flex-direction:column;align-items:stretch;gap:4px;">
+                  <div class="text-muted" style="font-size:11px;font-weight:600;text-transform:uppercase;">When NOT to use / trap</div>
+                  <div style="font-size:13.5px;color:var(--warning);">${esc(res.whenNot)}</div>
+                </div>
+                ${
+                  res.meetingPhrase
+                    ? `<div class="inset-row" style="flex-direction:column;align-items:stretch;gap:4px;">
+                         <div class="text-muted" style="font-size:11px;font-weight:600;text-transform:uppercase;">Meeting / interview phrase</div>
+                         <div style="font-size:13.5px;color:var(--accent);font-style:italic;">"${esc(res.meetingPhrase)}"</div>
+                       </div>`
+                    : ''
+                }
+              </div>
+            `;
+          })
+          .catch((err) => {
+            el.modalBody.innerHTML = `<div style="padding:10px 0;color:var(--danger);font-size:13.5px;">${esc(err.message || 'Could not load explanation.')}</div>`;
+          });
+        return true;
+      }
+
+      if (feature === 'Study Room lesson' || feature === 'Build guide' || feature === 'Tutor chat') {
+        const mode = feature === 'Build guide' ? 'lab' : 'lesson';
+        const fakeBtn = {
+          dataset: {
+            topic,
+            track: track || '',
+            context: '',
+            mode,
+          },
+        };
+        return handleAiClick('open-study-room', fakeBtn);
+      }
+
+      if (feature === 'Fresh quiz generator' || feature === 'AWS lecture quiz') {
+        ui.wpSub = 'quiz';
+        if (feature === 'AWS lecture quiz') ui.quizTrack = 'AWS SAA';
+        setView('weakpoints');
+        return true;
+      }
+
+      if (feature === 'Micro-lab review') {
+        setView('study');
+        return true;
+      }
+
+      if (feature === 'Check answer') {
+        const wp = (store.state.weakPoints || []).find(
+          (w) => String(w.topic || '').toLowerCase() === topic.toLowerCase()
+        );
+        if (wp) {
+          ui.wpSub = 'recall';
+          ui.reviewWpId = wp.id;
+          ui.flashcardRevealed = false;
+          setView('weakpoints');
+        } else {
+          ui.vocabView = 'cards';
+          setView('study');
+        }
+        return true;
+      }
+
+      setView('overview');
+      return true;
+    }
+
     if (action === 'wp-ai-grade') {
       const wp = store.state.weakPoints.find((w) => w.id === act.dataset.id);
       const box = document.getElementById('wpAnswerInput');
@@ -38,7 +176,7 @@ export function createAiActions({
         .then((res) => {
           ui.wpAiGrade = res;
         })
-        .catch((err) => toast(err.message || 'Gemini grading failed', { isError: true }))
+        .catch((err) => toast(err.message || `${getAiBranding(ui).name} grading failed`, { isError: true }))
         .finally(() => {
           ui.wpAiLoading = false;
           render();
@@ -99,7 +237,7 @@ export function createAiActions({
           ui.vocabAiResult = result;
         })
         .catch((err) => {
-          toast(err.message || 'Gemini CLI grading failed', { isError: true });
+          toast(err.message || `${getAiBranding(ui).cliName} grading failed`, { isError: true });
         })
         .finally(() => {
           ui.vocabAiLoading = false;
@@ -149,7 +287,7 @@ export function createAiActions({
           ui.quizOrder = [...addedIds, ...(ui.quizOrder || []).filter((id) => !addedIds.includes(id))];
           ui.quizIndex = 0;
           ui.quizSelected = null;
-          toast(`Added ${res.added} fresh Gemini questions! (${res.totalQuizzes} total)`);
+          toast(`Added ${res.added} fresh ${getAiBranding(ui).name} questions! (${res.totalQuizzes} total)`);
         })
         .catch((err) => toast(err.message || 'Could not generate quiz questions', { isError: true }))
         .finally(() => {
@@ -163,7 +301,7 @@ export function createAiActions({
       const lab = (store.state.microLabs || []).find((l) => l.id === act.dataset.id);
       if (!lab) return true;
       openModal(
-        `Gemini Code Review — ${lab.title}`,
+        `${getAiBranding(ui).name} Code Review — ${lab.title}`,
         `<div style="padding:18px 0;text-align:center;">
            <span class="ai-spinner" aria-hidden="true"></span>
            <div style="margin-top:10px;color:var(--text-primary);font-weight:600;">Reviewing <code>${esc(lab.filePath)}</code>&hellip;</div>
@@ -550,7 +688,7 @@ export function createAiActions({
           track: room.track || 'Core Roadmap',
           hours: Number.isFinite(hours) && hours > 0 ? hours : 1,
           topic: room.lesson.title || room.topic,
-          notes: 'Completed interactive Gemini Study Room session inside Learning OS.',
+          notes: `Completed interactive ${getAiBranding(ui).name} Study Room session inside Learning OS.`,
         });
       });
 

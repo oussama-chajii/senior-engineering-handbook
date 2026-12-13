@@ -7,12 +7,13 @@ import { renderWeakPoints } from './views/weak-points.js';
 import { renderPortfolioView } from './views/portfolio.js';
 import { renderStudyView } from './views/study.js';
 import { renderStudyRoom } from './views/study-room.js';
+import { renderUsageView } from './views/usage.js';
 import { createModals } from './modals.js';
 import { createAiActions } from './actions/ai-actions.js';
 import { createTrackerActions } from './actions/tracker-actions.js';
 
 const store = new LearningStore();
-const VALID_VIEWS = ['overview', 'roadmap', 'weakpoints', 'portfolio', 'study'];
+const VALID_VIEWS = ['overview', 'roadmap', 'weakpoints', 'portfolio', 'study', 'usage'];
 
 const ui = {
   view: 'overview',
@@ -46,6 +47,9 @@ const ui = {
   vocabAiResult: null,
   vocabPracticeAll: false,
   aiModel: 'auto',
+  aiProvider: 'agy',
+  aiUsage: null,
+  aiUsageLoading: false,
   studyRoom: null,
   lastModalTrigger: null,
 };
@@ -91,6 +95,9 @@ function render() {
     case 'study':
       el.main.innerHTML = renderStudyView(store, ui);
       break;
+    case 'usage':
+      el.main.innerHTML = renderUsageView(store, ui);
+      break;
     default:
       el.main.innerHTML = renderOverview(store);
   }
@@ -125,6 +132,27 @@ function setView(viewName, sub = null) {
     btn.classList.toggle('active', btn.dataset.view === viewName);
   });
   render();
+  if (viewName === 'usage') {
+    refreshAiUsage({ forceQuota: false });
+  }
+}
+
+async function refreshAiUsage({ forceQuota = false } = {}) {
+  if (ui.aiUsageLoading) return;
+  ui.aiUsageLoading = true;
+  if (ui.view === 'usage') render();
+  try {
+    ui.aiUsage = await store.fetchAiUsage({ forceQuota });
+    if (ui.aiUsage?.settings?.provider) {
+      ui.aiProvider = ui.aiUsage.settings.provider;
+    }
+    if (forceQuota) toast('Updated Antigravity subscription quota');
+  } catch (err) {
+    toast(err.message || 'Could not load AI usage', { isError: true });
+  } finally {
+    ui.aiUsageLoading = false;
+    if (ui.view === 'usage') render();
+  }
 }
 
 const modals = createModals({ store, openModal });
@@ -138,6 +166,7 @@ const aiActions = createAiActions({
   startStudyLoadingTicker,
   stopStudyLoadingTicker,
   setView,
+  refreshAiUsage,
 });
 const trackerActions = createTrackerActions({
   store,
@@ -290,7 +319,7 @@ document.addEventListener('keydown', (e) => {
     el.search.focus();
   } else if (e.key === 'Escape') {
     closeModal();
-  } else if (e.key >= '1' && e.key <= '5') {
+  } else if (e.key >= '1' && e.key <= '6') {
     setView(VALID_VIEWS[Number(e.key) - 1]);
   }
 });
@@ -322,6 +351,17 @@ async function refreshLabFiles() {
 }
 
 store.init().then(async () => {
+  // Load active AI CLI provider immediately (fast 0-quota local read) so all labels match Claude/Gemini
+  store
+    .fetchAiUsage({ includeQuota: false })
+    .then((u) => {
+      if (u?.settings?.provider && u.settings.provider !== ui.aiProvider) {
+        ui.aiProvider = u.settings.provider;
+        render();
+      }
+    })
+    .catch(() => {});
+
   const savedRoom = await store.fetchStudyRoom();
   if (savedRoom?.activeRoom?.lesson) {
     const r = savedRoom.activeRoom;

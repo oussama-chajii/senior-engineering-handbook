@@ -74,6 +74,29 @@ export function statusButtonContent(status) {
   return `${icon('circle', 13)} To learn`;
 }
 
+export function statusDotContent(status) {
+  if (status === 'done') return icon('checkCircle', 15);
+  if (status === 'built_gap') return icon('wrench', 14);
+  return icon('circle', 15);
+}
+
+export function statusLabelText(status) {
+  if (status === 'done') return 'Learned';
+  if (status === 'built_gap') return 'Build gap';
+  return 'To learn';
+}
+
+export function getAiBranding(ui) {
+  const isClaude = ui?.aiProvider === 'claude';
+  return {
+    provider: isClaude ? 'claude' : 'agy',
+    name: isClaude ? 'Claude' : 'Gemini',
+    cliName: isClaude ? 'Claude CLI' : 'Antigravity CLI',
+    fastLabel: isClaude ? 'Fast (Haiku)' : 'Fast (Hydrogen)',
+    deepLabel: isClaude ? 'Deep (Sonnet)' : 'Deep (Carbon)',
+  };
+}
+
 export function confidenceBadge(c) {
   if (c >= 3) return `<span class="badge badge-success">${icon('checkCircle', 12)} Solid</span>`;
   if (c === 2) return `<span class="badge badge-warning">${icon('alertCircle', 12)} Explainable</span>`;

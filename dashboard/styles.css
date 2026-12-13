@@ -693,6 +693,27 @@ code {
   transition: background 120ms ease, color 120ms ease;
 }
 .icon-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+.icon-btn.is-accent { color: var(--accent); }
+
+.status-dot-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.status-dot-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+.status-dot-btn.s-done { color: var(--success); }
+.status-dot-btn.s-built_gap { color: var(--warning); }
+.status-dot-btn.s-todo { color: var(--text-muted); }
 
 /* Data Tables */
 .table-wrap {
