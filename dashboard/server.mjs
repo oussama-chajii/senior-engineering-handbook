@@ -2,7 +2,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
@@ -435,9 +435,51 @@ function extractJsonObject(text) {
   return JSON.parse(cleaned.slice(start, end + 1));
 }
 
-const ALLOWED_MODELS = new Set(['flash', 'auto']);
+const ALLOWED_MODELS = new Set(['gemini-3-flash-preview', 'auto', 'flash']);
 
-async function runGeminiCliJson(prompt, repoRoot, timeoutMs = 45000, modelPref = 'flash') {
+function spawnCapture(bin, args, { cwd, env, timeoutMs }) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(bin, args, {
+      cwd,
+      env,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let stdout = '';
+    let stderr = '';
+    let finished = false;
+
+    const timer = setTimeout(() => {
+      if (finished) return;
+      finished = true;
+      child.kill('SIGTERM');
+      reject(new Error(`Gemini CLI timed out after ${Math.round(timeoutMs / 1000)}s. Try again.`));
+    }, timeoutMs);
+
+    child.stdout.on('data', (chunk) => {
+      if (stdout.length < 2 * 1024 * 1024) stdout += chunk.toString('utf-8');
+    });
+    child.stderr.on('data', (chunk) => {
+      if (stderr.length < 512 * 1024) stderr += chunk.toString('utf-8');
+    });
+    child.on('error', (err) => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      reject(err);
+    });
+    child.on('close', (code) => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      if (code !== 0 && !stdout.trim()) {
+        return reject(new Error(stderr.trim() || `Gemini CLI exited with code ${code}`));
+      }
+      resolve({ stdout, stderr });
+    });
+  });
+}
+
+async function runGeminiCliJson(prompt, repoRoot, timeoutMs = 30000, modelPref = 'gemini-3-flash-preview') {
   const bin = resolveGeminiBin();
   const extraPaths = [
     path.dirname(process.execPath),
@@ -445,20 +487,20 @@ async function runGeminiCliJson(prompt, repoRoot, timeoutMs = 45000, modelPref =
     '/opt/homebrew/bin',
   ];
   const envPath = [...extraPaths, process.env.PATH || ''].filter(Boolean).join(':');
-  const chosenModel = ALLOWED_MODELS.has(modelPref) ? modelPref : 'flash';
+  const normalized = modelPref === 'flash' ? 'gemini-3-flash-preview' : modelPref;
+  const chosenModel = ALLOWED_MODELS.has(normalized) ? normalized : 'gemini-3-flash-preview';
 
-  async function invoke(modelFlag) {
+  async function invoke(modelFlag, limitMs) {
     const args = ['--skip-trust', '--approval-mode', 'plan', '-o', 'json'];
     if (modelFlag && modelFlag !== 'auto') {
       args.push('-m', modelFlag);
     }
     args.push('-p', prompt);
     const t0 = Date.now();
-    const { stdout } = await execFileAsync(bin, args, {
+    const { stdout } = await spawnCapture(bin, args, {
       cwd: repoRoot,
       env: { ...process.env, PATH: envPath, NO_COLOR: '1' },
-      timeout: timeoutMs,
-      maxBuffer: 2 * 1024 * 1024,
+      timeoutMs: limitMs,
     });
     const envelope = extractJsonObject(stdout);
     if (envelope.error) {
@@ -474,11 +516,11 @@ async function runGeminiCliJson(prompt, repoRoot, timeoutMs = 45000, modelPref =
   }
 
   try {
-    return await invoke(chosenModel);
+    return await invoke(chosenModel, timeoutMs);
   } catch (err) {
-    // Auto-fallback to CLI default if a pinned preview model rotates or returns 404
-    if (chosenModel !== 'auto') {
-      return await invoke('auto');
+    // Only fallback to CLI default on ModelNotFound / 404 — never double-hang on timeout
+    if (chosenModel !== 'auto' && /not found|404|no longer available/i.test(err.message || '')) {
+      return await invoke('auto', timeoutMs);
     }
     throw err;
   }
