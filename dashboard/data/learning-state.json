@@ -49,7 +49,7 @@
         "note": "Rest & consolidation"
       }
     },
-    "lastUpdated": "2026-12-12T23:01:57.303Z"
+    "lastUpdated": "2026-12-13T00:30:24.248Z"
   },
   "phases": [
     {
@@ -2708,13 +2708,17 @@
       "status": "build-gap",
       "gap": "Concept and Qdrant prefetch+RRF formula learned (13 Nov), not yet implemented or benchmarked on a collection.",
       "rule": "Use named dense + sparse BM25 vectors and merge ranks via score = sum(1 / (60 + rank)) — never sum raw cosine and BM25 scores.",
-      "confidence": 1,
-      "nextReview": "2026-12-13",
-      "reviewCount": 1,
+      "confidence": 3,
+      "nextReview": "2027-01-12",
+      "reviewCount": 2,
       "history": [
         {
           "date": "2026-12-12",
           "grade": "missed"
+        },
+        {
+          "date": "2026-12-13",
+          "grade": "mastered"
         }
       ]
     },
@@ -2742,10 +2746,15 @@
       "status": "build-gap",
       "gap": "Knows metrics and golden-dataset rules, but no runnable baseline script exists yet.",
       "rule": "Always measure retrieval first on 30–50 real user questions before tuning prompts, chunking, or re-rankers.",
-      "confidence": 2,
-      "nextReview": "2026-12-13",
-      "reviewCount": 0,
-      "history": []
+      "confidence": 3,
+      "nextReview": "2026-12-23",
+      "reviewCount": 1,
+      "history": [
+        {
+          "date": "2026-12-13",
+          "grade": "good"
+        }
+      ]
     },
     {
       "id": "wp-4",
