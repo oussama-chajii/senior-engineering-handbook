@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createDashboardServer } from './server.mjs';
+import { createDashboardServer, buildClassicBundle } from './server.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const realStatePath = path.join(__dirname, 'data', 'learning-state.json');
@@ -499,7 +499,20 @@ try {
   });
   assert.equal(badCourseRes.status, 400);
 
-  console.log('PASS: All 22 dashboard server, cache-aside, learner context, Study Room persistence & Udemy sync assertions succeeded.');
+  // 23. GET /api/state returns ETag and responds 304 Not Modified when unchanged
+  const etagRes1 = await fetch(`${base}/api/state`);
+  assert.equal(etagRes1.status, 200);
+  const etag = etagRes1.headers.get('etag');
+  assert.ok(etag && etag.startsWith('W/"'), 'Expected weak ETag on GET /api/state');
+  const etagRes2 = await fetch(`${base}/api/state`, { headers: { 'If-None-Match': etag } });
+  assert.equal(etagRes2.status, 304);
+
+  // 24. Automatic classic sidecar bundle parses cleanly with 0 syntax/collision errors
+  const classicBundle = buildClassicBundle(path.join(__dirname, 'app', 'main.js'));
+  assert.ok(classicBundle.length > 50000);
+  new Function(classicBundle);
+
+  console.log('PASS: All 24 dashboard server, ETag, sidecar bundle, cache-aside, learner context & Udemy sync assertions succeeded.');
 } finally {
   server.close();
   fs.rmSync(tmpDir, { recursive: true, force: true });
