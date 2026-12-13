@@ -3,7 +3,23 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { atomicWrite } from './state.mjs';
 
-const ALLOWED_MODELS = new Set(['gemini-3-flash-preview', 'auto', 'flash']);
+const AGY_FAST_MODEL = 'gemini-4-hydrogen-low';
+const AGY_DEEP_MODEL = 'gemini-4-carbon-medium';
+const ALLOWED_AGY_MODELS = new Set([AGY_FAST_MODEL, AGY_DEEP_MODEL, 'gemini-4-carbon-low', 'gemini-4-neon-low']);
+
+export function resolveAgyBin() {
+  const candidates = [
+    process.env.AGY_CLI_BIN,
+    path.join(process.env.HOME || '', '.gemini', 'bin', 'agy'),
+    '/Users/oussama/.gemini/bin/agy',
+    '/opt/homebrew/bin/agy',
+    '/usr/local/bin/agy',
+  ].filter(Boolean);
+  for (const bin of candidates) {
+    if (fs.existsSync(bin)) return bin;
+  }
+  return null;
+}
 
 export function resolveGeminiBin() {
   const candidates = [
@@ -33,11 +49,32 @@ export function extractJsonObject(text) {
   return JSON.parse(cleaned.slice(start, end + 1));
 }
 
+function killProcessGroup(pid) {
+  if (!pid) return;
+  try {
+    process.kill(-pid, 'SIGTERM');
+  } catch {
+    try {
+      process.kill(pid, 'SIGTERM');
+    } catch {
+      // Already exited
+    }
+  }
+  setTimeout(() => {
+    try {
+      process.kill(-pid, 'SIGKILL');
+    } catch {
+      // Already exited
+    }
+  }, 1500).unref();
+}
+
 function spawnCapture(bin, args, { cwd, env, timeoutMs }) {
   return new Promise((resolve, reject) => {
     const child = spawn(bin, args, {
       cwd,
       env,
+      detached: true,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     let stdout = '';
@@ -47,7 +84,7 @@ function spawnCapture(bin, args, { cwd, env, timeoutMs }) {
     const timer = setTimeout(() => {
       if (finished) return;
       finished = true;
-      child.kill('SIGTERM');
+      killProcessGroup(child.pid);
       reject(new Error(`Gemini CLI timed out after ${Math.round(timeoutMs / 1000)}s. Try again.`));
     }, timeoutMs);
 
@@ -75,50 +112,85 @@ function spawnCapture(bin, args, { cwd, env, timeoutMs }) {
   });
 }
 
-export async function runGeminiCliJson(prompt, repoRoot, timeoutMs = 30000, modelPref = 'gemini-3-flash-preview') {
-  const bin = resolveGeminiBin();
+export async function runGeminiCliJson(prompt, repoRoot, timeoutMs = 45000, modelPref = 'flash') {
+  const agyBin = resolveAgyBin();
   const extraPaths = [
+    path.join(process.env.HOME || '', '.gemini', 'bin'),
     path.dirname(process.execPath),
     '/Users/oussama/.nvm/versions/node/v24.16.0/bin',
     '/opt/homebrew/bin',
   ];
   const envPath = [...extraPaths, process.env.PATH || ''].filter(Boolean).join(':');
-  const normalized = modelPref === 'flash' ? 'gemini-3-flash-preview' : modelPref;
-  const chosenModel = ALLOWED_MODELS.has(normalized) ? normalized : 'gemini-3-flash-preview';
+  const env = { ...process.env, PATH: envPath, NO_COLOR: '1' };
 
-  async function invoke(modelFlag, limitMs) {
-    const args = ['--skip-trust', '--approval-mode', 'plan', '-o', 'json'];
-    if (modelFlag && modelFlag !== 'auto') {
-      args.push('-m', modelFlag);
+  // Prefer Antigravity CLI (`agy`) so all requests use the user's Antigravity subscription (no paid API key needed).
+  if (agyBin) {
+    const mapped =
+      modelPref === 'flash' || modelPref === 'gemini-3-flash-preview'
+        ? AGY_FAST_MODEL
+        : modelPref === 'auto'
+        ? AGY_DEEP_MODEL
+        : modelPref;
+    const chosenModel = ALLOWED_AGY_MODELS.has(mapped) ? mapped : AGY_FAST_MODEL;
+    const timeoutSec = Math.max(15, Math.ceil(timeoutMs / 1000));
+
+    async function invokeAgy(modelFlag) {
+      const args = [
+        '--output-format',
+        'json',
+        '--mode',
+        'plan',
+        '--model',
+        modelFlag,
+        '--print-timeout',
+        `${timeoutSec}s`,
+        `--print=${prompt}`,
+      ];
+      const t0 = Date.now();
+      const { stdout } = await spawnCapture(agyBin, args, {
+        cwd: repoRoot,
+        env,
+        timeoutMs: timeoutMs + 5000,
+      });
+      const envelope = extractJsonObject(stdout);
+      if (envelope.status && envelope.status !== 'SUCCESS') {
+        throw new Error(envelope.error || `Antigravity CLI failed (${envelope.status}).`);
+      }
+      const parsed = extractJsonObject(envelope.response || '');
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        parsed._meta = { model: modelFlag, provider: 'agy-subscription', latencyMs: Date.now() - t0 };
+      }
+      return parsed;
     }
-    args.push('-p', prompt);
-    const t0 = Date.now();
-    const { stdout } = await spawnCapture(bin, args, {
-      cwd: repoRoot,
-      env: { ...process.env, PATH: envPath, NO_COLOR: '1' },
-      timeoutMs: limitMs,
-    });
-    const envelope = extractJsonObject(stdout);
-    if (envelope.error) {
-      throw new Error(envelope.error.message || 'Gemini CLI returned an error.');
+
+    try {
+      return await invokeAgy(chosenModel);
+    } catch (err) {
+      if (chosenModel !== AGY_FAST_MODEL) {
+        return await invokeAgy(AGY_FAST_MODEL);
+      }
+      throw err;
     }
-    const parsed = extractJsonObject(envelope.response || '');
-    const modelNames = Object.keys(envelope.stats?.models || {});
-    const usedModel = modelNames[modelNames.length - 1] || modelFlag || 'auto';
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-      parsed._meta = { model: usedModel, latencyMs: Date.now() - t0 };
-    }
-    return parsed;
   }
 
-  try {
-    return await invoke(chosenModel, timeoutMs);
-  } catch (err) {
-    if (chosenModel !== 'auto' && /not found|404|no longer available/i.test(err.message || '')) {
-      return await invoke('auto', timeoutMs);
-    }
-    throw err;
+  // Fallback to standalone Gemini CLI if `agy` is not installed on this machine
+  const geminiBin = resolveGeminiBin();
+  const args = ['--skip-trust', '--approval-mode', 'plan', '-o', 'json', '-m', 'gemini-3.5-flash-lite', '-p', prompt];
+  const t0 = Date.now();
+  const { stdout } = await spawnCapture(geminiBin, args, {
+    cwd: repoRoot,
+    env,
+    timeoutMs,
+  });
+  const envelope = extractJsonObject(stdout);
+  if (envelope.error) {
+    throw new Error(envelope.error.message || 'Gemini CLI returned an error.');
   }
+  const parsed = extractJsonObject(envelope.response || '');
+  if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+    parsed._meta = { model: 'gemini-3.5-flash-lite', provider: 'gemini-cli', latencyMs: Date.now() - t0 };
+  }
+  return parsed;
 }
 
 const MAX_CACHED_LESSONS = 60;
