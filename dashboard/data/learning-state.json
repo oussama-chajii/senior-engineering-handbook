@@ -2539,6 +2539,32 @@
             "done": false
           }
         ]
+      },
+      {
+        "pin": 6,
+        "name": "senior-engineering-handbook",
+        "url": "https://github.com/oussama-chajii/senior-engineering-handbook",
+        "source": "Active · Learning OS (This Repo)",
+        "status": "public",
+        "proves": "Modular zero-dependency Node.js + ES Modules engineering tracker with multi-CLI AI Study Room (Claude & Antigravity), 0-token cache, ETag polling, Firefox Udemy extension, and 26 automated tests",
+        "checklist": [
+          {
+            "text": "Modular server/ & app/ architecture with 26 automated tests",
+            "done": true
+          },
+          {
+            "text": "Multi-CLI AI Study Room (Claude + Antigravity) & token usage analytics",
+            "done": true
+          },
+          {
+            "text": "Bidirectional Firefox Udemy auto-sync extension + Obsidian sync",
+            "done": true
+          },
+          {
+            "text": "Add GitHub Actions CI workflow running node dashboard/test_server.mjs",
+            "done": false
+          }
+        ]
       }
     ],
     "supportingRepos": [
