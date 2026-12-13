@@ -1,10 +1,16 @@
-# 🧭 Engineering Upgrade Programme & Handbook
+# 🧭 Learning OS & Senior Engineering Handbook
+
+[![Learning OS CI](https://github.com/oussama-chajii/senior-engineering-handbook/actions/workflows/ci.yml/badge.svg)](https://github.com/oussama-chajii/senior-engineering-handbook/actions/workflows/ci.yml)
 
 **Owner:** Oussama Chajii ([github.com/oussama-chajii](https://github.com/oussama-chajii))  
-**Repository:** [senior-engineering-handbook](https://github.com/oussama-chajii/senior-engineering-handbook) *(Private)*  
+**Repository:** [senior-engineering-handbook](https://github.com/oussama-chajii/senior-engineering-handbook) *(Public)*  
 **Target Profile:** **Backend, AI & Enterprise Integration Developer** — PHP/Symfony, secure APIs, PostgreSQL, AWS cloud applications, reliable AI integration & MCP servers, followed by Microsoft Dynamics 365 / Dataverse integration once backend and AWS milestones are complete.  
 **Timeline:** 40-Week Core Programme + Parallel AWS SAA Track + Future Phase 9 (6–12 month horizon)  
-**Cadence:** 12h/week maximum (10h minimum on busy weeks) · Sunday rest · Reading-first, manual advancement (**"I'm finished."**)
+**Cadence:** 6–10h/week flexible rotation · Reading-first, manual advancement (**"I'm finished."**)
+
+<p align="center">
+  <img src="docs/assets/learning-os-overview.png" alt="Learning OS Overview — Skill Radar, Active Tracks, and 26-Week Consistency Heatmap" width="100%" />
+</p>
 
 ---
 
@@ -23,16 +29,24 @@
 
 ---
 
-## 🖥️ Local Learning Command Center (Web Dashboard)
+## 🖥️ Learning OS (Local Zero-Dependency Web App)
 
-Run the persistent, Corona-styled local web dashboard (zero `npm install`, auto-saves directly to [dashboard/data/learning-state.json](dashboard/data/learning-state.json)):
+Run the modular Node.js + ES Modules web dashboard (zero `npm install`, auto-saves to [dashboard/data/learning-state.json](dashboard/data/learning-state.json)):
 
 ```bash
 ./dashboard/start.sh
 # or: node dashboard/server.mjs
 ```
 
-Then open **http://localhost:4173** — includes all 40 weeks, AI Build Gaps (`🔨`), spaced-recall Weak Points flashcards, AWS SAA & Phase 9 Dynamics unlock gate, 6-pin GitHub portfolio tracker, 2-hour study loop timer, weekly hours chart, and one-click **Export MD** to [tracker/WEAK_POINTS.md](tracker/WEAK_POINTS.md).
+Then open **http://localhost:4173**:
+- **Overview & Analytics:** 5-axis Skill Radar, 26-week study Consistency heatmap, Weekly Wins + Obsidian export, and ETag `304` zero-byte polling.
+- **Multi-CLI AI Study Room:** Switch live between **Claude Code CLI** (ultra-low-token `--safe-mode`, ~800 input tokens) and **Antigravity CLI (Gemini)** with shared 0-token disk cache, interactive B1-English lessons, Before/After code, 4-question mastery quizzes, live Tutor Q&A, and token usage analytics.
+- **Firefox Udemy Auto-Sync Extension:** Bidirectional sync (`dashboard/udemy-firefox-extension/`) that updates AWS SAA / Laravel lecture progress, auto-logs study time, and triggers post-lecture 3-question quizzes.
+- **Automated Quality Gate:** `node dashboard/test_server.mjs` runs 26 assertions covering state validation, ETag `304`, sidecar bundle generation, AI usage tracking, multi-CLI switching, and Udemy sync.
+
+<p align="center">
+  <img src="docs/assets/learning-os-ai-usage.png" alt="Learning OS AI Usage & Multi-CLI Token Analytics" width="100%" />
+</p>
 
 ---
 
