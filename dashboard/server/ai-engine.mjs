@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { atomicWrite } from './state.mjs';
@@ -14,11 +15,11 @@ const CLAUDE_SYSTEM_PROMPT =
   "You are a Senior Backend, AI & AWS mentor. Always follow the user's exact JSON schema and easy B1 English rules. Return ONLY one valid JSON object with no markdown fences and no extra prose.";
 
 export function resolveAgyBin() {
+  const home = os.homedir();
   const candidates = [
     process.env.AGY_CLI_BIN,
-    path.join(process.env.HOME || '', '.gemini', 'bin', 'agy'),
-    path.join(process.env.HOME || '', '.local', 'bin', 'agy'),
-    '/Users/oussama/.gemini/bin/agy',
+    path.join(home, '.gemini', 'bin', 'agy'),
+    path.join(home, '.local', 'bin', 'agy'),
     '/opt/homebrew/bin/agy',
     '/usr/local/bin/agy',
   ].filter(Boolean);
@@ -29,10 +30,10 @@ export function resolveAgyBin() {
 }
 
 export function resolveClaudeBin() {
+  const home = os.homedir();
   const candidates = [
     process.env.CLAUDE_CLI_BIN,
-    path.join(process.env.HOME || '', '.local', 'bin', 'claude'),
-    '/Users/oussama/.local/bin/claude',
+    path.join(home, '.local', 'bin', 'claude'),
     '/opt/homebrew/bin/claude',
     '/usr/local/bin/claude',
   ].filter(Boolean);
@@ -46,7 +47,6 @@ export function resolveGeminiBin() {
   const candidates = [
     process.env.GEMINI_CLI_BIN,
     path.join(path.dirname(process.execPath), 'gemini'),
-    '/Users/oussama/.nvm/versions/node/v24.16.0/bin/gemini',
     '/opt/homebrew/bin/gemini',
     '/usr/local/bin/gemini',
   ].filter(Boolean);
@@ -273,11 +273,11 @@ async function runClaudeAdapter(claudeBin, prompt, repoRoot, env, timeoutMs, mod
 export async function runGeminiCliJson(prompt, repoRoot, timeoutMs = 45000, modelPref = 'flash', providerPref = 'agy') {
   const agyBin = resolveAgyBin();
   const claudeBin = resolveClaudeBin();
+  const home = os.homedir();
   const extraPaths = [
-    path.join(process.env.HOME || '', '.gemini', 'bin'),
-    path.join(process.env.HOME || '', '.local', 'bin'),
+    path.join(home, '.gemini', 'bin'),
+    path.join(home, '.local', 'bin'),
     path.dirname(process.execPath),
-    '/Users/oussama/.nvm/versions/node/v24.16.0/bin',
     '/opt/homebrew/bin',
   ];
   const envPath = [...extraPaths, process.env.PATH || ''].filter(Boolean).join(':');

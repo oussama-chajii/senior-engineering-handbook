@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import http from 'node:http';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setCorsHeaders, sendJson, serveStaticFile } from './server/http.mjs';
@@ -17,7 +18,7 @@ const DEFAULT_STATE_PATH = path.join(__dirname, 'data', 'learning-state.json');
 const DEFAULT_AI_CACHE_PATH = path.join(__dirname, 'data', 'ai-cache.json');
 const DEFAULT_WEAK_POINTS_MD = path.join(REPO_ROOT, 'tracker', 'WEAK_POINTS.md');
 const DEFAULT_OBSIDIAN_WP_DIR =
-  process.env.OBSIDIAN_WEAK_POINTS_DIR || '/Users/oussama/Documents/ObsidianVault/Programme/Weak Points';
+  process.env.OBSIDIAN_WEAK_POINTS_DIR || path.join(os.homedir(), 'Documents', 'ObsidianVault', 'Programme', 'Weak Points');
 
 export function createDashboardServer({
   staticDir = __dirname,
