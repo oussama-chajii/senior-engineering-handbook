@@ -1,4 +1,5 @@
 import { esc, addDaysIso, copyText, getAiBranding } from '../core/utils.js';
+import { findA2uiComponent, parseExampleToA2ui } from '../core/a2ui-renderer.js';
 
 export function createAiActions({
   store,
@@ -12,7 +13,199 @@ export function createAiActions({
   setView,
   refreshAiUsage,
 }) {
+  function findA2uiSurfaceById(surfaceId) {
+    if (!surfaceId || !ui.studyRoom) return null;
+    if (ui.studyRoom.lesson?.a2ui?.surfaceId === surfaceId) {
+      return ui.studyRoom.lesson.a2ui;
+    }
+    const chat = ui.studyRoom.chat || [];
+    for (let i = 0; i < chat.length; i++) {
+      const msg = chat[i];
+      if (msg?.a2ui?.surfaceId === surfaceId) return msg.a2ui;
+      if (surfaceId === `chat-ex-${i}` && msg?.example) {
+        return parseExampleToA2ui(msg.example, surfaceId);
+      }
+    }
+    return null;
+  }
+
   function handleAiClick(action, act) {
+    if (action === 'a2ui-step-set') {
+      const surfaceId = act.dataset.surface || '';
+      const compId = act.dataset.comp || '';
+      const step = Number(act.dataset.step);
+      if (!surfaceId || !compId || !Number.isFinite(step)) return true;
+      const key = `${surfaceId}:${compId}`;
+      ui.a2uiState = ui.a2uiState || {};
+      ui.a2uiState[key] = { ...(ui.a2uiState[key] || {}), step: Math.max(0, step) };
+      render();
+      return true;
+    }
+
+    if (action === 'a2ui-decision-pick') {
+      const surfaceId = act.dataset.surface || '';
+      const compId = act.dataset.comp || '';
+      const current = act.dataset.current || '';
+      const next = act.dataset.next || '';
+      if (!surfaceId || !compId || !next) return true;
+      const key = `${surfaceId}:${compId}`;
+      ui.a2uiState = ui.a2uiState || {};
+      const prev = ui.a2uiState[key] || {};
+      const history = Array.isArray(prev.history) ? [...prev.history] : [];
+      if (current) history.push(current);
+      ui.a2uiState[key] = { ...prev, nodeId: next, history };
+      render();
+      return true;
+    }
+
+    if (action === 'a2ui-decision-reset') {
+      const surfaceId = act.dataset.surface || '';
+      const compId = act.dataset.comp || '';
+      const mode = act.dataset.mode || 'reset';
+      if (!surfaceId || !compId) return true;
+      const key = `${surfaceId}:${compId}`;
+      ui.a2uiState = ui.a2uiState || {};
+      if (mode === 'back') {
+        const prev = ui.a2uiState[key] || {};
+        const history = Array.isArray(prev.history) ? [...prev.history] : [];
+        const prevNode = history.pop();
+        if (prevNode) {
+          ui.a2uiState[key] = { ...prev, nodeId: prevNode, history };
+        } else {
+          delete ui.a2uiState[key];
+        }
+      } else {
+        delete ui.a2uiState[key];
+      }
+      render();
+      return true;
+    }
+
+    if (action === 'a2ui-mermaid-toggle') {
+      const surfaceId = act.dataset.surface || '';
+      const compId = act.dataset.comp || '';
+      if (!surfaceId || !compId) return true;
+      const key = `${surfaceId}:${compId}`;
+      ui.a2uiState = ui.a2uiState || {};
+      const prev = ui.a2uiState[key] || {};
+      ui.a2uiState[key] = { ...prev, showSource: !prev.showSource };
+      render();
+      return true;
+    }
+
+    if (action === 'a2ui-copy-mermaid') {
+      const surface = findA2uiSurfaceById(act.dataset.surface || '');
+      const comp = findA2uiComponent(surface, act.dataset.comp || '');
+      const code = comp?.props?.code || '';
+      if (code) {
+        copyText(code).then((ok) => {
+          if (ok) toast('Copied Mermaid diagram code');
+          else toast('Could not copy to clipboard', { isError: true });
+        });
+      }
+      return true;
+    }
+
+    if (action === 'a2ui-copy-code') {
+      const surface = findA2uiSurfaceById(act.dataset.surface || '');
+      const comp = findA2uiComponent(surface, act.dataset.comp || '');
+      const which = act.dataset.which || 'after';
+      const code =
+        which === 'before'
+          ? comp?.props?.beforeCode
+          : which === 'usage'
+          ? comp?.props?.usageCode
+          : comp?.props?.afterCode;
+      if (code) {
+        copyText(code).then((ok) => {
+          if (ok) toast(`Copied ${which === 'before' ? 'Before' : which === 'usage' ? 'Usage' : 'After'} code`);
+          else toast('Could not copy to clipboard', { isError: true });
+        });
+      }
+      return true;
+    }
+
+    if (action === 'a2ui-copy-example') {
+      const surfaceId = act.dataset.surface || '';
+      const m = surfaceId.match(/^chat-ex-(\d+)$/);
+      const raw = m ? ui.studyRoom?.chat?.[Number(m[1])]?.example || '' : '';
+      const clean = raw.replace(/^```[a-zA-Z0-9_-]*\s*\n/, '').replace(/```\s*$/, '').trim();
+      if (clean) {
+        copyText(clean).then((ok) => {
+          if (ok) toast('Copied code example');
+          else toast('Could not copy to clipboard', { isError: true });
+        });
+      }
+      return true;
+    }
+
+    if (action === 'study-tab') {
+      if (!ui.studyRoom) return true;
+      const tab = act.dataset.tab || 'lesson';
+      ui.studyRoom.activeTab = ['lesson', 'tutor', 'quiz', 'vocab'].includes(tab) ? tab : 'lesson';
+      render();
+      el.main.scrollTo({ top: 0, behavior: 'smooth' });
+      return true;
+    }
+
+    if (action === 'study-lesson-slide') {
+      if (!ui.studyRoom) return true;
+      const idx = Number(act.dataset.slide);
+      if (Number.isFinite(idx) && idx >= 0) {
+        ui.studyRoom.lessonSlide = idx;
+        ui.studyRoom.lessonShowAll = false;
+        render();
+      }
+      return true;
+    }
+
+    if (action === 'study-lesson-mode') {
+      if (!ui.studyRoom) return true;
+      ui.studyRoom.lessonShowAll = !ui.studyRoom.lessonShowAll;
+      render();
+      return true;
+    }
+
+    if (action === 'study-quiz-slide') {
+      if (!ui.studyRoom) return true;
+      const idx = Number(act.dataset.qslide);
+      if (Number.isFinite(idx) && idx >= 0) {
+        ui.studyRoom.quizSlide = idx;
+        render();
+      }
+      return true;
+    }
+
+    if (action === 'study-toggle-collapse') {
+      if (!ui.studyRoom) return true;
+      const cid = act.dataset.cid || '';
+      if (!cid) return true;
+      ui.studyRoom.collapsedIds = ui.studyRoom.collapsedIds || {};
+      ui.studyRoom.collapsedIds[cid] = !ui.studyRoom.collapsedIds[cid];
+      render();
+      return true;
+    }
+
+    if (action === 'study-collapse-chat-all') {
+      if (!ui.studyRoom) return true;
+      ui.studyRoom.collapsedIds = ui.studyRoom.collapsedIds || {};
+      const list = ui.studyRoom.chat || [];
+      const allCollapsed = list.every((_, i) => Boolean(ui.studyRoom.collapsedIds[`chat-${i}`]));
+      list.forEach((_, i) => {
+        ui.studyRoom.collapsedIds[`chat-${i}`] = !allCollapsed;
+      });
+      render();
+      return true;
+    }
+
+    if (action === 'study-ask-chip') {
+      const prompt = (act.dataset.prompt || '').trim();
+      const input = document.getElementById('studyChatInput');
+      if (input && prompt) {
+        input.value = prompt;
+      }
+      return handleAiClick('study-ask', act);
+    }
     if (action === 'refresh-ai-usage') {
       refreshAiUsage({ forceQuota: true });
       return true;
@@ -405,6 +598,7 @@ export function createAiActions({
       const track = act.dataset.track || 'Core Roadmap';
       const context = act.dataset.context || '';
       const mode = act.dataset.mode === 'lab' ? 'lab' : 'lesson';
+      ui.a2uiState = {};
       ui.studyRoom = {
         lessonKey: '',
         topic,
@@ -427,6 +621,11 @@ export function createAiActions({
         quizAnswers: {},
         chat: [],
         chatLoading: false,
+        activeTab: 'lesson',
+        lessonSlide: 0,
+        lessonShowAll: false,
+        quizSlide: 0,
+        collapsedIds: {},
       };
       render();
       startStudyLoadingTicker();
@@ -508,6 +707,11 @@ export function createAiActions({
       room.lesson = null;
       room.quizAnswers = {};
       room.chat = [];
+      room.activeTab = 'lesson';
+      room.lessonSlide = 0;
+      room.quizSlide = 0;
+      room.collapsedIds = {};
+      ui.a2uiState = {};
       render();
       startStudyLoadingTicker();
       store
@@ -596,8 +800,18 @@ export function createAiActions({
       room.chat.push({ role: 'user', text: message });
       room.chatLoading = true;
       render();
+      const a2uiSummary = room.lesson?.a2ui?.components
+        ? room.lesson.a2ui.components
+            .filter((c) => c.type !== 'Stack')
+            .map((c) => `${c.type}: ${c.props?.title || c.id}`)
+            .join(', ')
+        : '';
       const summary = room.lesson
-        ? `${room.lesson.title}. Concepts: ${(room.lesson.concepts || []).map((c) => `${c.name}: ${c.simpleMeaning}`).join(' | ') || room.lesson.analogy}`
+        ? `${room.lesson.title}. ${
+            a2uiSummary
+              ? `Visual blocks: ${a2uiSummary}`
+              : `Concepts: ${(room.lesson.concepts || []).map((c) => `${c.name}: ${c.simpleMeaning}`).join(' | ') || room.lesson.analogy}`
+          }`
         : '';
       store
         .askAiTutor({
@@ -611,7 +825,20 @@ export function createAiActions({
         })
         .then((ans) => {
           if (!ui.studyRoom) return;
-          ui.studyRoom.chat.push({ role: 'tutor', text: ans.reply, example: ans.example || '' });
+          // Auto-collapse older messages when chat grows so only the latest exchange stays open
+          ui.studyRoom.collapsedIds = ui.studyRoom.collapsedIds || {};
+          const prevLen = ui.studyRoom.chat.length;
+          if (prevLen >= 3) {
+            for (let i = 0; i < prevLen - 1; i++) {
+              ui.studyRoom.collapsedIds[`chat-${i}`] = true;
+            }
+          }
+          ui.studyRoom.chat.push({
+            role: 'tutor',
+            text: ans.reply,
+            example: ans.example || '',
+            a2ui: ans.a2ui || null,
+          });
         })
         .catch((err) => {
           toast(err.message || 'Tutor could not answer right now.', { isError: true });

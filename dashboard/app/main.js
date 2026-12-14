@@ -51,6 +51,7 @@ const ui = {
   aiUsage: null,
   aiUsageLoading: false,
   studyRoom: null,
+  a2uiState: {},
   lastModalTrigger: null,
 };
 
@@ -386,6 +387,11 @@ store.init().then(async () => {
       quizAnswers: r.quizAnswers || {},
       chat: r.chat || [],
       chatLoading: false,
+      activeTab: 'lesson',
+      lessonSlide: 0,
+      lessonShowAll: false,
+      quizSlide: 0,
+      collapsedIds: {},
     };
     render();
   } else {
