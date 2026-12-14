@@ -1,4 +1,5 @@
 import { runGeminiCliJson } from './ai-engine.mjs';
+import { validateA2uiSurface, buildA2uiCatalogPrompt } from './a2ui-schema.mjs';
 
 export async function gradeFlashcardWithGeminiCli(
   { term, userAnswer, meaning, analogy, phrase },
@@ -192,8 +193,8 @@ export async function generateLessonWithGeminiCli(
 ) {
   const modeGoal =
     mode === 'lab'
-      ? 'This is a hands-on 45-minute coding micro-lab. Show complete messy starter code (beforeCode), complete clean Senior solution code (afterCode), and how to run/call it (usageCode).'
-      : 'Teach this topic deeply and clearly like a Senior Backend, AI & AWS mentor writing a practical study guide. Cover EVERY sub-concept named in the topic individually — never write generic fluff like "patterns are proven solutions".';
+      ? 'This is a hands-on 45-minute coding micro-lab Build Guide. Your A2UI layout MUST include: (1) a MermaidDiagram or StepFlow of the build architecture, (2) a CodeDiff with complete messy starter beforeCode, complete clean Senior afterCode, and usageCode, and (3) a Callout listing the top edge cases / acceptance checks.'
+      : 'Teach this topic deeply and clearly like a Senior Backend, AI & AWS mentor. Your A2UI layout MUST include 4 to 6 components tailored to this topic: a ConceptList (or ComparisonTable) in plain B1 English, AT LEAST ONE visual/interactive component (MermaidDiagram, StepFlow, or DecisionTree), a CodeDiff for coding/architecture topics, and Callout(s) for When NOT to use + a Meeting sentence.';
 
   const stackHint = /ai|rag|llm|qdrant|python|mcp|seo/i.test(`${track} ${topic}`)
     ? 'Use complete, realistic Python 3.12+ (type hints, Pydantic/dataclasses, FastAPI/Qdrant/Async) code connected to an AI Document/RAG Assistant.'
@@ -204,22 +205,30 @@ export async function generateLessonWithGeminiCli(
     'STRICT LANGUAGE RULE: Always use very easy, short, plain English sentences and everyday words. Zero academic jargon.',
     'STRICT QUALITY RULES:',
     '- NEVER write shallow generic filler like "Patterns are proven solutions to common problems."',
-    '- Break down EACH distinct concept in the topic into its own object inside "concepts" (2 to 4 concepts). Every concept MUST have simpleMeaning, a concrete realLife analogy, and a specific inYourApp example.',
-    '- NEVER write lazy code placeholders like "/* logic here */" or "// 10 lines of API logic". Write REAL, complete, clean working code showing ALL concepts in the topic working together.',
+    '- NEVER write lazy code placeholders like "/* logic here */" or "// 10 lines of API logic". Write REAL, complete, clean working code.',
+    '- For MermaidDiagram: keep diagrams clean (4-8 nodes), simple alphanumeric IDs, short labels, valid flowchart TD/LR, sequenceDiagram, or stateDiagram-v2.',
     learnerContext,
     modeGoal,
     stackHint,
     `Topic: ${topic}`,
     track ? `Track: ${track}` : '',
     context ? `Context: ${context}` : '',
-    'Return ONLY a single valid JSON object (no markdown fences, no extra text) with this exact shape:',
-    '{"title":"Clear descriptive lesson title","concepts":[{"name":"Concept name","tagline":"Short memorable 4-8 word summary","simpleMeaning":"2 clear plain-English sentences explaining what it does and how","realLife":"Concrete everyday analogy (e.g. Google Maps, travel plug, pizza ticket)","inYourApp":"Concrete example inside AI Application Assistant or Symfony/TYPO3 backend"}],"keyDifference":{"title":"The One Difference You Must Remember","left":"Concept A: clear contrast in 1 simple sentence","right":"Concept B: clear contrast in 1 simple sentence"},"whenNot":"2 clear sentences on when NOT to use this and the #1 mistake to avoid","beforeCode":"Complete messy real code showing the pain clearly (15-25 lines, NO placeholders)","afterCode":"Complete clean Senior code showing ALL concepts working together (30-65 lines, strict types, NO placeholders)","usageCode":"Short 8-15 line example showing how a Controller or Service wires and calls the clean After code","codeExplanation":"2-3 simple sentences explaining why After is easier to test and change","codeHighlights":["Concrete explanation of part 1 in After code","Concrete explanation of part 2 in After code","Concrete explanation of part 3 in After code"],"meetingSentence":"1 natural, impressive but simple English sentence Oussama can say in a Senior developer meeting","keyTerms":[{"category":"Short category","term":"Term name","meaning":"1 short simple sentence","analogy":"1 short real-life analogy","phrase":"1 natural sentence to say in a work meeting"}],"quiz":[{"question":"Practical scenario question in easy English","options":["Option A","Option B","Option C","Option D"],"correctIndex":0,"explanation":"1-2 simple sentences explaining why","rule":"1 short rule to remember"}]}',
-    'Include 2 to 4 concepts, 2 to 3 keyTerms, and EXACTLY 4 practical quiz questions.',
+    buildA2uiCatalogPrompt({ compact: false }),
+    'Return ONLY a single valid JSON object (no markdown fences, no extra text) with this exact top-level shape:',
+    '{"title":"Clear descriptive lesson title","a2ui":{"version":"0.8","surfaceId":"lesson-slug","rootId":"root","components":[...]},"keyTerms":[{"category":"Short category","term":"Term name","meaning":"1 short simple sentence","analogy":"1 short real-life analogy","phrase":"1 natural sentence to say in a work meeting"}],"quiz":[{"question":"Practical scenario question in easy English","options":["Option A","Option B","Option C","Option D"],"correctIndex":0,"explanation":"1-2 simple sentences explaining why","rule":"1 short rule to remember"}]}',
+    'Include 4 to 6 A2UI components inside root Stack, 2 to 3 keyTerms, and EXACTLY 4 practical quiz questions.',
   ]
     .filter(Boolean)
     .join('\n');
 
   const raw = await aiRunner(prompt, repoRoot, 90000, model);
+  const surfaceFallbackId = `lesson-${String(topic || 'topic')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 40)}`;
+  const a2ui = validateA2uiSurface(raw?.a2ui, surfaceFallbackId, { forceSurfaceId: true });
+
   const concepts = (Array.isArray(raw.concepts) ? raw.concepts : [])
     .slice(0, 6)
     .filter((c) => c && c.name)
@@ -270,15 +279,24 @@ export async function generateLessonWithGeminiCli(
       rule: String(q.rule || topic).trim().slice(0, 220),
     }));
 
+  const beforeCode = String(raw.beforeCode || '').slice(0, 6000);
+  const afterCode = String(raw.afterCode || '').slice(0, 8000);
+  const hasLegacyContent = concepts.length > 0 || explanation.length > 0 || Boolean(beforeCode || afterCode);
+
+  if (!a2ui && !hasLegacyContent) {
+    throw new Error('AI returned an invalid or empty lesson layout. Click Try again.');
+  }
+
   return {
     title: String(raw.title || topic).slice(0, 140),
+    a2ui,
     concepts,
     keyDifference,
     analogy: String(raw.analogy || '').slice(0, 600),
     whenNot: String(raw.whenNot || '').slice(0, 500),
     explanation,
-    beforeCode: String(raw.beforeCode || '').slice(0, 6000),
-    afterCode: String(raw.afterCode || '').slice(0, 8000),
+    beforeCode,
+    afterCode,
     usageCode: String(raw.usageCode || '').slice(0, 3000),
     codeExplanation: String(raw.codeExplanation || '').slice(0, 700),
     codeHighlights,
@@ -308,15 +326,19 @@ export async function chatWithTutorGeminiCli(
     lessonSummary ? `Lesson summary: ${lessonSummary.slice(0, 500)}` : '',
     recentHistory ? `Recent chat:\n${recentHistory}` : '',
     `Student question: ${message}`,
+    buildA2uiCatalogPrompt({ compact: true }),
     'Return ONLY a single valid JSON object (no markdown) with these exact keys:',
-    '{"reply":"Clear answer in 2-5 very simple sentences","example":"Optional short real-life example or 2-5 line code snippet, or empty string"}',
+    '{"reply":"Clear answer in 2-5 very simple sentences","example":"Optional short real-life example or 2-5 line code snippet, or empty string","a2ui":null or valid A2UI v0.8 object}',
   ]
     .filter(Boolean)
     .join('\n');
 
-  const raw = await aiRunner(prompt, repoRoot, 45000, model);
+  const raw = await aiRunner(prompt, repoRoot, 55000, model);
+  const chatSurfaceId = `chat-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  const a2ui = raw?.a2ui ? validateA2uiSurface(raw.a2ui, chatSurfaceId, { forceSurfaceId: true }) : null;
   return {
     reply: String(raw.reply || 'Let me explain that more simply.').trim().slice(0, 1400),
     example: typeof raw.example === 'string' ? raw.example.trim().slice(0, 900) : '',
+    a2ui,
   };
 }

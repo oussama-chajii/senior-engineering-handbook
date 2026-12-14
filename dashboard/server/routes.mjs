@@ -457,7 +457,7 @@ export function createApiRouter(ctx) {
             cache.lessons[body.lessonKey].chat = [
               ...(cache.lessons[body.lessonKey].chat || []),
               { role: 'user', text: message },
-              { role: 'tutor', text: answer.reply, example: answer.example || '' },
+              { role: 'tutor', text: answer.reply, example: answer.example || '', a2ui: answer.a2ui || null },
             ];
             cache.lessons[body.lessonKey].updatedAt = new Date().toISOString();
             writeAiCache(aiCachePath, cache);
