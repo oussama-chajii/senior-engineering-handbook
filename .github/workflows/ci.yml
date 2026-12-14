@@ -18,9 +18,11 @@ jobs:
 
       - name: Syntax check backend and frontend modules
         run: |
-          for f in dashboard/server.mjs dashboard/server/*.mjs dashboard/app/main.js dashboard/app/modals.js dashboard/app/core/*.js dashboard/app/views/*.js dashboard/app/actions/*.js dashboard/test_server.mjs; do
+          for f in dashboard/server.mjs dashboard/server/*.mjs dashboard/app/main.js dashboard/app/modals.js dashboard/app/core/*.js dashboard/app/views/*.js dashboard/app/actions/*.js dashboard/test_server.mjs dashboard/test_a2ui.mjs; do
             node --check "$f"
           done
 
-      - name: Run 26 automated server, bundle, and API tests
-        run: node dashboard/test_server.mjs
+      - name: Run A2UI protocol, Mermaid SVG, and server tests
+        run: |
+          node dashboard/test_a2ui.mjs
+          node dashboard/test_server.mjs

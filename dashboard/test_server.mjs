@@ -56,37 +56,101 @@ const server = createDashboardServer({
         criteriaSummary: 'All criteria met.',
       };
     }
-    if (prompt.includes('Include 2 to 4 concepts')) {
+    if (prompt.includes('A2UI v0.8 DECLARATIVE UI PROTOCOL') || prompt.includes('Include 2 to 4 concepts')) {
+      if (prompt.includes('Topic: Broken Empty Lesson')) {
+        return {
+          title: 'Broken Empty Lesson',
+          a2ui: {
+            version: '0.8',
+            rootId: 'root',
+            components: [
+              { id: 'root', type: 'Stack', props: {}, children: ['evil'] },
+              { id: 'evil', type: 'EvilHtml', props: { html: '<script>x</script>' } },
+            ],
+          },
+          keyTerms: [],
+          quiz: [],
+        };
+      }
       return {
         title: 'Command / Handler Pattern',
-        concepts: [
-          {
-            name: 'Command',
-            tagline: 'An order ticket describing one action',
-            simpleMeaning: 'A small readonly object holding input data for one write action.',
-            realLife: 'A written pizza order ticket handed to the chef.',
-            inYourApp: 'ExtractPdfFieldsCommand holding the uploaded PDF path and user ID.',
-          },
-          {
-            name: 'Event Subscriber',
-            tagline: 'Automatic listener after work finishes',
-            simpleMeaning: 'A class that reacts after an event happens without coupling to the handler.',
-            realLife: 'A delivery driver who leaves as soon as the pizza bell rings.',
-            inYourApp: 'AuditLogSubscriber listening to PdfExtractedEvent.',
-          },
-        ],
-        keyDifference: {
-          title: 'The One Difference You Must Remember',
-          left: 'Command: asks the system to DO something (1 handler).',
-          right: 'Event: announces something ALREADY happened (0..N subscribers).',
+        a2ui: {
+          version: '0.8',
+          surfaceId: 'lesson-command-handler',
+          rootId: 'root',
+          components: [
+            {
+              id: 'root',
+              type: 'Stack',
+              props: { gap: 'md', columns: 1 },
+              children: ['concepts-1', 'diag-1', 'flow-1', 'code-1', 'callout-1'],
+            },
+            {
+              id: 'concepts-1',
+              type: 'ConceptList',
+              props: {
+                title: 'Step-by-step guide in plain English',
+                items: [
+                  {
+                    name: 'Command',
+                    tagline: 'An order ticket describing one action',
+                    simpleMeaning: 'A small readonly object holding input data for one write action.',
+                    realLife: 'A written pizza order ticket handed to the chef.',
+                    inYourApp: 'ExtractPdfFieldsCommand holding the uploaded PDF path and user ID.',
+                  },
+                  {
+                    name: 'Event Subscriber',
+                    tagline: 'Automatic listener after work finishes',
+                    simpleMeaning: 'A class that reacts after an event happens without coupling to the handler.',
+                    realLife: 'A delivery driver who leaves as soon as the pizza bell rings.',
+                    inYourApp: 'AuditLogSubscriber listening to PdfExtractedEvent.',
+                  },
+                ],
+              },
+            },
+            {
+              id: 'diag-1',
+              type: 'MermaidDiagram',
+              props: {
+                title: 'Command Bus & Event Flow',
+                caption: 'Controller dispatches a Command; Handler runs logic and emits an Event.',
+                code: 'flowchart LR\n  Ctrl[Controller] --> Bus[MessageBus]\n  Bus --> Hdl[CommandHandler]\n  Hdl -.-> Sub[EventSubscriber]',
+              },
+            },
+            {
+              id: 'flow-1',
+              type: 'StepFlow',
+              props: {
+                title: 'Runtime Trace',
+                steps: [
+                  { label: 'Dispatch', detail: 'Controller creates immutable Command DTO.', io: 'HTTP -> Command' },
+                  { label: 'Handle', detail: 'Handler executes write action and flushes.', io: 'Command -> Event' },
+                ],
+              },
+            },
+            {
+              id: 'code-1',
+              type: 'CodeDiff',
+              props: {
+                title: 'Before vs After',
+                explanation: 'Separates HTTP input from business logic.',
+                beforeCode: 'class Controller { public function run() {} }',
+                afterCode: 'final readonly class CreateInvoiceCommand {}',
+                usageCode: '$bus->dispatch(new CreateInvoiceCommand($id));',
+                highlights: ['Command carries strict typed data.', 'Handler stays easy to unit test.'],
+              },
+            },
+            {
+              id: 'callout-1',
+              type: 'Callout',
+              props: {
+                variant: 'quote',
+                title: 'Simple sentence you can say in a meeting',
+                body: 'We dispatch write commands through Symfony Messenger and react to side effects with Event Subscribers.',
+              },
+            },
+          ],
         },
-        whenNot: 'Skip this for trivial 1-line reads; use it for real write workflows.',
-        beforeCode: 'class Controller { public function run() {} }',
-        afterCode: 'final readonly class CreateInvoiceCommand {}',
-        usageCode: '$bus->dispatch(new CreateInvoiceCommand($id));',
-        codeExplanation: 'Separates HTTP input from business logic.',
-        codeHighlights: ['Command carries strict typed data.', 'Handler stays easy to unit test.'],
-        meetingSentence: 'We dispatch write commands through Symfony Messenger and react to side effects with Event Subscribers.',
         keyTerms: [
           {
             category: 'Core PHP & Architecture',
@@ -111,6 +175,22 @@ const server = createDashboardServer({
       return {
         reply: 'A Command only carries the data for one action, like a form order.',
         example: 'new SendInvoiceCommand($invoiceId);',
+        a2ui: {
+          version: '0.8',
+          surfaceId: 'chat-cmd-flow',
+          rootId: 'root',
+          components: [
+            { id: 'root', type: 'Stack', props: { gap: 'sm' }, children: ['chat-diag'] },
+            {
+              id: 'chat-diag',
+              type: 'MermaidDiagram',
+              props: {
+                title: 'Command flow',
+                code: 'flowchart LR\n  A[Controller] --> B[Command]\n  B --> C[Handler]',
+              },
+            },
+          ],
+        },
       };
     }
     if (prompt.includes('30-second Senior developer refresher') || prompt.includes('simplest possible everyday')) {
@@ -438,7 +518,7 @@ try {
   assert.equal(explainCachedJson.cached, true);
   assert.equal(aiRunnerCalls, callsBeforeExplain + 1, 'Expected 0-token cache hit on second explain call');
 
-  // 17. AI Study Room lesson generator + 0-token disk cache + forceRefresh
+  // 17. AI Study Room A2UI lesson generator + 0-token disk cache + empty-output 502 guard
   const callsBeforeLesson = aiRunnerCalls;
   const lessonRes = await fetch(`${base}/api/ai-lesson`, {
     method: 'POST',
@@ -448,9 +528,11 @@ try {
   assert.equal(lessonRes.status, 200);
   const lessonJson = await lessonRes.json();
   assert.equal(lessonJson.lesson.title, 'Command / Handler Pattern');
-  assert.equal(lessonJson.lesson.concepts.length, 2);
-  assert.ok(lessonJson.lesson.usageCode.includes('dispatch'));
-  assert.ok(lessonJson.lesson.meetingSentence.includes('Symfony Messenger'));
+  assert.ok(lessonJson.lesson.a2ui, 'Expected validated A2UI surface on generated lesson');
+  assert.equal(lessonJson.lesson.a2ui.version, '0.8');
+  assert.equal(lessonJson.lesson.a2ui.components.length, 6);
+  assert.ok(lessonJson.lesson.a2ui.components.some((c) => c.type === 'MermaidDiagram'));
+  assert.ok(lessonJson.lesson.a2ui.components.some((c) => c.type === 'StepFlow'));
   assert.equal(lessonJson.cached, false);
   assert.ok(lessonJson.lessonKey);
 
@@ -461,21 +543,37 @@ try {
   });
   const lessonCachedJson = await lessonCachedRes.json();
   assert.equal(lessonCachedJson.cached, true);
+  assert.equal(lessonCachedJson.lesson.a2ui.version, '0.8');
   assert.equal(aiRunnerCalls, callsBeforeLesson + 1, 'Expected 0-token cache hit on repeated lesson');
 
-  // 18. AI Study Room chat + quizAnswers persistence across refresh
+  // 17b. Empty/invalid A2UI response with no legacy fields returns 502 and does NOT write to cache
+  const brokenLessonRes = await fetch(`${base}/api/ai-lesson`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ topic: 'Broken Empty Lesson', track: 'Core Roadmap' }),
+  });
+  assert.equal(brokenLessonRes.status, 502);
+  const cacheAfterBroken = JSON.parse(fs.readFileSync(tmpAiCachePath, 'utf-8'));
+  const hasBrokenCached = Object.values(cacheAfterBroken.lessons || {}).some(
+    (entry) => entry.topic === 'Broken Empty Lesson'
+  );
+  assert.equal(hasBrokenCached, false, 'Broken empty lesson must not be persisted to ai-cache.json');
+
+  // 18. AI Study Room chat (with A2UI diagram) + quizAnswers persistence across refresh
   const chatRes = await fetch(`${base}/api/ai-chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       topic: 'Command/Handler',
       lessonKey: lessonJson.lessonKey,
-      message: 'What does a command hold?',
+      message: 'Draw a diagram of what a command holds',
     }),
   });
   assert.equal(chatRes.status, 200);
   const chatJson = await chatRes.json();
   assert.ok(chatJson.answer.reply.includes('Command'));
+  assert.ok(chatJson.answer.a2ui, 'Expected validated A2UI surface in tutor chat answer');
+  assert.equal(chatJson.answer.a2ui.components.some((c) => c.type === 'MermaidDiagram'), true);
 
   const putRoomRes = await fetch(`${base}/api/study-room`, {
     method: 'PUT',
@@ -491,6 +589,7 @@ try {
   assert.equal(getRoomJson.activeRoom.quizAnswers['0'], 0);
   assert.equal(getRoomJson.activeRoom.hours, 1.5);
   assert.equal(getRoomJson.activeRoom.chat.length, 2);
+  assert.equal(getRoomJson.activeRoom.chat[1].a2ui?.version, '0.8');
 
   const badCourseRes = await fetch(`${base}/api/udemy-sync`, {
     method: 'POST',
